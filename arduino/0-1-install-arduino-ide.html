@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Install Arduino IDE 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<!-- Shared drawing parts for the mock screens -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="winChrome" viewBox="0 0 600 330">
+      <rect width="600" height="330" fill="#DCE8F5"/>
+      <rect x="60" y="20" width="480" height="290" rx="6" fill="#fff" stroke="#9AA7B8" stroke-width="1.5"/>
+      <rect x="61" y="21" width="478" height="30" rx="5" fill="#F3F3F3"/>
+      <text x="78" y="41" font-size="13" fill="#1B2A41">Arduino IDE Setup</text>
+      <text x="520" y="41" font-size="14" fill="#4A5A72" text-anchor="middle">✕</text>
+      <circle cx="500" cy="80" r="20" fill="#00878F"/>
+      <text x="500" y="86" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">∞</text>
+      <line x1="61" y1="108" x2="539" y2="108" stroke="#D3DFEC"/>
+      <line x1="61" y1="262" x2="539" y2="262" stroke="#D3DFEC"/>
+    </symbol>
+    <symbol id="macChrome" viewBox="0 0 600 330">
+      <rect width="600" height="330" fill="#E7E3F3"/>
+      <rect x="40" y="20" width="520" height="290" rx="12" fill="#fff" stroke="#B9B4C9" stroke-width="1.5"/>
+      <path d="M41 50 V32 a11 11 0 0 1 11 -11 H548 a11 11 0 0 1 11 11 V50 Z" fill="#F2F1F6"/>
+      <circle cx="62" cy="36" r="6" fill="#FF5F57"/><circle cx="82" cy="36" r="6" fill="#FEBC2E"/><circle cx="102" cy="36" r="6" fill="#28C840"/>
+      <line x1="41" y1="50" x2="559" y2="50" stroke="#DDDBE6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 0</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 0.1</span>
+      <h1>Install Arduino IDE 2</h1>
+      <p>Arduino IDE is the program you use to <mark>write code and send it to your Arduino board</mark>. In this lesson you install it on Windows or on a Mac.</p>
+      <p>Only have Tinkercad at school? You can skip this lesson and go to <a href="0-2-tinkercad-first-simulation.html">Lesson 0.2</a>.</p>
+      <ul class="meta"><li>About 20 minutes</li><li>Windows or Mac</li><li>Needs internet</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="20" width="200" height="130" rx="10" fill="#1B2A41"/>
+        <rect x="30" y="30" width="180" height="110" rx="4" fill="#fff"/>
+        <rect x="30" y="30" width="180" height="20" fill="#00878F"/>
+        <circle cx="42" cy="40" r="6" fill="#fff"/><path d="M39 40 l2 2.5 l4 -5" stroke="#00878F" stroke-width="2" fill="none"/>
+        <circle cx="60" cy="40" r="6" fill="#fff"/><path d="M57 40 h6 m-2.5 -2.5 l2.5 2.5 l-2.5 2.5" stroke="#00878F" stroke-width="2" fill="none"/>
+        <rect x="40" y="60" width="70" height="7" rx="3" fill="#FF9E64"/>
+        <rect x="52" y="74" width="110" height="7" rx="3" fill="#7DCFFF"/>
+        <rect x="52" y="88" width="80" height="7" rx="3" fill="#9ECE6A"/>
+        <rect x="40" y="102" width="20" height="7" rx="3" fill="#FF9E64"/>
+        <rect x="40" y="120" width="130" height="10" rx="3" fill="#E3F4EB"/>
+        <text x="44" y="128" font-size="8" fill="#1E8C5A">Done uploading.</text>
+        <path d="M5 150 H235 l-12 16 H17 Z" fill="#4A5A72"/>
+        <path d="M228 120 C 270 120, 250 180, 290 180" stroke="#1B2A41" stroke-width="4" fill="none"/>
+        <rect x="250" y="150" width="78" height="56" rx="6" fill="#00878F"/>
+        <rect x="246" y="168" width="14" height="14" fill="#B8C2CF"/>
+        <rect x="282" y="168" width="24" height="24" fill="#1B2A41"/>
+        <circle cx="314" cy="160" r="3" fill="#FFE45C"/>
+        <text x="289" y="203" font-size="8" fill="#fff" text-anchor="middle">Arduino</text>
+        <text x="120" y="194" font-size="14" font-weight="700" fill="#1B2A41" text-anchor="middle">Code → USB → Board</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#download">1. Download</a></li>
+      <li><a href="#windows">2. Install on Windows</a></li>
+      <li><a href="#mac">3. Install on a Mac</a></li>
+      <li><a href="#tour">4. Tour of the IDE</a></li>
+      <li><a href="#test">5. First test</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <!-- START -->
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>Which computer do you use?</h2>
+    <p>Pick one. You then only see the steps for your computer.</p>
+    <div class="os-pick" role="group" aria-label="Choose your computer">
+      <button type="button" data-os="win">🪟 Windows</button>
+      <button type="button" data-os="mac">💻 Mac</button>
+      <button type="button" data-os="both">Show both</button>
+    </div>
+    <h3>What you need</h3>
+    <div class="need">
+      <div><b>A computer</b><span>Windows 10 or 11, or a Mac with macOS 12 (Monterey) or newer. A Chromebook cannot run Arduino IDE 2. Use Tinkercad instead.</span></div>
+      <div><b>Internet</b><span>The download is about 150 to 200 MB.</span></div>
+      <div><b>Permission to install</b><span>On a school computer, your teacher may have to type a password. Ask first.</span></div>
+      <div><b>Optional: board + USB cable</b><span>Only for Part 5. No board? Skip Part 5.</span></div>
+    </div>
+
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Software</strong> – a program that runs on a computer</li>
+      <li><strong>Download</strong> – copy a file from the internet to your computer</li>
+      <li><strong>Install</strong> – set up a program so it is ready to use</li>
+      <li><strong>IDE</strong> – Integrated Development Environment: one program to write, check and upload code</li>
+      <li><strong>Sketch</strong> – an Arduino program (a file that ends in <code>.ino</code>)</li>
+      <li><strong>Upload</strong> – send your sketch from the computer to the board</li>
+      <li><strong>Port</strong> – the USB connection the board uses, for example <code>COM3</code></li>
+      <li><strong>Driver</strong> – a small program that lets the computer talk to a device</li>
+    </ul>
+    <div class="note mac"><strong>Your screen may look a little different</strong>The pictures on this page are drawings of the real screens. Arduino updates its website and program often, so colours and version numbers can change. The button names stay mostly the same.</div>
+  </section>
+
+  <!-- PART 1 -->
+  <section class="part" id="download">
+    <span class="part-num">Part 1</span>
+    <h2>Download the right file</h2>
+    <p class="lead">Arduino IDE is free. Only download it from the official Arduino website.</p>
+    <p><a class="bigbtn" href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">Open the Arduino download page ↗</a></p>
+
+    <figure>
+      <svg viewBox="0 0 720 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Drawing of the Arduino IDE 2 download box: a drop-down list of computers and a DOWNLOAD button">
+        <rect width="720" height="390" fill="#F3F5F8"/>
+        <rect x="10" y="10" width="700" height="370" rx="10" fill="#fff" stroke="#B8C2CF"/>
+        <rect x="11" y="11" width="698" height="34" rx="9" fill="#E9EDF2"/>
+        <rect x="70" y="18" width="380" height="20" rx="10" fill="#fff" stroke="#C9D2DE"/>
+        <text x="84" y="32" font-size="12" fill="#1B2A41">🔒 arduino.cc/en/software</text>
+        <rect x="36" y="64" width="648" height="300" rx="10" fill="#fff" stroke="#D3DFEC"/>
+        <rect x="56" y="82" width="40" height="40" rx="8" fill="#00878F"/>
+        <text x="76" y="108" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">∞</text>
+        <text x="110" y="100" font-size="18" font-weight="700" fill="#1B2A41">Arduino IDE 2.3.x</text>
+        <text x="110" y="118" font-size="12" fill="#00878F" font-weight="600">Release notes</text>
+        <rect x="56" y="136" width="420" height="10" rx="4" fill="#E9EDF2"/>
+        <rect x="56" y="152" width="360" height="10" rx="4" fill="#E9EDF2"/>
+        <rect x="56" y="176" width="440" height="28" rx="4" fill="#fff" stroke="#9AA7B8"/>
+        <text x="66" y="195" font-size="12" fill="#1B2A41">Windows Win 10 or newer (64-bit)</text>
+        <text x="482" y="195" font-size="11" fill="#4A5A72" text-anchor="end">▾</text>
+        <rect x="56" y="206" width="440" height="148" rx="4" fill="#fff" stroke="#9AA7B8"/>
+        <g font-size="12" fill="#1B2A41">
+          <text x="66" y="225">Windows Win 10 or newer (64-bit)</text>
+          <text x="66" y="245" fill="#9AA7B8">Windows MSI installer</text>
+          <text x="66" y="265" fill="#9AA7B8">Windows ZIP file</text>
+          <text x="66" y="285" fill="#9AA7B8">Linux AppImage (64-bit X86-64)</text>
+          <text x="66" y="305" fill="#9AA7B8">Linux ZIP file (64-bit X86-64)</text>
+          <text x="66" y="325">macOS Intel 12 Monterey or newer (64-bit)</text>
+          <text x="66" y="345">macOS Apple Silicon 12 Monterey or newer (64-bit)</text>
+        </g>
+        <rect x="60" y="211" width="432" height="20" rx="4" class="ring-hint"/>
+        <rect x="60" y="311" width="432" height="20" rx="4" class="ring-hint" stroke-dasharray="6 4"/>
+        <rect x="60" y="331" width="432" height="20" rx="4" class="ring-hint" stroke-dasharray="6 4"/>
+        <g class="badge"><circle cx="510" cy="221" r="11" fill="#D9621E"/><text x="510" y="221" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text></g>
+        <g class="badge"><circle cx="510" cy="321" r="11" fill="#D9621E"/><text x="510" y="321" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">2</text></g>
+        <g class="badge"><circle cx="510" cy="341" r="11" fill="#D9621E"/><text x="510" y="341" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">3</text></g>
+        <rect x="532" y="174" width="132" height="32" rx="16" fill="#00878F"/>
+        <text x="598" y="195" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">DOWNLOAD</text>
+        <rect x="526" y="168" width="144" height="44" rx="20" class="ring-hint pulse"/>
+        <g class="badge"><circle cx="598" cy="232" r="11" fill="#D9621E"/><text x="598" y="232" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">4</text></g>
+        <g font-size="12" fill="#1B2A41">
+          <text x="540" y="268" font-weight="700">1 Windows</text>
+          <text x="540" y="288">2 Mac, Intel chip</text>
+          <text x="540" y="308">3 Mac, Apple chip</text>
+          <text x="540" y="336" font-weight="700">4 Then click</text>
+          <text x="540" y="354" font-weight="700">DOWNLOAD</text>
+        </g>
+      </svg>
+      <figcaption>The Arduino IDE 2 download box (drawing). Open the list, pick <b>one</b> line for your computer, then click DOWNLOAD.</figcaption>
+    </figure>
+
+    <ol class="steps">
+      <li>Click the blue button above. It opens <a class="ext" href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">arduino.cc/en/software</a> in a new tab. If a box about cookies appears, you can click <span class="ui">Reject</span>.</li>
+      <li>Find the box <b>Arduino IDE 2.3.x</b>. Below it is a drop-down list. It often already shows your computer.</li>
+      <li>Check that the list shows your computer (see the table below). If not, click it and pick the right line.</li>
+      <li>Click <span class="ui">DOWNLOAD</span>. If a page asks for a donation or your email, that is optional: click <span class="ui">Just Download</span>.</li>
+      <li>Wait until the file is in your <b>Downloads</b> folder.</li>
+    </ol>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Your computer</th><th>Pick this line</th><th>File you get</th></tr></thead>
+        <tbody>
+          <tr><td>Windows 10 or 11</td><td>Windows Win 10 or newer (64-bit)</td><td><code>arduino-ide_2…_Windows_64bit.exe</code></td></tr>
+          <tr><td>Mac with Apple chip</td><td>macOS Apple Silicon 12 Monterey or newer</td><td><code>arduino-ide_2…_macOS_arm64.dmg</code></td></tr>
+          <tr><td>Mac with Intel chip</td><td>macOS Intel 12 Monterey or newer</td><td><code>arduino-ide_2…_macOS_64bit.dmg</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><strong>Mac: which chip do I have?</strong>Click the <b>Apple menu</b> (the apple at the top left) and choose <b>About This Mac</b>. If you see <b>Chip: Apple M…</b>, you have Apple Silicon. If you see <b>Processor: Intel</b>, you have Intel.</div>
+    <div class="note warn"><strong>Not "Arduino IDE 1.8"</strong>Further down the page there is an old version called Legacy IDE (1.8.x). <mark>Do not use it.</mark> This course uses version 2.</div>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="part" id="windows" data-os="win">
+    <span class="part-num">Part 2</span>
+    <h2>Install on Windows</h2>
+    <p class="lead">The installer asks a few questions. Click through the steps below to see each screen. The <mark>orange box</mark> shows where to click.</p>
+
+    <div class="lab stepper" id="winSteps">
+      <h3>Try it: click through the Windows installer</h3>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Downloads folder with the installer file marked">
+          <rect width="600" height="330" fill="#DCE8F5"/>
+          <rect x="60" y="30" width="480" height="270" rx="6" fill="#fff" stroke="#9AA7B8"/>
+          <rect x="61" y="31" width="478" height="30" fill="#F3F3F3"/>
+          <text x="78" y="51" font-size="13" fill="#1B2A41">📁 Downloads</text>
+          <text x="90" y="92" font-size="12" fill="#4A5A72">Name</text>
+          <line x1="80" y1="100" x2="520" y2="100" stroke="#E2E8F0"/>
+          <rect x="84" y="112" width="26" height="26" rx="4" fill="#00878F"/>
+          <text x="97" y="130" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">∞</text>
+          <text x="122" y="130" font-size="13" fill="#1B2A41">arduino-ide_2.3.x_Windows_64bit.exe</text>
+          <rect x="78" y="106" width="380" height="38" rx="6" class="ring-hint pulse"/>
+          <text x="122" y="178" font-size="13" fill="#B8C2CF">holiday-photo.jpg</text>
+          <text x="122" y="208" font-size="13" fill="#B8C2CF">homework.docx</text>
+          <text x="300" y="270" font-size="14" fill="#D9621E" font-weight="700" text-anchor="middle">Double-click the .exe file</text>
+        </svg>
+        <p>Open your <b>Downloads</b> folder and <mark>double-click</mark> the file that ends in <code>.exe</code>. If Windows asks <i>"Do you want to allow this app to make changes to your device?"</i>, click <span class="ui">Yes</span>.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="License Agreement screen with the I Agree button marked">
+          <use href="#winChrome"/>
+          <text x="80" y="76" font-size="15" font-weight="700" fill="#1B2A41">License Agreement</text>
+          <text x="80" y="96" font-size="12" fill="#4A5A72">Please review the license terms before installing Arduino IDE.</text>
+          <rect x="80" y="120" width="440" height="128" fill="#FAFBFC" stroke="#C9D2DE"/>
+          <g fill="#D3DFEC"><rect x="92" y="132" width="380" height="8" rx="3"/><rect x="92" y="150" width="400" height="8" rx="3"/><rect x="92" y="168" width="350" height="8" rx="3"/><rect x="92" y="186" width="390" height="8" rx="3"/><rect x="92" y="204" width="300" height="8" rx="3"/></g>
+          <rect x="378" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="413" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">I Agree</text>
+          <rect x="456" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="491" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">Cancel</text>
+          <rect x="372" y="266" width="82" height="38" rx="6" class="ring-hint pulse"/>
+        </svg>
+        <p>The <b>License Agreement</b> is the rules for using the program. Arduino IDE is free and safe to use. Click <span class="ui">I Agree</span>.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Installation options screen">
+          <use href="#winChrome"/>
+          <text x="80" y="76" font-size="15" font-weight="700" fill="#1B2A41">Choose Installation Options</text>
+          <text x="80" y="96" font-size="12" fill="#4A5A72">Who should this application be installed for?</text>
+          <circle cx="100" cy="146" r="8" fill="#fff" stroke="#1B2A41" stroke-width="1.5"/><circle cx="100" cy="146" r="4" fill="#1B2A41"/>
+          <text x="116" y="151" font-size="13" fill="#1B2A41">Anyone who uses this computer (all users)</text>
+          <circle cx="100" cy="182" r="8" fill="#fff" stroke="#1B2A41" stroke-width="1.5"/>
+          <text x="116" y="187" font-size="13" fill="#1B2A41">Only for me (student)</text>
+          <rect x="300" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="335" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">&lt; Back</text>
+          <rect x="378" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="413" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">Next &gt;</text>
+          <rect x="456" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="491" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">Cancel</text>
+          <rect x="372" y="266" width="82" height="38" rx="6" class="ring-hint pulse"/>
+        </svg>
+        <p>Choose who can use the program. On your own computer, <b>Anyone who uses this computer</b> is fine. On a school computer without the admin password, pick <b>Only for me</b>. Then click <span class="ui">Next &gt;</span>.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Install location screen with the Install button marked">
+          <use href="#winChrome"/>
+          <text x="80" y="76" font-size="15" font-weight="700" fill="#1B2A41">Choose Install Location</text>
+          <text x="80" y="96" font-size="12" fill="#4A5A72">Choose the folder in which to install Arduino IDE.</text>
+          <text x="80" y="140" font-size="12" fill="#1B2A41">Destination Folder</text>
+          <rect x="80" y="150" width="340" height="26" fill="#fff" stroke="#8C99AB"/>
+          <text x="88" y="168" font-size="12" fill="#1B2A41">C:\Program Files\Arduino IDE</text>
+          <rect x="430" y="150" width="80" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="470" y="168" font-size="12" text-anchor="middle" fill="#1B2A41">Browse...</text>
+          <rect x="300" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="335" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">&lt; Back</text>
+          <rect x="378" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="413" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">Install</text>
+          <rect x="456" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="491" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">Cancel</text>
+          <rect x="372" y="266" width="82" height="38" rx="6" class="ring-hint pulse"/>
+        </svg>
+        <p>Do not change the folder. Click <span class="ui">Install</span>.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Installing screen with a progress bar">
+          <use href="#winChrome"/>
+          <text x="80" y="76" font-size="15" font-weight="700" fill="#1B2A41">Installing</text>
+          <text x="80" y="96" font-size="12" fill="#4A5A72">Please wait while Arduino IDE is being installed.</text>
+          <rect x="80" y="150" width="440" height="18" fill="#E9EDF2" stroke="#C9D2DE"/>
+          <rect x="81" y="151" width="290" height="16" fill="#1E8C5A"/>
+          <text x="300" y="210" font-size="14" fill="#D9621E" font-weight="700" text-anchor="middle">Wait. Do not click anything.</text>
+          <rect x="378" y="272" width="70" height="26" rx="3" fill="#F3F5F8" stroke="#C9D2DE"/><text x="413" y="290" font-size="12" text-anchor="middle" fill="#9AA7B8">Next &gt;</text>
+        </svg>
+        <p>The green bar fills up. This takes about one minute.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Finish screen with Run Arduino IDE ticked and the Finish button marked">
+          <use href="#winChrome"/>
+          <text x="80" y="76" font-size="15" font-weight="700" fill="#1B2A41">Completing Arduino IDE Setup</text>
+          <text x="80" y="96" font-size="12" fill="#4A5A72">Arduino IDE has been installed on your computer.</text>
+          <rect x="92" y="138" width="16" height="16" fill="#2563C9" rx="2"/><path d="M95 146 l4 4 l7 -8" stroke="#fff" stroke-width="2" fill="none"/>
+          <text x="118" y="151" font-size="13" fill="#1B2A41">Run Arduino IDE</text>
+          <rect x="300" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="335" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">&lt; Back</text>
+          <rect x="378" y="272" width="70" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="413" y="290" font-size="12" text-anchor="middle" fill="#1B2A41">Finish</text>
+          <rect x="456" y="272" width="70" height="26" rx="3" fill="#F3F5F8" stroke="#C9D2DE"/><text x="491" y="290" font-size="12" text-anchor="middle" fill="#9AA7B8">Cancel</text>
+          <rect x="372" y="266" width="82" height="38" rx="6" class="ring-hint pulse"/>
+        </svg>
+        <p>Leave <b>Run Arduino IDE</b> ticked and click <span class="ui">Finish</span>. Arduino IDE opens.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Two Windows questions: allow network access and install device software">
+          <rect width="600" height="330" fill="#DCE8F5"/>
+          <rect x="30" y="40" width="260" height="230" rx="6" fill="#fff" stroke="#9AA7B8"/>
+          <rect x="31" y="41" width="258" height="28" fill="#F3F3F3"/>
+          <text x="44" y="60" font-size="12" fill="#1B2A41">Windows Security</text>
+          <text x="44" y="96" font-size="13" font-weight="700" fill="#1B2A41">Allow Arduino IDE</text>
+          <text x="44" y="114" font-size="13" font-weight="700" fill="#1B2A41">on your networks?</text>
+          <rect x="44" y="134" width="14" height="14" fill="#2563C9" rx="2"/><text x="66" y="146" font-size="11" fill="#1B2A41">Private networks</text>
+          <rect x="44" y="160" width="14" height="14" fill="#fff" stroke="#8C99AB" rx="2"/><text x="66" y="172" font-size="11" fill="#1B2A41">Public networks</text>
+          <rect x="120" y="222" width="90" height="26" rx="3" fill="#2563C9"/><text x="165" y="240" font-size="12" text-anchor="middle" fill="#fff">Allow</text>
+          <rect x="216" y="222" width="64" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="248" y="240" font-size="12" text-anchor="middle" fill="#1B2A41">Cancel</text>
+          <rect x="114" y="216" width="102" height="38" rx="6" class="ring-hint pulse"/>
+          <rect x="310" y="40" width="260" height="230" rx="6" fill="#fff" stroke="#9AA7B8"/>
+          <rect x="311" y="41" width="258" height="28" fill="#F3F3F3"/>
+          <text x="324" y="60" font-size="12" fill="#1B2A41">Windows Security</text>
+          <text x="324" y="96" font-size="13" font-weight="700" fill="#1B2A41">Would you like to install</text>
+          <text x="324" y="114" font-size="13" font-weight="700" fill="#1B2A41">this device software?</text>
+          <text x="324" y="140" font-size="11" fill="#4A5A72">Name: Arduino USB Driver</text>
+          <text x="324" y="156" font-size="11" fill="#4A5A72">Publisher: Arduino srl</text>
+          <rect x="400" y="222" width="80" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="440" y="240" font-size="12" text-anchor="middle" fill="#1B2A41">Install</text>
+          <rect x="486" y="222" width="76" height="26" rx="3" fill="#E1E7EF" stroke="#8C99AB"/><text x="524" y="240" font-size="12" text-anchor="middle" fill="#1B2A41">Don't Install</text>
+          <rect x="394" y="216" width="92" height="38" rx="6" class="ring-hint pulse"/>
+          <text x="300" y="304" font-size="13" fill="#1B2A41" text-anchor="middle">You may see one, both, or none of these.</text>
+        </svg>
+        <p>The first time it opens, Windows may ask two questions. Click <span class="ui">Allow</span> and <span class="ui">Install</span>. The <b>driver</b> lets your computer talk to the board.</p>
+      </div>
+    </div>
+
+    <div class="note"><strong>First start is slow</strong>The first time Arduino IDE opens, it downloads some extra files. You see messages at the bottom right. <mark>Wait until they are finished</mark> before you close the program.</div>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="part" id="mac" data-os="mac">
+    <span class="part-num">Part 3</span>
+    <h2>Install on a Mac</h2>
+    <p class="lead">On a Mac you do not click through an installer. You <mark>drag the app into the Applications folder</mark>.</p>
+
+    <div class="lab stepper" id="macSteps">
+      <h3>Try it: click through the Mac install</h3>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Downloads folder on a Mac with the dmg file marked">
+          <use href="#macChrome"/>
+          <text x="300" y="40" font-size="12" fill="#1B2A41" text-anchor="middle">Downloads</text>
+          <rect x="80" y="90" width="70" height="80" rx="8" fill="#F2F1F6" stroke="#B9B4C9"/>
+          <circle cx="115" cy="122" r="18" fill="#00878F"/><text x="115" y="128" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">∞</text>
+          <text x="115" y="160" font-size="10" fill="#1B2A41" text-anchor="middle">.dmg</text>
+          <text x="115" y="190" font-size="11" fill="#1B2A41" text-anchor="middle">arduino-ide_2.3.x</text>
+          <text x="115" y="204" font-size="11" fill="#1B2A41" text-anchor="middle">_macOS_arm64.dmg</text>
+          <rect x="62" y="80" width="106" height="134" rx="10" class="ring-hint pulse"/>
+          <text x="380" y="140" font-size="14" fill="#D9621E" font-weight="700" text-anchor="middle">Double-click the .dmg file</text>
+        </svg>
+        <p>Open <b>Finder</b> and go to <b>Downloads</b>. <mark>Double-click</mark> the file that ends in <code>.dmg</code>. A new window opens.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Arduino IDE window: drag the app icon onto the Applications folder">
+          <use href="#macChrome"/>
+          <text x="300" y="40" font-size="12" fill="#1B2A41" text-anchor="middle">Arduino IDE</text>
+          <g>
+            <rect x="370" y="110" width="90" height="74" rx="8" fill="#5AA9F0"/>
+            <path d="M370 118 h30 l8 -10 h22 l6 10" fill="#5AA9F0"/>
+            <text x="415" y="156" font-size="22" fill="#fff" text-anchor="middle">A</text>
+            <text x="415" y="210" font-size="12" fill="#1B2A41" text-anchor="middle">Applications</text>
+          </g>
+          <path d="M210 150 H340" stroke="#B9B4C9" stroke-width="6" stroke-dasharray="10 8" fill="none"/>
+          <path d="M335 138 l14 12 l-14 12" stroke="#B9B4C9" stroke-width="6" fill="none"/>
+          <g class="slide-drag">
+            <circle cx="155" cy="148" r="34" fill="#00878F"/>
+            <text x="155" y="158" font-size="28" fill="#fff" text-anchor="middle" font-weight="700">∞</text>
+            <text x="155" y="206" font-size="12" fill="#1B2A41" text-anchor="middle">Arduino IDE</text>
+          </g>
+          <text x="300" y="270" font-size="14" fill="#D9621E" font-weight="700" text-anchor="middle">Drag the round icon onto the Applications folder</text>
+        </svg>
+        <p>Press and hold on the <b>Arduino IDE</b> icon, move it onto the <b>Applications</b> folder, then let go. The copy takes a few seconds.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="Applications folder with Arduino IDE marked">
+          <use href="#macChrome"/>
+          <text x="300" y="40" font-size="12" fill="#1B2A41" text-anchor="middle">Applications</text>
+          <g font-size="11" fill="#1B2A41" text-anchor="middle">
+            <rect x="90" y="90" width="54" height="54" rx="12" fill="#D3DFEC"/><text x="117" y="164">App Store</text>
+            <circle cx="257" cy="117" r="27" fill="#00878F"/><text x="257" y="125" font-size="22" fill="#fff" font-weight="700">∞</text><text x="257" y="164">Arduino IDE</text>
+            <rect x="370" y="90" width="54" height="54" rx="12" fill="#D3DFEC"/><text x="397" y="164">Calculator</text>
+            <rect x="450" y="90" width="54" height="54" rx="12" fill="#D3DFEC"/><text x="477" y="164">Safari</text>
+          </g>
+          <rect x="215" y="80" width="84" height="94" rx="10" class="ring-hint pulse"/>
+          <text x="300" y="230" font-size="14" fill="#D9621E" font-weight="700" text-anchor="middle">Double-click Arduino IDE</text>
+        </svg>
+        <p>Open the <b>Applications</b> folder (or Launchpad) and <mark>double-click Arduino IDE</mark>. Tip: you can now throw the <code>.dmg</code> file in the Bin.</p>
+      </div>
+
+      <div class="frame">
+        <svg class="diagram" viewBox="0 0 600 330" role="img" aria-label="macOS question: Arduino IDE is an app downloaded from the internet. The Open button is marked.">
+          <rect width="600" height="330" fill="#E7E3F3"/>
+          <rect x="160" y="40" width="280" height="250" rx="14" fill="#fff" stroke="#B9B4C9"/>
+          <circle cx="300" cy="90" r="26" fill="#00878F"/><text x="300" y="98" font-size="22" fill="#fff" text-anchor="middle" font-weight="700">∞</text>
+          <text x="300" y="142" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle">"Arduino IDE" is an app</text>
+          <text x="300" y="160" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle">downloaded from the Internet.</text>
+          <text x="300" y="178" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle">Are you sure you want to open it?</text>
+          <rect x="180" y="222" width="115" height="28" rx="7" fill="#E9E8EE"/><text x="237" y="241" font-size="12" text-anchor="middle" fill="#1B2A41">Cancel</text>
+          <rect x="305" y="222" width="115" height="28" rx="7" fill="#2563C9"/><text x="362" y="241" font-size="12" text-anchor="middle" fill="#fff">Open</text>
+          <rect x="299" y="216" width="127" height="40" rx="10" class="ring-hint pulse"/>
+        </svg>
+        <p>macOS checks apps from the internet. This app is from Arduino, so click <span class="ui">Open</span>. If macOS asks to use <b>files in your Documents folder</b> or <b>devices on your network</b>, click <span class="ui">Allow</span>.</p>
+      </div>
+    </div>
+    <div class="note"><strong>First start is slow</strong>Arduino IDE downloads some extra files the first time it opens. Wait until the messages at the bottom right are finished.</div>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="part" id="tour">
+    <span class="part-num">Part 4</span>
+    <h2>A quick tour of Arduino IDE 2</h2>
+    <p class="lead">You only need a few buttons. The two most important are <mark>Verify</mark> (check the code) and <mark>Upload</mark> (send it to the board).</p>
+
+    <div class="lab">
+      <h3>Try it: click a numbered part of the window</h3>
+      <div class="explore">
+        <svg class="diagram" viewBox="0 0 640 420" role="group" aria-label="Arduino IDE 2 window with ten numbered parts">
+          <rect width="640" height="420" fill="#fff"/>
+          <rect x="0" y="0" width="640" height="22" fill="#F0F2F5"/>
+          <text x="10" y="15" font-size="11" fill="#4A5A72">File   Edit   Sketch   Tools   Help</text>
+          <rect x="0" y="22" width="640" height="44" fill="#00878F"/>
+          <!-- toolbar buttons -->
+          <circle cx="24" cy="44" r="13" fill="#fff"/><path d="M17 44 l5 5 l9 -10" stroke="#00878F" stroke-width="3" fill="none"/>
+          <circle cx="58" cy="44" r="13" fill="#fff"/><path d="M50 44 h14 m-6 -6 l6 6 l-6 6" stroke="#00878F" stroke-width="3" fill="none"/>
+          <circle cx="92" cy="44" r="13" fill="#fff" opacity="0.6"/><path d="M87 38 v12 l10 -6 z" fill="#00878F" opacity="0.6"/>
+          <rect x="120" y="32" width="190" height="24" rx="5" fill="#fff"/>
+          <text x="130" y="48" font-size="12" fill="#1B2A41">⇄  Arduino Uno           ▾</text>
+          <rect x="566" y="31" width="26" height="26" rx="5" fill="#fff"/><path d="M571 50 l5 -8 l5 4 l6 -10" stroke="#00878F" stroke-width="2" fill="none"/>
+          <rect x="602" y="31" width="26" height="26" rx="5" fill="#fff"/><circle cx="613" cy="42" r="5" stroke="#00878F" stroke-width="2" fill="none"/><path d="M617 46 l6 6" stroke="#00878F" stroke-width="2.5"/>
+          <!-- sidebar -->
+          <rect x="0" y="66" width="40" height="330" fill="#F0F2F5"/>
+          <g fill="#4A5A72">
+            <rect x="12" y="80" width="16" height="13" rx="2"/>
+            <rect x="12" y="112" width="16" height="16" rx="2" fill="#00878F"/>
+            <rect x="12" y="146" width="5" height="16"/><rect x="19" y="146" width="5" height="16"/><rect x="26" y="148" width="3" height="14"/>
+            <circle cx="20" cy="190" r="7" fill="none" stroke="#4A5A72" stroke-width="2"/>
+            <circle cx="18" cy="224" r="6" fill="none" stroke="#4A5A72" stroke-width="2"/><path d="M22 228 l5 5" stroke="#4A5A72" stroke-width="2"/>
+          </g>
+          <!-- editor -->
+          <rect x="40" y="66" width="600" height="24" fill="#F7F8FA"/>
+          <rect x="40" y="66" width="140" height="24" fill="#fff"/>
+          <text x="52" y="82" font-size="11" fill="#1B2A41">sketch_nov30a.ino</text>
+          <g font-family="Consolas, monospace" font-size="12">
+            <text x="50" y="112" fill="#9AA7B8">1</text><text x="72" y="112"><tspan fill="#C2410C">void</tspan> <tspan fill="#0F6E9F">setup</tspan>() {</text>
+            <text x="50" y="130" fill="#9AA7B8">2</text><text x="88" y="130" fill="#8B98A9">// put your setup code here, to run once:</text>
+            <text x="50" y="148" fill="#9AA7B8">3</text>
+            <text x="50" y="166" fill="#9AA7B8">4</text><text x="72" y="166">}</text>
+            <text x="50" y="184" fill="#9AA7B8">5</text>
+            <text x="50" y="202" fill="#9AA7B8">6</text><text x="72" y="202"><tspan fill="#C2410C">void</tspan> <tspan fill="#0F6E9F">loop</tspan>() {</text>
+            <text x="50" y="220" fill="#9AA7B8">7</text><text x="88" y="220" fill="#8B98A9">// put your main code here, to run repeatedly:</text>
+            <text x="50" y="238" fill="#9AA7B8">8</text>
+            <text x="50" y="256" fill="#9AA7B8">9</text><text x="72" y="256">}</text>
+          </g>
+          <!-- output -->
+          <rect x="40" y="280" width="600" height="116" fill="#F7F8FA"/>
+          <line x1="40" y1="280" x2="640" y2="280" stroke="#D3DFEC"/>
+          <text x="52" y="298" font-size="11" font-weight="700" fill="#1B2A41">Output</text>
+          <text x="52" y="320" font-size="11" fill="#4A5A72" font-family="Consolas, monospace">Sketch uses 444 bytes (1%) of program storage space.</text>
+          <text x="52" y="338" font-size="11" fill="#4A5A72" font-family="Consolas, monospace">Global variables use 9 bytes (0%) of dynamic memory.</text>
+          <!-- status bar -->
+          <rect x="0" y="396" width="640" height="24" fill="#00878F"/>
+          <text x="400" y="412" font-size="11" fill="#fff">Ln 1, Col 1   Arduino Uno on COM3</text>
+
+          <!-- hotspots -->
+          <g class="hs" data-title="1. Verify (check mark)" data-text="Checks your code for mistakes and turns it into a form the board understands. This is called <b>compiling</b>.|It does not need a board. Use it often!"><rect class="ring" x="8" y="28" width="32" height="32" rx="8"/></g>
+          <g class="hs" data-title="2. Upload (arrow)" data-text="Checks the code <b>and</b> sends it through the USB cable to the board.|The board must be plugged in and selected (see 4)."><rect class="ring" x="42" y="28" width="32" height="32" rx="8"/></g>
+          <g class="hs" data-title="3. Debug" data-text="For finding problems step by step. The Arduino Uno does not support it, so it stays grey. You will not need it in this course."><rect class="ring" x="76" y="28" width="32" height="32" rx="8"/></g>
+          <g class="hs" data-title="4. Board and port selector" data-text="Tells the IDE <b>which board</b> you use and <b>which USB port</b> it is on.|Pick <b>Arduino Uno</b>. You learn how in Part 5."><rect class="ring" x="116" y="28" width="198" height="32" rx="8"/></g>
+          <g class="hs" data-title="5. Serial Plotter" data-text="Draws numbers from your board as a moving graph. Useful later with sensors."><rect class="ring" x="562" y="27" width="34" height="34" rx="8"/></g>
+          <g class="hs" data-title="6. Serial Monitor" data-text="Shows <b>text that your board sends</b> to the computer, for example <code>Hello!</code>.|You will use it in almost every lesson. It opens at the bottom of the window."><rect class="ring" x="598" y="27" width="34" height="34" rx="8"/></g>
+          <g class="hs" data-title="7. Side bar" data-text="From the top: <b>Sketchbook</b> (your saved sketches), <b>Boards Manager</b>, <b>Library Manager</b> (extra code for parts like displays), Debug and Search.|Click an icon again to close its panel."><rect class="ring" x="3" y="70" width="34" height="172" rx="8"/></g>
+          <g class="hs" data-title="8. Code editor" data-text="Here you type your sketch. A new sketch already has two parts: <code>setup()</code> runs <b>once</b> at the start, <code>loop()</code> runs <b>again and again</b>.|The tab shows the file name. Save with <kbd>Ctrl</kbd>+<kbd>S</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>S</kbd>)."><rect class="ring" x="44" y="94" width="592" height="180" rx="8"/></g>
+          <g class="hs" data-title="9. Output panel" data-text="Messages from Verify and Upload. <b>Orange or red text means an error.</b> Read the first error line: it tells you the line number."><rect class="ring" x="44" y="284" width="592" height="108" rx="8"/></g>
+          <g class="hs" data-title="10. Status bar" data-text="Shows where the cursor is (line and column) and the board and port, for example <b>Arduino Uno on COM3</b>. If it says <i>not connected</i>, check the cable."><rect class="ring" x="392" y="398" width="246" height="20" rx="6"/></g>
+          <g class="badge" pointer-events="none">
+            <circle cx="36" cy="30" r="9"/><text x="36" y="30">1</text>
+            <circle cx="70" cy="30" r="9"/><text x="70" y="30">2</text>
+            <circle cx="104" cy="30" r="9"/><text x="104" y="30">3</text>
+            <circle cx="322" cy="44" r="10"/><text x="322" y="44">4</text>
+            <circle cx="579" cy="74" r="10"/><text x="579" y="74">5</text>
+            <circle cx="615" cy="74" r="10"/><text x="615" y="74">6</text>
+            <circle cx="20" cy="258" r="10"/><text x="20" y="258">7</text>
+            <circle cx="610" cy="110" r="10"/><text x="610" y="110">8</text>
+            <circle cx="610" cy="298" r="10"/><text x="610" y="298">9</text>
+            <circle cx="380" cy="408" r="10"/><text x="380" y="408">10</text>
+          </g>
+        </svg>
+        <div class="info" aria-live="polite"><h4>Click a part</h4><p class="hint">Click any orange number area in the picture to see what it does. You can also use the <kbd>Tab</kbd> key and <kbd>Enter</kbd>.</p></div>
+      </div>
+    </div>
+
+    <h3>Make the text bigger (optional)</h3>
+    <ol class="steps">
+      <li>Windows: <span class="ui">File</span> → <span class="ui">Preferences</span>. Mac: <span class="ui">Arduino IDE</span> → <span class="ui">Settings</span>.</li>
+      <li>Change <b>Editor font size</b> to 16 or 18. Check that <b>Language</b> is <b>English</b>.</li>
+      <li>Click <span class="ui">OK</span>.</li>
+    </ol>
+  </section>
+
+  <!-- PART 5 -->
+  <section class="part" id="test">
+    <span class="part-num">Part 5</span>
+    <h2>First test: make the board blink</h2>
+    <p class="lead">This checks that the computer, cable and board all work together. <mark>No board? Skip this part.</mark> You will do the same test in Tinkercad in Lesson 0.2.</p>
+
+    <ol class="steps">
+      <li>Plug the board into the computer with the USB cable. A small light marked <b>ON</b> turns on.</li>
+      <li>Click the <b>board selector</b> (number 4 in the tour) and choose <b>Arduino Uno</b> on a port like <code>COM3</code> (Windows) or <code>/dev/cu.usbmodem…</code> (Mac).</li>
+      <li>If you do not see Arduino Uno, click <span class="ui">Select other board and port…</span>. Type <b>Uno</b> in the board search, pick <b>Arduino Uno</b>, pick the port, and click <span class="ui">OK</span>.</li>
+      <li>Open the example: <span class="ui">File</span> → <span class="ui">Examples</span> → <span class="ui">01.Basics</span> → <span class="ui">Blink</span>. It opens in a new window.</li>
+      <li>Click <b>Upload</b> (the arrow). Wait for <mark>Done uploading.</mark> in the Output panel.</li>
+      <li>Look at the board: the small LED marked <b>L</b> now blinks: on for 1 second, off for 1 second.</li>
+    </ol>
+
+    <figure>
+      <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Board selector list showing Arduino Uno on COM3 and the option Select other board and port">
+        <rect width="640" height="230" fill="#fff"/>
+        <rect x="20" y="20" width="280" height="30" rx="6" fill="#00878F"/>
+        <text x="34" y="40" font-size="13" fill="#fff">⇄  Select Board                 ▾</text>
+        <rect x="20" y="54" width="280" height="150" rx="6" fill="#fff" stroke="#9AA7B8"/>
+        <rect x="24" y="60" width="272" height="44" rx="4" fill="#E0F3F4"/>
+        <text x="36" y="78" font-size="13" font-weight="700" fill="#1B2A41">Arduino Uno</text>
+        <text x="36" y="96" font-size="12" fill="#4A5A72">COM3</text>
+        <rect x="18" y="56" width="284" height="52" rx="7" class="ring-hint"/>
+        <text x="36" y="132" font-size="13" fill="#9AA7B8">Unknown  COM1</text>
+        <line x1="24" y1="152" x2="296" y2="152" stroke="#E2E8F0"/>
+        <text x="36" y="180" font-size="13" fill="#2563C9">Select other board and port…</text>
+        <g font-size="13" fill="#1B2A41">
+          <text x="330" y="70" font-weight="700">Which port is my board?</text>
+          <text x="330" y="94">Unplug the board and look at the list.</text>
+          <text x="330" y="114">Plug it in again. The port that</text>
+          <text x="330" y="134"><tspan font-weight="700">appears</tspan> is your board.</text>
+          <text x="330" y="166" fill="#4A5A72">Windows: COM3, COM4, COM5 …</text>
+          <text x="330" y="186" fill="#4A5A72">Mac: /dev/cu.usbmodem… or</text>
+          <text x="330" y="204" fill="#4A5A72">/dev/cu.usbserial… / cu.wchusbserial…</text>
+        </g>
+      </svg>
+      <figcaption>The board selector after you plug in the board (drawing). COM1 is usually not your board.</figcaption>
+    </figure>
+
+    <div class="note"><strong>Arduino-compatible boards</strong>Many kits (for example Freenove) use a board that works like an Arduino Uno but has a different USB chip. It may show as <b>Unknown</b> or <b>USB-SERIAL CH340</b>. That is fine: choose <b>Arduino Uno</b> as the board and pick that port. If no new port appears at all, the computer needs the <b>CH340 driver</b>. Ask your teacher or see the kit's guide.</div>
+  </section>
+
+  <!-- HELP -->
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="ide"></span></p>
+    <ul class="checklist" data-key="ide">
+      <li><label><input type="checkbox"><span><span class="q">The installer will not start.</span><span class="fix">On a school computer you may need an admin password. Ask your teacher, or choose "Only for me". Check that you downloaded the Windows .exe, not the Mac .dmg.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Mac says the app "cannot be opened" or "is damaged".</span><span class="fix">You may have the wrong chip version (Intel vs Apple Silicon). Check About This Mac and download again. Also make sure you dragged it into Applications and opened it from there.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The IDE opened but looks stuck.</span><span class="fix">The first start downloads files. Wait 2 to 5 minutes with the internet on. Then close and open it again.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">No port in the board selector.</span><span class="fix">Try another USB cable. Some cables only charge and cannot carry data. Try another USB port on the computer. Install the CH340 driver if your board uses that chip.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Upload fails with "not in sync" or "can't open device".</span><span class="fix">Check that <b>Arduino Uno</b> is selected and the correct port. Close the Serial Monitor in other programs. Unplug the board, wait 5 seconds, plug it in, and try again.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">"Done uploading" but the L light does not blink.</span><span class="fix">Check that you opened <b>Blink</b> and uploaded <b>that</b> window. Press the RESET button on the board once.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Still not working?</span><span class="fix">Write down the first red error line in the Output panel and show it to your teacher. You can still continue with Tinkercad in Lesson 0.2.</span></span></label></li>
+    </ul>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. What does IDE stand for, and what is it for?</summary><div class="answer">Integrated Development Environment. It is one program where you write, check (verify) and upload your code.</div></details>
+    <details><summary>2. Your friend has a Mac. "About This Mac" says <b>Chip: Apple M2</b>. Which download should they pick?</summary><div class="answer">macOS, <b>Apple Silicon</b> (the M chips are Apple Silicon).</div></details>
+    <details><summary>3. What is the difference between Verify and Upload?</summary><div class="answer">Verify only checks and compiles the code. Upload checks it <b>and</b> sends it to the board through USB.</div></details>
+    <details><summary>4. A new sketch has <code>setup()</code> and <code>loop()</code>. Which one runs only once?</summary><div class="answer"><code>setup()</code> runs once when the board starts. <code>loop()</code> runs again and again forever.</div></details>
+    <details><summary>5. The board selector shows COM1 and COM4. How do you find out which one is your board?</summary><div class="answer">Unplug the board and look again. The port that disappears (and comes back when you plug it in) is your board. Here it is probably COM4.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td>Download</td><td><a class="ext" href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">arduino.cc/en/software</a> → Arduino IDE 2 → pick your computer → DOWNLOAD</td></tr>
+          <tr><td>Windows</td><td>Run the .exe → I Agree → Next → Install → Finish</td></tr>
+          <tr><td>Mac</td><td>Open the .dmg → drag the icon to Applications → open it → Open</td></tr>
+          <tr><td>✓ Verify</td><td>Check the code for mistakes</td></tr>
+          <tr><td>→ Upload</td><td>Check and send the code to the board</td></tr>
+          <tr><td>Board selector</td><td>Arduino Uno + your port (COM3, /dev/cu.usbmodem…)</td></tr>
+          <tr><td>Serial Monitor</td><td>Magnifier icon, top right: shows text from the board</td></tr>
+          <tr><td>Test sketch</td><td>File → Examples → 01.Basics → Blink</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="index.html"><small>&larr; Back to</small>All lessons</a>
+    <a class="next" href="0-2-tinkercad-first-simulation.html"><small>Next lesson &rarr;</small>0.2 Tinkercad: your first simulation</a>
+  </nav>
+  <footer>Arduino beginner module · Part 0 · Lesson 0.1</footer>
+</div>
+<script src="../assets/common.js"></script>
+</body>
+</html>

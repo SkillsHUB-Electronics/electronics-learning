@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Tinkercad First Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* page-only parts */
+  .paths .panel { display: none; margin-top: 14px; }
+  .paths .panel.on { display: block; }
+  .sim { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: start; }
+  .sim > * { min-width: 0; }
+  .paths .seg { display: flex; }
+  .paths .seg button { flex: 1 1 220px; }
+  .paths .seg button + button { border-top: 0; }
+  .monitor { background: #fff; border: 1.5px solid #9AA7B8; border-radius: 10px; overflow: hidden; }
+  .monitor .bar { display: flex; justify-content: space-between; align-items: center; background: #F0F2F5; padding: 6px 10px; font-size: 0.9rem; font-weight: 600; }
+  .monitor pre { margin: 0; height: 210px; overflow-y: auto; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 0.95rem; color: var(--ink); white-space: pre-wrap; }
+  .monitor.closed pre { color: #9AA7B8; font-style: italic; }
+  .simtime { font-family: Consolas, monospace; font-weight: 700; }
+  @media (max-width: 760px) { .sim { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 0</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 0.2</span>
+      <h1>Tinkercad: your first simulation</h1>
+      <p>Tinkercad is a free website where you can <mark>build Arduino circuits on the screen</mark> and test them. Nothing can break, and you do not need a real board.</p>
+      <p>In this lesson you make an account, build your first circuit, and see your first message in the <mark>Serial Monitor</mark>.</p>
+      <ul class="meta"><li>About 25 minutes</li><li>Any computer with a browser</li><li>Chromebooks work too</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="320" height="200" rx="10" fill="#fff" stroke="#1B2A41" stroke-width="2"/>
+        <rect x="11" y="11" width="318" height="28" rx="9" fill="#F0F2F5"/>
+        <rect x="190" y="17" width="44" height="16" rx="4" fill="#E9EDF2"/><text x="212" y="29" font-size="9" text-anchor="middle" fill="#1B2A41">Code</text>
+        <rect x="240" y="17" width="82" height="16" rx="4" fill="#1E8C5A"/><text x="281" y="29" font-size="9" text-anchor="middle" fill="#fff">Start Simulation</text>
+        <rect x="30" y="60" width="140" height="96" rx="8" fill="#00878F"/>
+        <rect x="22" y="78" width="22" height="22" fill="#B8C2CF"/>
+        <rect x="60" y="68" width="100" height="8" fill="#1B2A41"/>
+        <rect x="80" y="108" width="50" height="20" fill="#1B2A41"/>
+        <rect x="140" y="88" width="10" height="6" rx="2" fill="#FFE45C"/><text x="145" y="104" font-size="8" fill="#fff" text-anchor="middle">L</text>
+        <circle cx="145" cy="91" r="9" fill="#FFE45C" opacity="0.35"/>
+        <rect x="190" y="60" width="128" height="130" rx="6" fill="#17212F"/>
+        <text x="198" y="76" font-size="9" fill="#8B98A9">Serial Monitor</text>
+        <g font-family="Consolas, monospace" font-size="10" fill="#9ECE6A">
+          <text x="198" y="96">Hello! The board</text><text x="198" y="110">is awake.</text>
+          <text x="198" y="128">LED ON</text><text x="198" y="144">LED OFF</text><text x="198" y="160">LED ON</text>
+        </g>
+        <text x="100" y="186" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle">Build → Code → Start</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#account">1. Get an account</a></li>
+      <li><a href="#create">2. Make a new circuit</a></li>
+      <li><a href="#editor">3. Tour of the editor</a></li>
+      <li><a href="#first">4. First simulation</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <!-- START -->
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you will do</h2>
+    <ol class="steps">
+      <li>Get a Tinkercad account (or join your teacher's class).</li>
+      <li>Make a new <b>Circuit</b> and add an Arduino board.</li>
+      <li>Type a short program in the <b>Code</b> panel.</li>
+      <li>Click <b>Start Simulation</b> and read the messages in the <b>Serial Monitor</b>.</li>
+    </ol>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Simulation</strong> – a computer copy of a real thing that behaves like the real thing</li>
+      <li><strong>Account</strong> – your own login, so your work is saved</li>
+      <li><strong>Class code</strong> – a short code from your teacher to join their class</li>
+      <li><strong>Circuit</strong> – parts joined by wires so electricity can flow</li>
+      <li><strong>Component</strong> – one part, like an LED, a resistor or a board</li>
+      <li><strong>Workplane</strong> – the big empty area where you build</li>
+      <li><strong>Serial Monitor</strong> – a window that shows text sent by the board</li>
+    </ul>
+    <div class="note mac"><strong>Your screen may look a little different</strong>The pictures are drawings of the real Tinkercad screens. Tinkercad changes its look sometimes. The button names stay mostly the same.</div>
+  </section>
+
+  <!-- PART 1 -->
+  <section class="part" id="account">
+    <span class="part-num">Part 1</span>
+    <h2>Get an account</h2>
+    <p class="lead">There are two ways in. Pick the one that fits you.</p>
+    <p><a class="bigbtn" href="https://www.tinkercad.com" target="_blank" rel="noopener">Open Tinkercad ↗</a></p>
+
+    <div class="lab paths">
+      <h3>Try it: which way is yours?</h3>
+      <div class="seg" role="group" aria-label="Choose how you sign in">
+        <button type="button" aria-pressed="true" data-panel="p-class">My teacher gave me a class code</button>
+        <button type="button" aria-pressed="false" data-panel="p-own">I want my own account</button>
+      </div>
+
+      <div class="panel on" id="p-class">
+        <p><b>This is the best way for students.</b> You do not need an email address.</p>
+        <ol class="steps">
+          <li>Open <a class="ext" href="https://www.tinkercad.com/joinclass" target="_blank" rel="noopener">tinkercad.com/joinclass</a> (or on <a class="ext" href="https://www.tinkercad.com" target="_blank" rel="noopener">tinkercad.com</a> click <span class="ui">Join Class</span> top right). On some screens it is under <span class="ui">Sign In</span> → <b>Students, join your class</b>.</li>
+          <li>Type the <b>class code</b> from your teacher and click <span class="ui">Go to my class</span>.</li>
+          <li>Type your <b>nickname</b>. Your teacher tells you the nickname. Click <span class="ui">Join</span>.</li>
+          <li>You are in! You see your dashboard.</li>
+        </ol>
+        <figure>
+          <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two boxes: enter class code, then enter nickname">
+            <rect width="600" height="220" fill="#F3F5F8"/>
+            <rect x="30" y="24" width="250" height="172" rx="10" fill="#fff" stroke="#B8C2CF"/>
+            <text x="155" y="60" font-size="15" font-weight="700" fill="#1B2A41" text-anchor="middle">Join your class</text>
+            <text x="54" y="92" font-size="12" fill="#4A5A72">Class code</text>
+            <rect x="54" y="100" width="202" height="30" rx="5" fill="#fff" stroke="#1B2A41"/>
+            <text x="66" y="120" font-size="13" fill="#1B2A41" font-family="Consolas, monospace">ABC 123 XYZ</text>
+            <rect x="54" y="146" width="202" height="30" rx="15" fill="#2563C9"/><text x="155" y="166" font-size="12" fill="#fff" text-anchor="middle">Go to my class</text>
+            <path d="M292 110 h20 m-8 -8 l8 8 l-8 8" stroke="#D9621E" stroke-width="3" fill="none"/>
+            <rect x="320" y="24" width="250" height="172" rx="10" fill="#fff" stroke="#B8C2CF"/>
+            <text x="445" y="60" font-size="15" font-weight="700" fill="#1B2A41" text-anchor="middle">Enter your nickname</text>
+            <text x="344" y="92" font-size="12" fill="#4A5A72">Nickname</text>
+            <rect x="344" y="100" width="202" height="30" rx="5" fill="#fff" stroke="#1B2A41"/>
+            <text x="356" y="120" font-size="13" fill="#1B2A41">Student07</text>
+            <rect x="344" y="146" width="202" height="30" rx="15" fill="#2563C9"/><text x="445" y="166" font-size="12" fill="#fff" text-anchor="middle">Join</text>
+          </svg>
+          <figcaption>Joining a class (drawing). The code and nickname come from your teacher.</figcaption>
+        </figure>
+        <div class="note"><strong>Next time</strong>Use the same <b>Join Class</b> button, the same class code and the same nickname. Write them in your notebook.</div>
+      </div>
+
+      <div class="panel" id="p-own">
+        <div class="note danger"><strong>Under 13?</strong>Do not make your own account. Ask your teacher for a class code, or ask a parent to help you.</div>
+        <ol class="steps">
+          <li>On <a class="ext" href="https://www.tinkercad.com" target="_blank" rel="noopener">tinkercad.com</a>, click <span class="ui">Sign Up</span> (top right).</li>
+          <li>Choose <b>Create a personal account</b>.</li>
+          <li>Pick how to sign up: <b>Email</b>, <b>Google</b>, <b>Apple</b> or <b>Microsoft</b>. With a school Google or Microsoft account, use that button.</li>
+          <li>Fill in your country and birthday if asked. With email, choose a strong password that you do not use anywhere else.</li>
+          <li>Open the email from Autodesk (the company behind Tinkercad) and click the link to confirm, if it asks you to.</li>
+        </ol>
+        <div class="note warn"><strong>Keep it safe</strong>Never share your password, even with friends. Only type it on <a class="ext" href="https://www.tinkercad.com" target="_blank" rel="noopener">tinkercad.com</a> or <a class="ext" href="https://www.autodesk.com" target="_blank" rel="noopener">autodesk.com</a>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="part" id="create">
+    <span class="part-num">Part 2</span>
+    <h2>Make a new circuit</h2>
+    <p class="lead">Tinkercad can make 3D designs, circuits and more. For Arduino you always choose <mark>Circuit</mark>.</p>
+    <figure>
+      <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tinkercad dashboard with the Create button and the Circuit choice marked">
+        <rect width="720" height="300" fill="#F3F5F8"/>
+        <rect x="10" y="10" width="700" height="280" rx="10" fill="#fff" stroke="#B8C2CF"/>
+        <rect x="11" y="11" width="698" height="44" rx="9" fill="#fff"/>
+        <line x1="11" y1="55" x2="709" y2="55" stroke="#E2E8F0"/>
+        <rect x="24" y="20" width="44" height="26" rx="5" fill="#E9EDF2"/>
+        <text x="80" y="38" font-size="14" font-weight="700" fill="#1B2A41">TINKERCAD</text>
+        <rect x="570" y="20" width="96" height="28" rx="6" fill="#2563C9"/><text x="618" y="39" font-size="13" fill="#fff" text-anchor="middle">+ Create</text>
+        <rect x="564" y="14" width="108" height="40" rx="9" class="ring-hint"/>
+        <g class="badge"><circle cx="550" cy="34" r="12" fill="#D9621E"/><text x="550" y="34" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central">1</text></g>
+        <rect x="20" y="70" width="150" height="210" fill="#FAFBFC"/>
+        <g font-size="12" fill="#1B2A41"><text x="34" y="98">Home</text><text x="34" y="124">Classes</text><text x="34" y="150">Designs</text><text x="48" y="172" fill="#4A5A72">3D Designs</text><text x="48" y="192" fill="#4A5A72">Circuits</text><text x="48" y="212" fill="#4A5A72">Codeblocks</text></g>
+        <g fill="#E9EDF2"><rect x="190" y="80" width="110" height="80" rx="6"/><rect x="314" y="80" width="110" height="80" rx="6"/><rect x="190" y="176" width="110" height="80" rx="6"/></g>
+        <rect x="540" y="58" width="150" height="120" rx="8" fill="#fff" stroke="#9AA7B8"/>
+        <text x="560" y="86" font-size="13" fill="#1B2A41">3D Design</text>
+        <rect x="548" y="98" width="134" height="30" rx="5" fill="#E0F3F4"/>
+        <text x="560" y="118" font-size="13" font-weight="700" fill="#1B2A41">Circuit</text>
+        <text x="560" y="150" font-size="13" fill="#1B2A41">Codeblocks</text>
+        <rect x="544" y="94" width="142" height="38" rx="7" class="ring-hint pulse"/>
+        <g class="badge"><circle cx="526" cy="113" r="12" fill="#D9621E"/><text x="526" y="113" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central">2</text></g>
+      </svg>
+      <figcaption>The dashboard (drawing). 1: click <b>+ Create</b>. 2: choose <b>Circuit</b>.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li>On your dashboard, click <span class="ui">+ Create</span> (top right).</li>
+      <li>Click <span class="ui">Circuit</span>. A new, empty circuit opens with a funny random name.</li>
+      <li>Click the name at the top left and type a better one, for example <b>First simulation</b>. Tinkercad <mark>saves your work by itself</mark>.</li>
+    </ol>
+    <div class="note"><strong>In a class?</strong>Your teacher may give you an activity instead. Then open the activity and click its circuit. The steps after that are the same.</div>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="part" id="editor">
+    <span class="part-num">Part 3</span>
+    <h2>A quick tour of the circuit editor</h2>
+    <p class="lead">Parts are on the right. You build in the middle. The two buttons you use most are <mark>Code</mark> and <mark>Start Simulation</mark>.</p>
+
+    <div class="lab">
+      <h3>Try it: click a numbered part of the editor</h3>
+      <div class="explore">
+        <svg class="diagram" viewBox="0 0 640 400" role="group" aria-label="Tinkercad circuit editor with nine numbered parts">
+          <rect width="640" height="400" fill="#fff"/>
+          <rect x="0" y="0" width="640" height="40" fill="#fff"/>
+          <line x1="0" y1="40" x2="640" y2="40" stroke="#E2E8F0"/>
+          <rect x="10" y="10" width="20" height="20" rx="4" fill="#E9EDF2"/>
+          <text x="40" y="25" font-size="13" font-weight="700" fill="#1B2A41">First simulation</text>
+          <rect x="356" y="9" width="58" height="22" rx="4" fill="#E9EDF2"/><text x="385" y="24" font-size="11" text-anchor="middle" fill="#1B2A41">&lt;/&gt; Code</text>
+          <rect x="420" y="9" width="122" height="22" rx="4" fill="#1E8C5A"/><text x="481" y="24" font-size="11" text-anchor="middle" fill="#fff">▶ Start Simulation</text>
+          <rect x="548" y="9" width="80" height="22" rx="4" fill="#E9EDF2"/><text x="588" y="24" font-size="11" text-anchor="middle" fill="#1B2A41">Send To</text>
+          <rect x="0" y="40" width="640" height="34" fill="#FAFBFC"/>
+          <g fill="none" stroke="#4A5A72" stroke-width="2">
+            <path d="M22 50 a8 8 0 1 0 8 8"/><path d="M30 52 v6 h-6"/>
+            <path d="M52 50 h12 l-2 16 h-8 z"/>
+            <path d="M84 62 a7 7 0 1 1 7 -7 M84 55 h7 v-6"/>
+            <path d="M118 62 a7 7 0 1 0 -7 -7"/>
+            <rect x="140" y="49" width="14" height="16" rx="2"/>
+            <circle cx="180" cy="57" r="7" fill="#2563C9" stroke="none"/>
+            <path d="M200 64 c 6 -16, 12 0, 18 -14"/>
+          </g>
+          <line x1="440" y1="74" x2="640" y2="74" stroke="#E2E8F0"/>
+          <rect x="440" y="74" width="200" height="326" fill="#FAFBFC"/>
+          <line x1="440" y1="74" x2="440" y2="400" stroke="#E2E8F0"/>
+          <text x="452" y="96" font-size="12" font-weight="700" fill="#1B2A41">Components</text>
+          <rect x="540" y="82" width="88" height="20" rx="4" fill="#fff" stroke="#9AA7B8"/><text x="550" y="96" font-size="11" fill="#1B2A41">Basic       ▾</text>
+          <rect x="452" y="110" width="176" height="22" rx="11" fill="#fff" stroke="#9AA7B8"/><text x="464" y="125" font-size="11" fill="#9AA7B8">🔍 Search</text>
+          <g font-size="9" fill="#1B2A41" text-anchor="middle">
+            <rect x="456" y="144" width="50" height="40" rx="4" fill="#fff" stroke="#E2E8F0"/><rect x="470" y="158" width="22" height="8" fill="#C79A5A"/><text x="481" y="196">Resistor</text>
+            <rect x="514" y="144" width="50" height="40" rx="4" fill="#fff" stroke="#E2E8F0"/><circle cx="539" cy="162" r="8" fill="#E2412E"/><text x="539" y="196">LED</text>
+            <rect x="572" y="144" width="50" height="40" rx="4" fill="#fff" stroke="#E2E8F0"/><rect x="584" y="154" width="26" height="18" fill="#B8C2CF"/><text x="597" y="196">Pushbutton</text>
+            <rect x="456" y="210" width="50" height="40" rx="4" fill="#fff" stroke="#E2E8F0"/><rect x="464" y="220" width="34" height="20" fill="#E2E8F0"/><text x="481" y="262">Breadboard</text>
+            <rect x="514" y="210" width="50" height="40" rx="4" fill="#E0F3F4" stroke="#00878F"/><rect x="522" y="220" width="34" height="22" rx="2" fill="#00878F"/><text x="539" y="261" font-weight="700">Arduino</text><text x="539" y="272" font-weight="700">Uno R3</text>
+            <rect x="572" y="210" width="50" height="40" rx="4" fill="#fff" stroke="#E2E8F0"/><rect x="586" y="218" width="22" height="26" fill="#1B2A41"/><text x="597" y="262">Battery</text>
+          </g>
+          <!-- workplane with a board -->
+          <g opacity="0.9">
+            <rect x="150" y="150" width="170" height="116" rx="8" fill="#00878F"/>
+            <rect x="140" y="170" width="26" height="26" fill="#B8C2CF"/>
+            <rect x="196" y="156" width="110" height="9" fill="#1B2A41"/>
+            <rect x="210" y="216" width="60" height="22" fill="#1B2A41"/>
+            <rect x="282" y="178" width="10" height="6" rx="2" fill="#FFE45C"/>
+          </g>
+          <g fill="#fff" stroke="#9AA7B8"><rect x="12" y="300" width="24" height="24" rx="4"/><rect x="12" y="330" width="24" height="24" rx="4"/><rect x="12" y="360" width="24" height="24" rx="4"/></g>
+          <g font-size="13" fill="#4A5A72" text-anchor="middle"><text x="24" y="317">⌂</text><text x="24" y="347">+</text><text x="24" y="377">−</text></g>
+
+          <g class="hs" data-title="1. Design name" data-text="Tinkercad gives every new circuit a random name. Click it and type a name you will find again, like <b>Lesson 0.2 First simulation</b>.|Your work is saved automatically."><rect class="ring" x="34" y="6" width="130" height="28" rx="6"/></g>
+          <g class="hs" data-title="2. Tool bar" data-text="From the left: <b>rotate</b>, <b>delete</b>, <b>undo</b>, <b>redo</b>, <b>notes</b>, <b>wire colour</b> and <b>wire shape</b>.|Click a part or a wire first, then use the tool. You can also press <kbd>Delete</kbd> or <kbd>Ctrl</kbd>+<kbd>Z</kbd>."><rect class="ring" x="8" y="43" width="222" height="28" rx="6"/></g>
+          <g class="hs" data-title="3. Code" data-text="Opens the <b>Code panel</b>, where you write the program for the Arduino.|It only works when an Arduino is on the workplane."><rect class="ring" x="352" y="5" width="66" height="30" rx="6"/></g>
+          <g class="hs" data-title="4. Start Simulation" data-text="Runs your circuit and your code. The button turns into <b>Stop Simulation</b>.|While it runs, you cannot move parts. Stop it first to change things."><rect class="ring" x="416" y="5" width="130" height="30" rx="6"/></g>
+          <g class="hs" data-title="5. Send To" data-text="Exports or shares your design. You will not need it in this course. Your teacher can see class work without it."><rect class="ring" x="544" y="5" width="88" height="30" rx="6"/></g>
+          <g class="hs" data-title="6. Components menu" data-text="Shows a set of parts. <b>Basic</b> has the most common parts. Choose <b>All</b> to see everything.|Type in <b>Search</b> to find a part fast, for example <i>Arduino</i> or <i>LED</i>."><rect class="ring" x="446" y="78" width="188" height="58" rx="6"/></g>
+          <g class="hs" data-title="7. Parts list" data-text="Drag a part from here onto the workplane. The board you need is called <b>Arduino Uno R3</b>.|Hover over a part to see its name."><rect class="ring" x="450" y="140" width="178" height="128" rx="6"/></g>
+          <g class="hs" data-title="8. Workplane" data-text="Here you build. <b>Drag</b> a part to move it. <b>Click a pin</b>, then another pin, to draw a wire.|Use the mouse wheel to zoom. Drag an empty spot to move the view."><rect class="ring" x="48" y="80" width="386" height="312" rx="6"/></g>
+          <g class="hs" data-title="9. View buttons" data-text="<b>⌂ Zoom to fit</b> brings everything back into view when you get lost. + and − zoom in and out."><rect class="ring" x="6" y="294" width="36" height="96" rx="6"/></g>
+          <g class="badge" pointer-events="none">
+            <circle cx="172" cy="20" r="10"/><text x="172" y="20">1</text>
+            <circle cx="240" cy="57" r="10"/><text x="240" y="57">2</text>
+            <circle cx="385" cy="50" r="10"/><text x="385" y="50">3</text>
+            <circle cx="481" cy="50" r="10"/><text x="481" y="50">4</text>
+            <circle cx="588" cy="50" r="10"/><text x="588" y="50">5</text>
+            <circle cx="452" cy="138" r="10"/><text x="452" y="138">6</text>
+            <circle cx="620" cy="280" r="10"/><text x="620" y="280">7</text>
+            <circle cx="70" cy="100" r="10"/><text x="70" y="100">8</text>
+            <circle cx="52" cy="300" r="10"/><text x="52" y="300">9</text>
+          </g>
+        </svg>
+        <div class="info" aria-live="polite"><h4>Click a part</h4><p class="hint">Click any orange number area in the picture to see what it does.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="part" id="first">
+    <span class="part-num">Part 4</span>
+    <h2>Your first simulation</h2>
+    <p class="lead">You make the small light on the board blink, and the board <mark>sends a message to the Serial Monitor</mark> each time.</p>
+
+    <div class="note"><strong>Wiring for this project: nothing!</strong>The Arduino board has a tiny light called <b>L</b> already built in. So you only need the board. In later lessons you also get a wiring diagram and a schematic.</div>
+
+    <h3>Step A: add the board</h3>
+    <ol class="steps">
+      <li>In the <b>Components</b> panel, type <b>Arduino</b> in <span class="ui">Search</span>.</li>
+      <li>Drag <b>Arduino Uno R3</b> onto the workplane and let go.</li>
+    </ol>
+
+    <h3>Step B: write the code</h3>
+    <ol class="steps">
+      <li>Click <span class="ui">&lt;/&gt; Code</span>. The Code panel opens on the right. It shows coloured blocks.</li>
+      <li>Click the drop-down that says <span class="ui">Blocks</span> and choose <span class="ui">Text</span>. Tinkercad asks if you are sure. Click <span class="ui">Continue</span>.</li>
+      <li>Click inside the code. Press <kbd>Ctrl</kbd>+<kbd>A</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>A</kbd>) and then <kbd>Delete</kbd> to remove the old code.</li>
+      <li>Type the code below, or click <b>Copy</b> and paste it with <kbd>Ctrl</kbd>+<kbd>V</kbd>. Typing it yourself is good practice!</li>
+    </ol>
+
+<pre data-hl>
+// My first simulation
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);  // the small L light on the board
+  Serial.begin(9600);            // start talking to the Serial Monitor
+  Serial.println("Hello! The board is awake.");
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);  // light ON
+  Serial.println("LED ON");
+  delay(1000);                      // wait 1000 ms = 1 second
+  digitalWrite(LED_BUILTIN, LOW);   // light OFF
+  Serial.println("LED OFF");
+  delay(1000);
+}
+</pre>
+    <p>Do not worry about every word yet. In Part 1 of the course you learn what each line does. For now, notice three things: text after <code>//</code> is a <b>comment</b> for people (the board ignores it), every command ends with a <code>;</code>, and capital letters matter (<code>Serial</code>, not <code>serial</code>).</p>
+
+    <figure>
+      <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Code panel with the Text drop-down and the Serial Monitor button marked">
+        <rect width="640" height="300" fill="#fff"/>
+        <rect x="200" y="10" width="430" height="280" rx="6" fill="#fff" stroke="#9AA7B8"/>
+        <rect x="201" y="11" width="428" height="34" fill="#FAFBFC"/>
+        <rect x="212" y="17" width="80" height="22" rx="4" fill="#fff" stroke="#1B2A41"/><text x="222" y="32" font-size="12" fill="#1B2A41">Text     ▾</text>
+        <rect x="206" y="12" width="92" height="32" rx="6" class="ring-hint"/>
+        <text x="452" y="32" font-size="11" fill="#4A5A72">1 (Arduino Uno R3)  ▾</text>
+        <g font-family="Consolas, monospace" font-size="11">
+          <text x="214" y="66" fill="#9AA7B8">1</text><text x="234" y="66" fill="#8B98A9">// My first simulation</text>
+          <text x="214" y="84" fill="#9AA7B8">2</text><text x="234" y="84"><tspan fill="#C2410C">void</tspan> <tspan fill="#0F6E9F">setup</tspan>() {</text>
+          <text x="214" y="102" fill="#9AA7B8">3</text><text x="250" y="102"><tspan fill="#0F6E9F">pinMode</tspan>(LED_BUILTIN, OUTPUT);</text>
+          <text x="214" y="120" fill="#9AA7B8">4</text><text x="250" y="120"><tspan fill="#0F6E9F">Serial.begin</tspan>(9600);</text>
+          <text x="214" y="138" fill="#9AA7B8">5</text><text x="250" y="138" fill="#4A5A72">...</text>
+        </g>
+        <rect x="201" y="250" width="428" height="39" fill="#FAFBFC"/>
+        <rect x="212" y="258" width="112" height="24" rx="4" fill="#fff" stroke="#1B2A41"/><text x="268" y="274" font-size="12" text-anchor="middle" fill="#1B2A41">Serial Monitor</text>
+        <rect x="206" y="252" width="124" height="36" rx="6" class="ring-hint pulse"/>
+        <g font-size="13" fill="#1B2A41">
+          <text x="10" y="34" font-weight="700">A. Blocks → Text</text>
+          <text x="10" y="54">Choose Text to type</text>
+          <text x="10" y="72">real Arduino code.</text>
+          <text x="10" y="250" font-weight="700">B. Serial Monitor</text>
+          <text x="10" y="270">Bottom of the Code</text>
+          <text x="10" y="288">panel. Click to open.</text>
+        </g>
+        <path d="M150 40 H200" stroke="#D9621E" stroke-width="2.5"/><path d="M160 262 H204" stroke="#D9621E" stroke-width="2.5"/>
+      </svg>
+      <figcaption>The Code panel (drawing). The Serial Monitor button is at the bottom of the panel.</figcaption>
+    </figure>
+
+    <h3>Step C: start the simulation</h3>
+    <ol class="steps">
+      <li>Click <span class="ui">▶ Start Simulation</span> (green, top right).</li>
+      <li>Click <span class="ui">Serial Monitor</span> at the bottom of the Code panel.</li>
+      <li>Watch: the <b>L</b> light blinks, and <mark>LED ON</mark> / <mark>LED OFF</mark> appear in the Serial Monitor every second.</li>
+      <li>Click <span class="ui">Stop Simulation</span> when you are done.</li>
+    </ol>
+
+    <div class="lab">
+      <h3>Try it: a mini simulator on this page</h3>
+      <p>This works like Tinkercad with the code above. Start it, then open the Serial Monitor. What happens if the Serial Monitor is closed?</p>
+      <div class="sim">
+        <svg class="diagram" id="simBoard" viewBox="0 0 360 240" role="img" aria-label="Arduino board with the L light and the ON light">
+          <rect width="360" height="240" fill="#fff"/>
+          <rect x="40" y="30" width="290" height="190" rx="12" fill="#00878F"/>
+          <rect x="24" y="62" width="44" height="40" rx="3" fill="#B8C2CF"/>
+          <text x="46" y="86" font-size="10" fill="#1B2A41" text-anchor="middle" font-weight="700">USB</text>
+          <rect x="24" y="160" width="40" height="36" rx="4" fill="#1B2A41"/>
+          <g fill="#1B2A41"><rect x="120" y="38" width="190" height="14"/><rect x="150" y="196" width="150" height="14"/></g>
+          <rect x="170" y="110" width="110" height="34" rx="3" fill="#1B2A41"/>
+          <text x="225" y="132" font-size="10" fill="#B8C2CF" text-anchor="middle">ATmega328P</text>
+          <circle id="ledLglow" cx="120" cy="80" r="16" fill="#FFE45C" opacity="0"/>
+          <rect id="ledL" x="112" y="75" width="16" height="10" rx="2" fill="#7A6A20"/>
+          <text x="120" y="102" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">L</text>
+          <rect id="ledTX" x="112" y="114" width="16" height="10" rx="2" fill="#5A4A20"/>
+          <text x="140" y="123" font-size="10" fill="#fff">TX</text>
+          <rect id="ledON" x="290" y="75" width="16" height="10" rx="2" fill="#2F5E3A"/>
+          <text x="298" y="102" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">ON</text>
+          <text x="185" y="180" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">UNO</text>
+        </svg>
+        <div>
+          <div class="monitor closed" id="mon">
+            <div class="bar"><span>Serial Monitor</span><span class="simtime" id="simTime">00:00:00</span></div>
+            <pre id="monOut" aria-live="polite">(closed: click "Open Serial Monitor")</pre>
+          </div>
+        </div>
+      </div>
+      <div class="lab-row">
+        <button type="button" class="btn go" id="simStart">▶ Start Simulation</button>
+        <button type="button" class="btn" id="simMon">Open Serial Monitor</button>
+        <button type="button" class="btn" id="simClear">Clear</button>
+      </div>
+    </div>
+    <div class="note"><strong>What you learned</strong><p><code>Serial.println("…")</code> sends a line of text from the board to the computer. You read it in the <mark>Serial Monitor</mark>. You will use this in almost every project to see what your program is doing.</p></div>
+
+    <h3>Challenge</h3>
+    <p>Stop the simulation. Change both <code>delay(1000);</code> lines to <code>delay(200);</code>. Start again. What changes? Then change the text <code>"LED ON"</code> to your own message.</p>
+  </section>
+
+  <!-- HELP -->
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="tinkercad"></span></p>
+    <ul class="checklist" data-key="tinkercad">
+      <li><label><input type="checkbox"><span><span class="q">The Code button does nothing.</span><span class="fix">Put an <b>Arduino Uno R3</b> on the workplane first. Code only works with a board.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">I see coloured blocks, not text.</span><span class="fix">Change the drop-down at the top of the Code panel from <b>Blocks</b> to <b>Text</b>.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">A red error appears when I start.</span><span class="fix">Look at the line number in the message. Check: a <code>;</code> at the end of each command, every <code>(</code> has a <code>)</code>, every <code>{</code> has a <code>}</code>, text is inside <code>" "</code>.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">"was not declared in this scope".</span><span class="fix">A word is spelled wrong or has the wrong capital letters. <code>Serial</code>, <code>pinMode</code>, <code>digitalWrite</code>, <code>LED_BUILTIN</code> must be written exactly like this.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The Serial Monitor is empty.</span><span class="fix">Is the simulation running? Is <code>Serial.begin(9600);</code> inside <code>setup()</code>? Did you use <code>println</code> (with "ln")? Click the Serial Monitor button again to open it.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The text appears but the light does not blink.</span><span class="fix">Check <code>pinMode(LED_BUILTIN, OUTPUT);</code> in <code>setup()</code>. Zoom in on the board: the L light is small and next to pin 13.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">I lost my circuit.</span><span class="fix">Go to your dashboard → <b>Designs</b> → <b>Circuits</b> (or your class). Tinkercad saves automatically. Give designs clear names so you find them.</span></span></label></li>
+    </ul>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. What is a simulation?</summary><div class="answer">A computer copy of a real thing that behaves like the real thing. In Tinkercad you can test a circuit without real parts.</div></details>
+    <details><summary>2. Which part do you drag onto the workplane for Arduino projects?</summary><div class="answer"><b>Arduino Uno R3</b>.</div></details>
+    <details><summary>3. Where is the Serial Monitor button in Tinkercad?</summary><div class="answer">At the bottom of the <b>Code</b> panel.</div></details>
+    <details><summary>4. Your code prints nothing. What line might be missing in <code>setup()</code>?</summary><div class="answer"><code>Serial.begin(9600);</code> It starts the connection to the Serial Monitor.</div></details>
+    <details><summary>5. What does <code>delay(1000);</code> do?</summary><div class="answer">The board waits 1000 milliseconds, which is 1 second, before it goes on.</div></details>
+    <details><summary>6. Why should students under 13 use a class code?</summary><div class="answer">They should not make their own personal account. A class code lets them join their teacher's class with just a nickname, no email.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td>Join a class</td><td><a class="ext" href="https://www.tinkercad.com" target="_blank" rel="noopener">tinkercad.com</a> → Join Class → class code → nickname</td></tr>
+          <tr><td>New circuit</td><td>+ Create → Circuit → rename it</td></tr>
+          <tr><td>Add the board</td><td>Components → search "Arduino" → drag Arduino Uno R3</td></tr>
+          <tr><td>Write code</td><td>Code → Blocks ▾ → Text → Continue</td></tr>
+          <tr><td>Run</td><td>Start Simulation (stop it before you change parts)</td></tr>
+          <tr><td>See messages</td><td>Serial Monitor button at the bottom of the Code panel</td></tr>
+          <tr><td>Print text</td><td><code>Serial.begin(9600);</code> in setup, then <code>Serial.println("Hi");</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="0-1-install-arduino-ide.html"><small>&larr; Previous lesson</small>0.1 Install Arduino IDE 2</a>
+    <a class="next" href="0-3-board-and-breadboard.html"><small>Next lesson &rarr;</small>0.3 Meet your board and breadboard</a>
+  </nav>
+  <footer>Arduino beginner module · Part 0 · Lesson 0.2</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  /* account path chooser */
+  var seg = document.querySelectorAll(".paths .seg button");
+  seg.forEach(function (b) {
+    b.addEventListener("click", function () {
+      seg.forEach(function (o) {
+        var on = o === b;
+        o.setAttribute("aria-pressed", on ? "true" : "false");
+        document.getElementById(o.getAttribute("data-panel")).classList.toggle("on", on);
+      });
+    });
+  });
+
+  /* mini simulator: follows the sketch above, 1 tick = 1 second */
+  var running = false, monOpen = false, timer = null, t = 0, ledOn = false, lines = [];
+  var out = document.getElementById("monOut"), mon = document.getElementById("mon");
+  var bStart = document.getElementById("simStart"), bMon = document.getElementById("simMon");
+  function led(id, on, onCol, offCol) { document.getElementById(id).setAttribute("fill", on ? onCol : offCol); }
+  function setL(on) {
+    ledOn = on;
+    led("ledL", on, "#FFE45C", "#7A6A20");
+    document.getElementById("ledLglow").setAttribute("opacity", on ? "0.45" : "0");
+  }
+  function print(s) {
+    lines.push(s);
+    if (lines.length > 200) lines.shift();
+    led("ledTX", true, "#FFB547", "#5A4A20");
+    setTimeout(function () { led("ledTX", false, "#FFB547", "#5A4A20"); }, 120);
+    render();
+  }
+  function render() {
+    if (!monOpen) { out.textContent = '(closed: click "Open Serial Monitor")'; mon.classList.add("closed"); return; }
+    mon.classList.remove("closed");
+    out.textContent = lines.join("\n");
+    out.scrollTop = out.scrollHeight;
+  }
+  function clock() {
+    var s = t, h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    document.getElementById("simTime").textContent = two(h) + ":" + two(m) + ":" + two(s % 60);
+  }
+  function tick() {
+    // loop(): ON, wait 1 s, OFF, wait 1 s
+    t++; clock();
+    if (ledOn) { setL(false); print("LED OFF"); } else { setL(true); print("LED ON"); }
+  }
+  bStart.addEventListener("click", function () {
+    running = !running;
+    if (running) {
+      t = 0; lines = []; clock();
+      led("ledON", true, "#5BE37D", "#2F5E3A");
+      print("Hello! The board is awake.");   // setup()
+      setL(true); print("LED ON");            // first pass of loop()
+      timer = setInterval(tick, 1000);
+      bStart.textContent = "■ Stop Simulation"; bStart.className = "btn stop";
+    } else {
+      clearInterval(timer);
+      setL(false); led("ledON", false, "#5BE37D", "#2F5E3A");
+      bStart.textContent = "▶ Start Simulation"; bStart.className = "btn go";
+    }
+  });
+  bMon.addEventListener("click", function () {
+    monOpen = !monOpen;
+    bMon.textContent = monOpen ? "Close Serial Monitor" : "Open Serial Monitor";
+    render();
+  });
+  document.getElementById("simClear").addEventListener("click", function () { lines = []; render(); });
+})();
+</script>
+</body>
+</html>

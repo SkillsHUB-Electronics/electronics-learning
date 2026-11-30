@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Board and Breadboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* breadboard lab */
+  #bb .hole { fill: #3B4656; cursor: pointer; }
+  #bb .hole:hover { fill: var(--amp); }
+  #bb .hole.hl { fill: var(--farad); }
+  #bb .hole.pickA { fill: var(--volt); }
+  #bb .hole.pickB { fill: var(--amp); }
+  #bb .strip { fill: #8FA1B8; opacity: 0; transition: opacity .3s; }
+  #bb.xray .strip { opacity: 1; }
+  #bb.xray .body { fill-opacity: 0.55; }
+  @media (prefers-reduced-motion: reduce) { #bb .strip { transition: none; } }
+  .bb-out { margin-top: 12px; min-height: 3.4em; font-size: 1.05rem; }
+  .bb-out b.yes { color: var(--farad); }
+  .bb-out b.no { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 0</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 0.3</span>
+      <h1>Meet your board and breadboard</h1>
+      <p>Before you build, get to know your two most important tools: the <mark>Arduino board</mark> (the brain) and the <mark>breadboard</mark> (where you plug in parts without soldering).</p>
+      <ul class="meta"><li>About 20 minutes</li><li>Real kit or Tinkercad</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="40" width="130" height="100" rx="8" fill="#00878F"/>
+        <rect x="8" y="56" width="24" height="22" fill="#B8C2CF"/>
+        <rect x="56" y="44" width="80" height="8" fill="#1B2A41"/>
+        <rect x="70" y="128" width="64" height="8" fill="#1B2A41"/>
+        <rect x="64" y="96" width="60" height="16" fill="#1B2A41"/>
+        <text x="81" y="88" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">UNO</text>
+        <rect x="176" y="30" width="150" height="130" rx="6" fill="#F4F1EA" stroke="#C9C2B3"/>
+        <line x1="182" y1="38" x2="320" y2="38" stroke="#C62F2F" stroke-width="2"/>
+        <line x1="182" y1="152" x2="320" y2="152" stroke="#2563C9" stroke-width="2"/>
+        <rect x="176" y="92" width="150" height="6" fill="#E3DDD0"/>
+        <g fill="#3B4656">
+          <rect x="186" y="50" width="4" height="4"/><rect x="196" y="50" width="4" height="4"/><rect x="206" y="50" width="4" height="4"/><rect x="216" y="50" width="4" height="4"/><rect x="226" y="50" width="4" height="4"/><rect x="236" y="50" width="4" height="4"/><rect x="246" y="50" width="4" height="4"/><rect x="256" y="50" width="4" height="4"/><rect x="266" y="50" width="4" height="4"/><rect x="276" y="50" width="4" height="4"/><rect x="286" y="50" width="4" height="4"/><rect x="296" y="50" width="4" height="4"/><rect x="306" y="50" width="4" height="4"/>
+        </g>
+        <rect x="244" y="56" width="10" height="34" rx="3" fill="#1E8C5A" opacity="0.8"/>
+        <rect x="244" y="102" width="10" height="34" rx="3" fill="#1E8C5A" opacity="0.8"/>
+        <circle cx="290" cy="74" r="7" fill="#E2412E"/>
+        <path d="M134 50 C 160 40, 170 120, 249 70" stroke="#D9621E" stroke-width="3" fill="none"/>
+        <path d="M134 132 C 170 170, 220 180, 290 152" stroke="#1B2A41" stroke-width="3" fill="none"/>
+        <text x="170" y="200" font-size="14" font-weight="700" fill="#1B2A41" text-anchor="middle">Brain + building base</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#board">1. The Arduino board</a></li>
+      <li><a href="#breadboard">2. The breadboard</a></li>
+      <li><a href="#connect">3. Board + breadboard</a></li>
+      <li><a href="#tinkercad">4. In Tinkercad</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <!-- START -->
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>Arduino Uno or compatible board</b><span>Kits like Freenove have their own board. It works the same as an Arduino Uno.</span></div>
+      <div><b>A breadboard</b><span>The white board with many small holes.</span></div>
+      <div><b>Jumper wires</b><span>Short wires with pins on the ends.</span></div>
+      <div><b>No kit?</b><span>Use Tinkercad. You find the same parts there (Part 4).</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Microcontroller</strong> – a tiny computer on one chip. It runs your sketch</li>
+      <li><strong>Pin</strong> – a metal connection point where you plug in a wire</li>
+      <li><strong>Digital</strong> – only two states: ON (HIGH) or OFF (LOW)</li>
+      <li><strong>Analog</strong> – many in-between values, like a dimmer</li>
+      <li><strong>5V</strong> – the "plus" supply from the board (5 volts)</li>
+      <li><strong>GND</strong> – ground: the "minus" side. Every circuit needs it</li>
+      <li><strong>Breadboard</strong> – a board for building circuits without solder</li>
+      <li><strong>Jumper wire</strong> – a short wire for connecting holes and pins</li>
+    </ul>
+  </section>
+
+  <!-- PART 1 -->
+  <section class="part" id="board">
+    <span class="part-num">Part 1</span>
+    <h2>The Arduino board</h2>
+    <p class="lead">The board has a <mark>microcontroller</mark> that runs your code, and rows of <mark>pins</mark> where you connect lights, buttons and sensors.</p>
+
+    <div class="lab">
+      <h3>Try it: click a numbered part of the board</h3>
+      <div class="explore">
+        <svg class="diagram" id="uno" viewBox="0 0 680 440" role="group" aria-label="Arduino Uno board with eleven numbered parts">
+          <rect width="680" height="440" fill="#fff"/>
+          <rect x="90" y="20" width="520" height="400" rx="14" fill="#00878F"/>
+          <g fill="#fff"><circle cx="112" cy="40" r="7"/><circle cx="112" cy="400" r="7"/><circle cx="590" cy="40" r="7"/><circle cx="590" cy="400" r="7"/></g>
+          <!-- USB + DC jack -->
+          <rect x="66" y="62" width="88" height="62" rx="4" fill="#B8C2CF" stroke="#8C99AB" stroke-width="2"/>
+          <rect x="80" y="80" width="60" height="26" rx="3" fill="#8C99AB"/>
+          <rect x="70" y="298" width="80" height="62" rx="4" fill="#1B2A41"/>
+          <circle cx="104" cy="329" r="13" fill="#3B4656"/><circle cx="104" cy="329" r="4" fill="#B8C2CF"/>
+          <!-- reset -->
+          <rect x="170" y="34" width="28" height="28" rx="3" fill="#D3DFEC"/>
+          <circle cx="184" cy="48" r="8" fill="#C62F2F"/>
+          <text x="184" y="76" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">RESET</text>
+          <!-- USB chip + crystal -->
+          <rect x="196" y="150" width="44" height="44" rx="3" fill="#1B2A41"/>
+          <text x="218" y="176" font-size="8" fill="#B8C2CF" text-anchor="middle">USB chip</text>
+          <rect x="226" y="222" width="46" height="18" rx="9" fill="#D3DFEC"/>
+          <!-- LEDs -->
+          <rect x="280" y="110" width="16" height="9" rx="2" fill="#FFE45C"/><text x="302" y="119" font-size="10" fill="#fff" font-weight="700">L</text>
+          <rect x="280" y="128" width="16" height="9" rx="2" fill="#FFB547"/><text x="302" y="137" font-size="10" fill="#fff" font-weight="700">TX</text>
+          <rect x="280" y="146" width="16" height="9" rx="2" fill="#FFB547"/><text x="302" y="155" font-size="10" fill="#fff" font-weight="700">RX</text>
+          <rect x="520" y="140" width="16" height="9" rx="2" fill="#5BE37D"/><text x="542" y="149" font-size="10" fill="#fff" font-weight="700">ON</text>
+          <!-- main chip -->
+          <rect x="330" y="250" width="240" height="50" rx="3" fill="#1B2A41"/>
+          <circle cx="342" cy="275" r="5" fill="#3B4656"/>
+          <text x="450" y="280" font-size="13" fill="#B8C2CF" text-anchor="middle">ATmega328P</text>
+          <!-- ICSP -->
+          <g fill="#1B2A41"><rect x="580" y="200" width="22" height="36" rx="2"/></g>
+          <g fill="#D9B54A"><circle cx="586" cy="207" r="2.5"/><circle cx="596" cy="207" r="2.5"/><circle cx="586" cy="218" r="2.5"/><circle cx="596" cy="218" r="2.5"/><circle cx="586" cy="229" r="2.5"/><circle cx="596" cy="229" r="2.5"/></g>
+          <text x="405" y="210" font-size="30" fill="#fff" text-anchor="middle" font-weight="800">UNO</text>
+          <text x="405" y="230" font-size="11" fill="#E0F3F4" text-anchor="middle">or compatible board</text>
+          <text x="410" y="122" font-size="11" fill="#E0F3F4" text-anchor="middle" font-weight="700">DIGITAL (PWM ~)</text>
+          <text x="358" y="336" font-size="11" fill="#E0F3F4" text-anchor="middle" font-weight="700">POWER</text>
+          <text x="492" y="336" font-size="11" fill="#E0F3F4" text-anchor="middle" font-weight="700">ANALOG IN</text>
+          <g id="headers"></g>
+
+          <g class="hs" data-title="1. USB port" data-text="Connect the USB cable here. It does two jobs: it gives the board <b>power</b>, and it carries your <b>code and messages</b> between the computer and the board."><rect class="ring" x="60" y="56" width="100" height="74" rx="8"/></g>
+          <g class="hs" data-title="2. Power jack" data-text="For a battery or adapter (7 to 12 V) when the board is not on USB.|In this course USB power is enough. You do not need this."><rect class="ring" x="64" y="292" width="92" height="74" rx="8"/></g>
+          <g class="hs" data-title="3. Reset button" data-text="Restarts your sketch from the beginning, like turning the board off and on. Your code is <b>not</b> deleted."><rect class="ring" x="164" y="28" width="40" height="54" rx="8"/></g>
+          <g class="hs" data-title="4. USB chip" data-text="Translates between USB and the microcontroller. On a real Arduino it is an ATmega16U2. Many compatible boards use a <b>CH340</b> chip instead, which may need a driver on the computer."><rect class="ring" x="190" y="144" width="56" height="56" rx="8"/></g>
+          <g class="hs" data-title="5. Digital pins 0 to 13" data-text="Each pin can be an <b>output</b> (turn an LED on or off) or an <b>input</b> (read a button). Digital means only ON or OFF.|Pins with a <b>~</b> (3, 5, 6, 9, 10, 11) can also make in-between levels, for example to dim an LED. This is called <b>PWM</b>.|<b>Pins 0 and 1</b> are used by USB to talk to the computer. Leave them free."><rect class="ring" x="248" y="24" width="328" height="70" rx="8"/></g>
+          <g class="hs" data-title="6. L, TX and RX lights" data-text="<b>L</b> is a tiny LED joined to <b>pin 13</b>. The Blink sketch uses it.|<b>TX</b> blinks when the board sends data to the computer, <b>RX</b> when it receives data, for example during an upload."><rect class="ring" x="272" y="104" width="52" height="56" rx="8"/></g>
+          <g class="hs" data-title="7. ON light" data-text="Shows that the board has power. If it is off, check the USB cable."><rect class="ring" x="512" y="132" width="48" height="26" rx="8"/></g>
+          <g class="hs" data-title="8. Microcontroller (ATmega328P)" data-text="The <b>brain</b>. A tiny computer on one chip. It stores your sketch and runs it again and again.|On some boards this chip is small and square instead of long. It does the same job."><rect class="ring" x="324" y="244" width="252" height="62" rx="8"/></g>
+          <g class="hs" data-title="9. Power pins" data-text="<b>5V</b>: gives 5 volts, the plus side for your circuits.|<b>3.3V</b>: gives 3.3 volts, for some sensors.|<b>GND</b>: ground, the minus side. There are several GND pins and they are all joined.|<b>VIN</b>, <b>RESET</b>, <b>IOREF</b>: you will not need them now."><rect class="ring" x="290" y="340" width="140" height="74" rx="8"/></g>
+          <g class="hs" data-title="10. Analog pins A0 to A5" data-text="These pins can <b>measure</b> a voltage between 0 and 5 V and give a number from 0 to 1023. You use them with sensors, like a light sensor or a knob (potentiometer).|They can also work as normal digital pins."><rect class="ring" x="440" y="340" width="106" height="74" rx="8"/></g>
+          <g class="hs" data-title="11. ICSP header" data-text="Six pins for special programming tools. You will <b>not</b> use them in this course."><rect class="ring" x="572" y="192" width="38" height="52" rx="8"/></g>
+          <g class="badge" pointer-events="none">
+            <circle cx="60" cy="56" r="11"/><text x="60" y="56">1</text>
+            <circle cx="64" cy="292" r="11"/><text x="64" y="292">2</text>
+            <circle cx="210" cy="30" r="11"/><text x="210" y="30">3</text>
+            <circle cx="190" cy="206" r="11"/><text x="190" y="206">4</text>
+            <circle cx="238" cy="30" r="11"/><text x="238" y="30">5</text>
+            <circle cx="336" cy="132" r="11"/><text x="336" y="132">6</text>
+            <circle cx="568" cy="144" r="11"/><text x="568" y="144">7</text>
+            <circle cx="318" cy="244" r="11"/><text x="318" y="244">8</text>
+            <circle cx="280" cy="410" r="11"/><text x="280" y="410">9</text>
+            <circle cx="556" cy="410" r="11"/><text x="556" y="410">10</text>
+            <circle cx="620" cy="192" r="11"/><text x="620" y="192">11</text>
+          </g>
+        </svg>
+        <div class="info" aria-live="polite"><h4>Click a part</h4><p class="hint">Click any orange number area on the board to learn what it does.</p></div>
+      </div>
+    </div>
+
+    <h3>The pins you will use most</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Pin</th><th>What it does</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><b>2 to 13</b></td><td>Digital: ON or OFF</td><td>LEDs, buttons, buzzers</td></tr>
+          <tr><td><b>~3, ~5, ~6, ~9, ~10, ~11</b></td><td>Digital + in-between levels (PWM)</td><td>Dimming LEDs, motor speed, servos</td></tr>
+          <tr><td><b>A0 to A5</b></td><td>Measure a voltage (0 to 1023)</td><td>Knobs, light and temperature sensors</td></tr>
+          <tr><td><b>5V</b> and <b>GND</b></td><td>Power: plus and minus</td><td>Feeding the breadboard</td></tr>
+          <tr><td><b>0 and 1</b></td><td>Used by USB</td><td><mark>Leave them free</mark></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="part" id="breadboard">
+    <span class="part-num">Part 2</span>
+    <h2>The breadboard</h2>
+    <p class="lead">Inside the breadboard are <mark>metal strips</mark>. Holes on the same strip are connected. Holes on different strips are not.</p>
+
+    <div class="pair">
+      <div class="card">
+        <h4>Middle area: short strips of 5</h4>
+        <p>Each numbered <b>column</b> has two strips: holes <b>a to e</b> are joined, and holes <b>f to j</b> are joined. The <b>gap in the middle</b> separates them.</p>
+      </div>
+      <div class="card">
+        <h4>Edges: long power rails</h4>
+        <p>The long lines marked <b style="color:var(--red)">+ (red)</b> and <b style="color:var(--volt)">− (blue)</b> run along the whole board. Use them for <b>5V</b> and <b>GND</b>, so many parts can reach power.</p>
+      </div>
+    </div>
+
+    <div class="lab">
+      <h3>Try it: which holes are connected?</h3>
+      <p>Click a hole. All holes connected to it turn <b style="color:var(--farad)">green</b>. Then click a second hole to test if the two are connected. Use <b>X-ray</b> to see the metal strips inside.</p>
+      <svg class="diagram" id="bb" viewBox="0 0 640 380" role="group" aria-label="Breadboard with 30 columns, rows a to j and power rails. Click holes to see which are connected."></svg>
+      <div class="lab-row">
+        <button type="button" class="btn" id="bbX" aria-pressed="false">X-ray: show metal strips</button>
+        <button type="button" class="btn" id="bbReset">Clear</button>
+      </div>
+      <div class="bb-out" id="bbOut" aria-live="polite">Click any hole to start.</div>
+    </div>
+
+    <div class="note"><strong>The middle gap</strong>Chips and buttons sit <mark>across the gap</mark>. Then each leg is in its own strip, so the legs are not joined to each other.</div>
+    <div class="note warn"><strong>Your kit's breadboard may be bigger</strong>It may have more columns (for example 63 instead of 30). It works the same way. On some long breadboards the power rails are <b>split in the middle</b>: look for a break in the red and blue lines. If you see one, join the two halves with a short wire.</div>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="part" id="connect">
+    <span class="part-num">Part 3</span>
+    <h2>Board + breadboard: bring power to the rails</h2>
+    <p class="lead">Almost every project starts the same way: <mark>5V to the red + rail</mark> and <mark>GND to the blue − rail</mark>.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring: a red wire from the board's 5V pin to the plus rail, and a black wire from a GND pin to the minus rail">
+        <rect width="640" height="300" fill="#fff"/>
+        <rect x="20" y="40" width="230" height="200" rx="10" fill="#00878F"/>
+        <rect x="8" y="64" width="40" height="34" rx="3" fill="#B8C2CF"/>
+        <text x="135" y="140" font-size="22" fill="#fff" text-anchor="middle" font-weight="800">UNO</text>
+        <rect x="96" y="214" width="140" height="18" fill="#1B2A41"/>
+        <g font-size="10" fill="#fff" text-anchor="middle">
+          <text x="112" y="206">3.3V</text><text x="140" y="206" font-weight="700">5V</text><text x="168" y="206" font-weight="700">GND</text><text x="196" y="206">GND</text><text x="222" y="206">VIN</text>
+        </g>
+        <g fill="#D9B54A"><rect x="108" y="219" width="8" height="8"/><rect x="136" y="219" width="8" height="8"/><rect x="164" y="219" width="8" height="8"/><rect x="192" y="219" width="8" height="8"/><rect x="218" y="219" width="8" height="8"/></g>
+        <rect x="330" y="30" width="290" height="240" rx="8" fill="#F4F1EA" stroke="#C9C2B3"/>
+        <line x1="340" y1="216" x2="610" y2="216" stroke="#C62F2F" stroke-width="2.5"/>
+        <line x1="340" y1="258" x2="610" y2="258" stroke="#2563C9" stroke-width="2.5"/>
+        <text x="614" y="214" font-size="14" fill="#C62F2F" font-weight="700" text-anchor="end" dy="-6">+</text>
+        <text x="614" y="256" font-size="14" fill="#2563C9" font-weight="700" text-anchor="end" dy="14">−</text>
+        <g fill="#3B4656">
+          <rect x="350" y="224" width="6" height="6"/><rect x="370" y="224" width="6" height="6"/><rect x="390" y="224" width="6" height="6"/><rect x="410" y="224" width="6" height="6"/><rect x="430" y="224" width="6" height="6"/><rect x="460" y="224" width="6" height="6"/><rect x="480" y="224" width="6" height="6"/><rect x="500" y="224" width="6" height="6"/><rect x="520" y="224" width="6" height="6"/><rect x="540" y="224" width="6" height="6"/>
+          <rect x="350" y="242" width="6" height="6"/><rect x="370" y="242" width="6" height="6"/><rect x="390" y="242" width="6" height="6"/><rect x="410" y="242" width="6" height="6"/><rect x="430" y="242" width="6" height="6"/><rect x="460" y="242" width="6" height="6"/><rect x="480" y="242" width="6" height="6"/><rect x="500" y="242" width="6" height="6"/><rect x="520" y="242" width="6" height="6"/><rect x="540" y="242" width="6" height="6"/>
+        </g>
+        <rect x="340" y="40" width="270" height="160" fill="#F4F1EA"/>
+        <text x="475" y="120" font-size="13" fill="#9A927F" text-anchor="middle">(rows a to j: parts go here later)</text>
+        <path d="M140 223 V 270 H 300 V 227 H 353" stroke="#C62F2F" stroke-width="5" fill="none" stroke-linejoin="round"/>
+        <path d="M168 223 V 286 H 316 V 245 H 373" stroke="#1B2A41" stroke-width="5" fill="none" stroke-linejoin="round"/>
+        <circle cx="353" cy="227" r="5" fill="#C62F2F"/><circle cx="373" cy="245" r="5" fill="#1B2A41"/>
+        <text x="20" y="24" font-size="13" fill="#1B2A41" font-weight="700">Red wire: 5V → + rail.  Black wire: GND → − rail.</text>
+      </svg>
+      <figcaption>Wiring diagram. Use <b>red</b> wires for plus and <b>black</b> (or blue) for minus. Then everyone can read your circuit.</figcaption>
+    </figure>
+
+    <div class="note danger"><strong>Never connect 5V straight to GND</strong>A wire from 5V (or the + rail) directly to GND (or the − rail) is a <b>short circuit</b>. The board can get hot or switch off. Always have a part, like an LED with a resistor, in between.</div>
+    <ol class="steps">
+      <li><mark>Unplug the USB cable</mark> before you change wires.</li>
+      <li>Build the circuit. Check every wire with the diagram.</li>
+      <li>Plug in the USB cable again.</li>
+    </ol>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="part" id="tinkercad">
+    <span class="part-num">Part 4</span>
+    <h2>Find the same parts in Tinkercad</h2>
+    <p class="lead">Tinkercad has the same board and breadboard. It even shows you which holes are connected.</p>
+    <ol class="steps">
+      <li>Open your Tinkercad circuit from Lesson 0.2, or make a new one (<span class="ui">+ Create</span> → <span class="ui">Circuit</span>).</li>
+      <li>In <b>Components</b>, search for <b>Breadboard</b> and drag <b>Breadboard Small</b> onto the workplane next to the Arduino.</li>
+      <li>Move the mouse over a hole. Tinkercad <mark>shows the connected holes in green</mark>. Compare it with the lab above.</li>
+      <li>Draw a wire: click the <b>5V</b> pin, then click a hole in the <b>+</b> rail. Click the wire and pick <b>red</b> in the tool bar.</li>
+      <li>Draw a second wire from <b>GND</b> to the <b>−</b> rail and make it <b>black</b>.</li>
+      <li>Hover over a pin of the Arduino: Tinkercad shows its name, like <b>5V</b> or <b>Digital pin 13</b>.</li>
+    </ol>
+    <div class="note"><strong>Bend a wire</strong>While you draw a wire, click on empty spots to add corners. Neat wires make mistakes easier to find.</div>
+  </section>
+
+  <!-- HELP -->
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist for any breadboard circuit</h2>
+    <p class="lead">Use this list in every project of the course. <span class="check-progress" data-for="breadboard"></span></p>
+    <ul class="checklist" data-key="breadboard">
+      <li><label><input type="checkbox"><span><span class="q">Is the ON light of the board on?</span><span class="fix">No light: check the USB cable. If it goes out when you plug in a wire, you may have a short circuit. Unplug at once and check the wires.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Are 5V and GND connected to the rails?</span><span class="fix">Red wire from 5V to +, black wire from GND to −. Without GND, nothing works.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Is the power rail split in the middle?</span><span class="fix">On long breadboards, look for a gap in the red and blue lines. Join the halves with a short wire.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Are both legs of a part in the same strip?</span><span class="fix">Then the part is skipped (shorted). Put each leg in a different column.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Is the wire in the same column as the part's leg?</span><span class="fix">Count the column numbers. One hole off is the most common mistake.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Is the wire in the right pin of the board?</span><span class="fix">Read the small labels next to the pins. Pin 12 and pin 13 are easy to mix up.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Are all wires pushed in firmly?</span><span class="fix">A loose wire looks fine but does not connect. Push each one in, or try another wire.</span></span></label></li>
+    </ul>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. Which part of the board runs your code?</summary><div class="answer">The microcontroller (on an Arduino Uno it is the ATmega328P).</div></details>
+    <details><summary>2. Are holes <b>7b</b> and <b>7d</b> connected?</summary><div class="answer">Yes. Same column (7) and both in a to e.</div></details>
+    <details><summary>3. Are holes <b>7c</b> and <b>7h</b> connected?</summary><div class="answer">No. They are in the same column, but on different sides of the middle gap.</div></details>
+    <details><summary>4. Are holes <b>3a</b> and <b>4a</b> connected?</summary><div class="answer">No. Different columns are different strips.</div></details>
+    <details><summary>5. Why should you not use pins 0 and 1?</summary><div class="answer">They are used by USB to upload code and to send messages to the Serial Monitor.</div></details>
+    <details><summary>6. Which pins can dim an LED, and how can you tell?</summary><div class="answer">Pins 3, 5, 6, 9, 10 and 11. They have a <b>~</b> next to the number (PWM).</div></details>
+    <details><summary>7. What is a short circuit, and how do you avoid it?</summary><div class="answer">A direct wire from 5V (plus) to GND (minus) with nothing in between. Avoid it by always having a part in the path and by unplugging USB while you change wires.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td>Microcontroller</td><td>The brain: runs your sketch</td></tr>
+          <tr><td>Digital pins 2–13</td><td>ON / OFF. ~ pins can also dim (PWM)</td></tr>
+          <tr><td>Analog pins A0–A5</td><td>Measure 0–5 V as 0–1023</td></tr>
+          <tr><td>5V / GND</td><td>Plus / minus for your circuit</td></tr>
+          <tr><td>L light</td><td>Built-in LED on pin 13</td></tr>
+          <tr><td>Breadboard columns</td><td>a–e joined, f–j joined, the middle gap separates</td></tr>
+          <tr><td>Power rails</td><td>Long lines: + red for 5V, − blue for GND</td></tr>
+          <tr><td>Safety</td><td>Unplug USB to change wires. Never 5V straight to GND</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="0-2-tinkercad-first-simulation.html"><small>&larr; Previous lesson</small>0.2 Tinkercad: your first simulation</a>
+    <a class="next" href="index.html"><small>Part 0 done! &rarr;</small>Back to all lessons</a>
+  </nav>
+  <footer>Arduino beginner module · Part 0 · Lesson 0.3</footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- Uno pin headers ---------- */
+  var hdr = document.getElementById("headers");
+  function header(x0, y, labels, up) {
+    var x1 = x0 + (labels.length - 1) * 17;
+    hdr.appendChild(el("rect", { x: x0 - 9, y: y, width: x1 - x0 + 18, height: 18, fill: "#1B2A41" }));
+    labels.forEach(function (lab, i) {
+      var x = x0 + i * 17;
+      hdr.appendChild(el("rect", { x: x - 4, y: y + 5, width: 8, height: 8, fill: "#D9B54A" }));
+      if (!lab) return;
+      var ty = up ? y - 6 : y + 26;
+      hdr.appendChild(el("text", {
+        x: x + 3.5, y: ty, "font-size": 10, fill: "#fff", "font-weight": 600,
+        transform: "rotate(" + (up ? -90 : 90) + " " + (x + 3.5) + " " + ty + ")",
+        "text-anchor": "start"
+      }, lab));
+    });
+  }
+  header(262, 30, ["SCL", "SDA", "AREF", "GND", "13", "12", "~11", "~10", "~9", "8"], false);
+  header(440, 30, ["7", "~6", "~5", "4", "~3", "2", "TX 1", "RX 0"], false);
+  header(300, 392, ["", "IOREF", "RESET", "3.3V", "5V", "GND", "GND", "VIN"], true);
+  header(450, 392, ["A0", "A1", "A2", "A3", "A4", "A5"], true);
+
+  /* ---------- breadboard lab ---------- */
+  var svg = document.getElementById("bb");
+  var COLS = 30, P = 18, X0 = 50;
+  var rowsTop = "abcde", rowsBot = "fghij";
+  var yTop = [100, 118, 136, 154, 172], yBot = [214, 232, 250, 268, 286];
+  var rails = [
+    { id: "T+", y: 30, name: "top + rail", col: "#C62F2F" },
+    { id: "T-", y: 48, name: "top − rail", col: "#2563C9" },
+    { id: "B-", y: 330, name: "bottom − rail", col: "#2563C9" },
+    { id: "B+", y: 348, name: "bottom + rail", col: "#C62F2F" }
+  ];
+  svg.appendChild(el("rect", { "class": "body", x: 10, y: 10, width: 620, height: 360, rx: 10, fill: "#F4F1EA", stroke: "#C9C2B3" }));
+  var strips = el("g", {});
+  svg.appendChild(strips);
+  svg.appendChild(el("rect", { x: 10, y: 186, width: 620, height: 14, fill: "#E3DDD0" }));
+  svg.appendChild(el("text", { x: 320, y: 197, "font-size": 10, fill: "#9A927F", "text-anchor": "middle" }, "middle gap"));
+
+  var holes = [], groups = {};
+  function addHole(x, y, g, label) {
+    var h = el("rect", { "class": "hole", x: x - 4.5, y: y - 4.5, width: 9, height: 9, rx: 1.5, "data-g": g, "data-label": label });
+    h.appendChild(el("title", {}, label));
+    svg.appendChild(h);
+    holes.push(h);
+    (groups[g] = groups[g] || []).push(h);
+  }
+  // rails: holes in blocks of 5 with a small gap, all on one long strip
+  rails.forEach(function (r) {
+    var top = r.id.charAt(0) === "T";
+    var lineY = top ? (r.id === "T+" ? r.y - 12 : r.y + 12) : (r.id === "B+" ? r.y + 12 : r.y - 12);
+    svg.appendChild(el("line", { x1: 40, y1: lineY, x2: 600, y2: lineY, stroke: r.col, "stroke-width": 2 }));
+    var sym = r.id.charAt(1) === "+" ? "+" : "−";
+    svg.appendChild(el("text", { x: 26, y: r.y + 5, "font-size": 15, "font-weight": 700, fill: r.col, "text-anchor": "middle" }, sym));
+    svg.appendChild(el("text", { x: 614, y: r.y + 5, "font-size": 15, "font-weight": 700, fill: r.col, "text-anchor": "middle" }, sym));
+    strips.appendChild(el("rect", { "class": "strip", x: 46, y: r.y - 6, width: 548, height: 12, rx: 3 }));
+    for (var b = 0; b < 5; b++) {
+      for (var k = 0; k < 5; k++) {
+        var x = 70 + b * 110 + k * 18;
+        addHole(x, r.y, r.id, r.name);
+      }
+    }
+  });
+  // terminal strips
+  for (var c = 1; c <= COLS; c++) {
+    var x = X0 + (c - 1) * P + 9;
+    if (c === 1 || c % 5 === 0) {
+      svg.appendChild(el("text", { x: x, y: 84, "font-size": 9, fill: "#6B6455", "text-anchor": "middle" }, String(c)));
+      svg.appendChild(el("text", { x: x, y: 308, "font-size": 9, fill: "#6B6455", "text-anchor": "middle" }, String(c)));
+    }
+    strips.appendChild(el("rect", { "class": "strip", x: x - 6, y: yTop[0] - 7, width: 12, height: yTop[4] - yTop[0] + 14, rx: 3 }));
+    strips.appendChild(el("rect", { "class": "strip", x: x - 6, y: yBot[0] - 7, width: 12, height: yBot[4] - yBot[0] + 14, rx: 3 }));
+    for (var r = 0; r < 5; r++) {
+      addHole(x, yTop[r], "c" + c + "t", c + rowsTop[r]);
+      addHole(x, yBot[r], "c" + c + "b", c + rowsBot[r]);
+    }
+  }
+  for (var r2 = 0; r2 < 5; r2++) {
+    svg.appendChild(el("text", { x: 38, y: yTop[r2] + 4, "font-size": 10, fill: "#6B6455", "text-anchor": "middle" }, rowsTop[r2]));
+    svg.appendChild(el("text", { x: 38, y: yBot[r2] + 4, "font-size": 10, fill: "#6B6455", "text-anchor": "middle" }, rowsBot[r2]));
+    svg.appendChild(el("text", { x: 602, y: yTop[r2] + 4, "font-size": 10, fill: "#6B6455", "text-anchor": "middle" }, rowsTop[r2]));
+    svg.appendChild(el("text", { x: 602, y: yBot[r2] + 4, "font-size": 10, fill: "#6B6455", "text-anchor": "middle" }, rowsBot[r2]));
+  }
+
+  var out = document.getElementById("bbOut"), first = null;
+  function describe(h) {
+    var g = h.getAttribute("data-g");
+    if (g.charAt(0) === "c") {
+      var col = g.slice(1, -1), side = g.slice(-1) === "t" ? "a to e" : "f to j";
+      return "hole <b>" + h.getAttribute("data-label") + "</b> (column " + col + ", rows " + side + ")";
+    }
+    return "a hole in the <b>" + h.getAttribute("data-label") + "</b>";
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function clearMarks() {
+    holes.forEach(function (h) { h.classList.remove("hl", "pickA", "pickB"); });
+  }
+  function pick(h) {
+    if (!first || first === h) {
+      clearMarks();
+      first = h;
+      groups[h.getAttribute("data-g")].forEach(function (o) { o.classList.add("hl"); });
+      h.classList.add("pickA");
+      var n = groups[h.getAttribute("data-g")].length;
+      out.innerHTML = "You picked " + describe(h) + ". It is connected to the " + (n - 1) +
+        " green holes. Now click a second hole to test it.";
+    } else {
+      h.classList.add("pickB");
+      var same = h.getAttribute("data-g") === first.getAttribute("data-g");
+      out.innerHTML = cap(describe(first)) + " and " + describe(h) + ": " +
+        (same ? '<b class="yes">connected</b>. They are on the same metal strip.'
+              : '<b class="no">NOT connected</b>. They are on different strips.') +
+        " Click any hole to start again.";
+      first = null;
+    }
+  }
+  holes.forEach(function (h) { h.addEventListener("click", function () { pick(h); }); });
+  document.getElementById("bbReset").addEventListener("click", function () {
+    clearMarks(); first = null; out.textContent = "Click any hole to start.";
+  });
+  var bX = document.getElementById("bbX");
+  bX.addEventListener("click", function () {
+    var on = !svg.classList.contains("xray");
+    svg.classList.toggle("xray", on);
+    bX.setAttribute("aria-pressed", on ? "true" : "false");
+    bX.textContent = on ? "X-ray: hide metal strips" : "X-ray: show metal strips";
+  });
+})();
+</script>
+<script src="../assets/common.js"></script>
+</body>
+</html>

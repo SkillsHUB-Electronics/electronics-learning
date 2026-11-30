@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Resistors in Series and Parallel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF4FA;
+    --grid: rgba(34, 99, 201, 0.09);
+    --sheet: #FFFFFF;
+    --ink: #1B2A41;
+    --ink-soft: #4A5A72;
+    --line: #D3DFEC;
+    --marker: #FFE45C;
+    --volt: #2563C9;
+    --volt-bg: #E6EFFC;
+    --amp: #D9621E;
+    --amp-bg: #FDEEE3;
+    --ohm: #7A4BC2;
+    --ohm-bg: #F0EAFA;
+    --farad: #1E8C5A;
+    --farad-bg: #E3F4EB;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    font-family: "Lexend", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  img, svg { max-width: 100%; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 64px; }
+
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: center; padding: 48px 0 28px; }
+  .hero h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); line-height: 1.1; margin: 0 0 14px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+  .hero p { margin: 0 0 12px; color: var(--ink-soft); max-width: 46ch; }
+  .hero-art { background: var(--sheet); border: 2px solid var(--ink); border-radius: 22px; padding: 14px; box-shadow: 6px 6px 0 var(--ink); }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 34px; padding: 0; list-style: none; }
+  .toc a { display: inline-block; padding: 8px 14px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+  .toc a:hover { background: var(--marker); }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--volt); outline-offset: 2px; }
+
+  section.part { background: var(--sheet); border: 1px solid var(--line); border-radius: 20px; padding: 30px clamp(18px, 4vw, 40px) 34px; margin-bottom: 28px; }
+  .part-num { display: inline-block; font-weight: 700; font-size: 0.9rem; color: var(--sheet); background: var(--ink); border-radius: 8px; padding: 2px 10px; margin-bottom: 8px; }
+  h2 { font-size: clamp(1.6rem, 3.5vw, 2.1rem); margin: 0 0 10px; line-height: 1.2; text-wrap: balance; }
+  h3 { font-size: 1.25rem; margin: 28px 0 8px; }
+  p { max-width: 72ch; }
+  .lead { font-size: 1.12rem; color: var(--ink-soft); margin-top: 0; }
+  mark { background: linear-gradient(transparent 52%, var(--marker) 52%); color: inherit; padding: 0 2px; }
+
+  .note { border-left: 6px solid var(--marker); background: #FFFBE0; padding: 12px 16px; border-radius: 0 12px 12px 0; margin: 18px 0; }
+  .note strong { display: block; margin-bottom: 2px; }
+  .warn { border-left-color: var(--amp); background: var(--amp-bg); }
+
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .rule { border: 2px solid var(--ink); border-radius: 14px; padding: 14px 16px; }
+  .rule .big { font-size: 1.35rem; font-weight: 700; display: block; }
+  .rule p { margin: 4px 0 0; font-size: 0.98rem; }
+  .rule.s { border-color: var(--ohm); background: var(--ohm-bg); } .rule.s .big { color: var(--ohm); }
+  .rule.p { border-color: var(--farad); background: var(--farad-bg); } .rule.p .big { color: var(--farad); }
+
+  .scroll { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 440px; font-size: 0.98rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #F3F7FC; font-weight: 600; }
+  td.ans { font-weight: 700; }
+  td.ans span { background: linear-gradient(transparent 52%, var(--marker) 52%); padding: 0 2px; }
+  td code, p code { font-family: Consolas, "Courier New", monospace; font-weight: 700; background: var(--ohm-bg); color: var(--ohm); padding: 1px 6px; border-radius: 6px; }
+
+  .formulas { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
+  .formula { display: inline-flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 700; padding: 12px 22px; background: var(--sheet); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--marker); flex-wrap: wrap; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 1.15rem; }
+  .frac > span:first-child { border-bottom: 2.5px solid var(--ink); padding: 0 6px 2px; }
+  .frac > span:last-child { padding: 2px 6px 0; }
+  .formula small { font-size: 0.85rem; font-weight: 500; color: var(--ink-soft); }
+
+  .lab { background: #F5F9FD; border: 2px solid var(--volt); border-radius: 16px; padding: 18px; margin: 20px 0; }
+  .lab h3 { margin-top: 0; color: var(--volt); }
+  .lab-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .lab label { font-weight: 500; }
+  .lab input[type="text"] { font: inherit; padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); width: min(360px, 100%); }
+  .lab svg.diagram { display: block; width: 100%; height: auto; background: #fff; border-radius: 12px; border: 1px solid var(--line); }
+  .result { margin-top: 14px; font-size: 1.2rem; font-weight: 700; }
+  .explain { margin-top: 4px; color: var(--ink-soft); font-size: 1rem; }
+  .steps-out { margin: 10px 0 0; padding-left: 22px; }
+  .steps-out li { margin: 4px 0; }
+  .seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; flex-wrap: wrap; }
+  .seg button { font: inherit; border: 0; background: #fff; color: var(--ink); padding: 7px 14px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .btn { font: inherit; font-weight: 600; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); padding: 7px 16px; border-radius: 10px; cursor: pointer; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .readout { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 12px; font-weight: 600; }
+  .readout span b { font-size: 1.2rem; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 10px 0; }
+  .steps li { counter-increment: s; position: relative; padding: 6px 0 6px 44px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 6px; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 0.95rem; display: grid; place-items: center; }
+
+  .taskmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 4px; }
+  .task { display: block; text-decoration: none; color: var(--ink); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #FBFDFF; }
+  .task:hover { border-color: var(--ink); background: #FFFBE0; }
+  .task b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--marker); margin-right: 6px; font-size: 0.95rem; }
+  .task span { display: block; font-size: 0.93rem; color: var(--ink-soft); margin-top: 4px; }
+  .words { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .words li { border: 1.5px dashed var(--ink); border-radius: 10px; padding: 6px 12px; background: #fff; font-size: 0.96rem; }
+  .words li strong { color: var(--ohm); }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+  .pic { border: 2px solid; border-radius: 16px; padding: 14px 16px; }
+  .pic svg { display: block; width: 100%; height: auto; background: #fff; border-radius: 12px; }
+  .pic h4 { margin: 10px 0 2px; font-size: 1.1rem; }
+  .pic p { margin: 4px 0 0; font-size: 1rem; }
+  .pic.s { border-color: var(--ohm); background: var(--ohm-bg); } .pic.s h4 { color: var(--ohm); }
+  .pic.p { border-color: var(--farad); background: var(--farad-bg); } .pic.p h4 { color: var(--farad); }
+
+  .reducer-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .stage-note { min-height: 3.2em; margin: 10px 0 0; font-size: 1.02rem; }
+  .dotsnav { display: flex; gap: 6px; align-items: center; }
+  .dotsnav i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: inline-block; }
+  .dotsnav i.on { background: var(--ink); }
+
+  details { border: 1.5px solid var(--ink); border-radius: 12px; margin: 10px 0; background: #fff; }
+  summary { cursor: pointer; padding: 12px 16px; font-weight: 500; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "Show answer"; float: right; font-size: 0.85rem; color: var(--volt); font-weight: 600; }
+  details[open] summary::after { content: "Hide answer"; }
+  details .answer { padding: 0 16px 14px; }
+  .cheat td:first-child { font-weight: 600; white-space: nowrap; }
+  footer { text-align: center; color: var(--ink-soft); font-size: 0.9rem; padding-top: 6px; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; padding-top: 30px; }
+    .rules, .pair { grid-template-columns: 1fr; }
+    .taskmap { grid-template-columns: 1fr 1fr; }
+    .formula { font-size: 1.2rem; }
+  }
+  @media (max-width: 460px) { .taskmap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 0 0;font-size:0.95rem;font-weight:600"><a href="../index.html" style="color:#1B2A41;text-decoration:none">&larr; All courses</a><span style="color:#4A5A72">/</span><a href="index.html" style="color:#1B2A41;text-decoration:none">Basic electronics</a></div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 2</span>
+      <h1>Resistors in series and parallel</h1>
+      <p>Real circuits use many resistors together. Here you learn how to read their values, how to join them, and how to swap a whole group for <mark>one resistor</mark> that does the same job.</p>
+      <p>Look for the <mark>yellow highlights</mark>. They mark the things you must remember.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg" font-family="Lexend, sans-serif">
+        <text x="85" y="22" font-size="14" font-weight="700" fill="#7A4BC2" text-anchor="middle">Series</text>
+        <text x="85" y="38" font-size="11" fill="#7A4BC2" text-anchor="middle">one path</text>
+        <line x1="20" y1="70" x2="150" y2="70" stroke="#1B2A41" stroke-width="3"/>
+        <rect x="32" y="60" width="44" height="20" rx="3" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="3"/>
+        <rect x="94" y="60" width="44" height="20" rx="3" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="3"/>
+        <text x="85" y="108" font-size="12" fill="#1B2A41" text-anchor="middle">R<tspan font-size="9" dy="3">T</tspan><tspan dy="-3"> gets </tspan><tspan font-weight="700">bigger</tspan></text>
+        <line x1="170" y1="16" x2="170" y2="204" stroke="#D3DFEC" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="255" y="22" font-size="14" font-weight="700" fill="#1E8C5A" text-anchor="middle">Parallel</text>
+        <text x="255" y="38" font-size="11" fill="#1E8C5A" text-anchor="middle">many paths</text>
+        <g fill="none" stroke="#1B2A41" stroke-width="3">
+          <polyline points="190,90 210,90 210,58 300,58 300,90 320,90"/>
+          <polyline points="210,90 210,122 300,122 300,90"/>
+        </g>
+        <circle cx="210" cy="90" r="4" fill="#1B2A41"/><circle cx="300" cy="90" r="4" fill="#1B2A41"/>
+        <rect x="233" y="48" width="44" height="20" rx="3" fill="#E3F4EB" stroke="#1E8C5A" stroke-width="3"/>
+        <rect x="233" y="112" width="44" height="20" rx="3" fill="#E3F4EB" stroke="#1E8C5A" stroke-width="3"/>
+        <text x="255" y="160" font-size="12" fill="#1B2A41" text-anchor="middle">R<tspan font-size="9" dy="3">T</tspan><tspan dy="-3"> gets </tspan><tspan font-weight="700">smaller</tspan></text>
+        <rect x="30" y="178" width="280" height="30" rx="8" fill="#FFFBE0" stroke="#FFE45C" stroke-width="2"/>
+        <text x="170" y="198" font-size="12" fill="#1B2A41" text-anchor="middle" font-weight="600">R<tspan font-size="9" dy="3">T</tspan><tspan dy="-3"> = total (equivalent) resistance</tspan></text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#reading">1. Reading resistor values</a></li>
+      <li><a href="#series">2. Series</a></li>
+      <li><a href="#parallel">3. Parallel</a></li>
+      <li><a href="#mixed">4. Mixed circuits</a></li>
+      <li><a href="#practice">Practice and cheat sheet</a></li>
+    </ul>
+  </nav>
+
+  <!-- START -->
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>Your training task, question by question</h2>
+    <p class="lead">Every task asks the same thing: <mark>find the equivalent resistance</mark>. That is the one resistor that could replace the whole circuit.</p>
+    <div class="taskmap">
+      <a class="task" href="#series"><b>1</b>Series<span>Three resistors in one line: add them up</span></a>
+      <a class="task" href="#parallel"><b>2</b>Parallel<span>Four resistors side by side</span></a>
+      <a class="task" href="#parallel"><b>3</b>Parallel<span>Two equal resistors side by side</span></a>
+      <a class="task" href="#mixed"><b>4</b>Mix<span>A series part plus a parallel part</span></a>
+      <a class="task" href="#mixed"><b>5</b>Mix<span>Find the groups, then reduce step by step</span></a>
+      <a class="task" href="#mixed"><b>6</b>Mix<span>A long ladder: start at the far end</span></a>
+    </div>
+
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Series</strong> – joined end to end, in one line</li>
+      <li><strong>Parallel</strong> – side by side, joined at both ends</li>
+      <li><strong>Node</strong> – a dot where wires meet</li>
+      <li><strong>Branch</strong> – one of the paths between two nodes</li>
+      <li><strong>Equivalent resistance (R<sub>T</sub>)</strong> – one resistor that replaces a group</li>
+      <li><strong>Ohm (Ω)</strong> – the unit of resistance</li>
+    </ul>
+  </section>
+
+  <!-- PART 1 -->
+  <section class="part" id="reading">
+    <span class="part-num">Part 1</span>
+    <h2>Reading resistor values</h2>
+    <p class="lead">On circuit diagrams, resistor values are written in a short code. <mark>The letter tells the size and also takes the place of the decimal point.</mark></p>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Letter</th><th>Means</th><th>Multiply by</th></tr></thead>
+        <tbody>
+          <tr><td><code>R</code></td><td>ohms</td><td>× 1</td></tr>
+          <tr><td><code>k</code></td><td>kilo-ohms</td><td>× 1,000 (10³)</td></tr>
+          <tr><td><code>M</code></td><td>mega-ohms</td><td>× 1,000,000 (10⁶)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <svg viewBox="0 0 560 130" role="img" aria-label="The code 4k7 means 4.7 kilo-ohms, which is 4700 ohms" style="display:block;width:100%;max-width:560px;height:auto;margin:10px 0">
+      <g font-family="Lexend, sans-serif">
+        <text x="20" y="70" font-size="46" font-weight="800" fill="#1B2A41">4</text>
+        <rect x="52" y="30" width="40" height="52" rx="8" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="3"/>
+        <text x="72" y="70" font-size="40" font-weight="800" fill="#7A4BC2" text-anchor="middle">k</text>
+        <text x="98" y="70" font-size="46" font-weight="800" fill="#1B2A41">7</text>
+        <text x="72" y="108" font-size="13" fill="#7A4BC2" text-anchor="middle">"k" = decimal point</text>
+        <text x="150" y="66" font-size="30" fill="#4A5A72">→</text>
+        <text x="195" y="70" font-size="40" font-weight="800" fill="#1B2A41">4.7 kΩ</text>
+        <text x="345" y="66" font-size="30" fill="#4A5A72">→</text>
+        <text x="390" y="70" font-size="40" font-weight="800" fill="#1E8C5A">4700 Ω</text>
+        <text x="390" y="108" font-size="13" fill="#4A5A72">4.7 × 1000</text>
+      </g>
+    </svg>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Code on the diagram</th><th>Same as</th><th>In ohms</th></tr></thead>
+        <tbody>
+          <tr><td><code>1k</code></td><td>1 kΩ</td><td class="ans"><span>1000 Ω</span></td></tr>
+          <tr><td><code>2k2</code></td><td>2.2 kΩ</td><td class="ans"><span>2200 Ω</span></td></tr>
+          <tr><td><code>6k8</code></td><td>6.8 kΩ</td><td class="ans"><span>6800 Ω</span></td></tr>
+          <tr><td><code>470R</code></td><td>470 Ω</td><td class="ans"><span>470 Ω</span></td></tr>
+          <tr><td><code>4R7</code></td><td>4.7 Ω</td><td class="ans"><span>4.7 Ω</span></td></tr>
+          <tr><td><code>1M5</code></td><td>1.5 MΩ</td><td class="ans"><span>1,500,000 Ω</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <strong>Why use a letter instead of a dot?</strong>
+      A tiny dot can disappear on a printed or photocopied diagram. A letter cannot. So <code>2k2</code> and <code>2.2k</code> mean exactly the same thing, and you will see both on your worksheet.
+    </div>
+
+    <div class="lab">
+      <h3>Try it: code reader</h3>
+      <div class="lab-row">
+        <label for="rk-in">Type a code</label>
+        <input id="rk-in" type="text" value="3k3" autocomplete="off" spellcheck="false" style="width:140px">
+      </div>
+      <div class="result" id="rk-out" aria-live="polite"></div>
+      <p class="explain">Try: 1k8, 150R, 5k6, 12k, 1.2k, 4R7, 2M2</p>
+    </div>
+
+    <h3>Big and small numbers</h3>
+    <p>These prefixes are the same ones you met in Lesson 1. For resistors you mostly need <mark>k and M</mark>.</p>
+    <svg viewBox="0 0 640 110" role="img" aria-label="Prefix number line: giga, mega, kilo, base, milli, micro, nano" style="display:block;width:100%;height:auto">
+      <g font-family="Lexend, sans-serif" text-anchor="middle">
+        <line x1="20" y1="60" x2="620" y2="60" stroke="#1B2A41" stroke-width="3"/>
+        <g font-size="18" font-weight="700" fill="#1B2A41">
+          <text x="60" y="30">G</text><text x="150" y="30" fill="#7A4BC2">M</text><text x="240" y="30" fill="#7A4BC2">k</text>
+          <text x="330" y="30">Ω</text><text x="420" y="30">m</text><text x="510" y="30">µ</text><text x="600" y="30">n</text>
+        </g>
+        <g stroke="#1B2A41" stroke-width="3">
+          <line x1="60" y1="52" x2="60" y2="68"/><line x1="150" y1="52" x2="150" y2="68"/><line x1="240" y1="52" x2="240" y2="68"/>
+          <line x1="330" y1="52" x2="330" y2="68"/><line x1="420" y1="52" x2="420" y2="68"/><line x1="510" y1="52" x2="510" y2="68"/><line x1="600" y1="52" x2="600" y2="68"/>
+        </g>
+        <g font-size="13" fill="#4A5A72">
+          <text x="60" y="88">10⁹</text><text x="150" y="88">10⁶</text><text x="240" y="88">10³</text>
+          <text x="330" y="88">10⁰ = 1</text><text x="420" y="88">10⁻³</text><text x="510" y="88">10⁻⁶</text><text x="600" y="88">10⁻⁹</text>
+        </g>
+        <rect x="120" y="4" width="150" height="100" rx="12" fill="none" stroke="#FFE45C" stroke-width="4"/>
+      </g>
+    </svg>
+    <div class="note">
+      <strong>Tip: work in kΩ</strong>
+      Most worksheet values are in kΩ. Keep everything in kΩ while you calculate, and your answer is in kΩ too. A small value like <code>150R</code> becomes 0.15 kΩ.
+    </div>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="part" id="series">
+    <span class="part-num">Part 2</span>
+    <h2>Resistors in series</h2>
+    <p class="lead">Series means <mark>one after another, in one line</mark>. The current has only one path, so it must go through every resistor.</p>
+
+    <div class="pair">
+      <div class="pic s">
+        <svg viewBox="0 0 300 120" role="img" aria-label="A pipe with two narrow parts one after another">
+          <path d="M10 44 H60 C70 44 72 54 82 54 H108 C118 54 120 44 130 44 H170 C180 44 182 54 192 54 H218 C228 54 230 44 240 44 H290 V76 H240 C230 76 228 66 218 66 H192 C182 66 180 76 170 76 H130 C120 76 118 66 108 66 H82 C72 66 70 76 60 76 H10 Z" fill="#BFE0FA" stroke="#7A4BC2" stroke-width="3"/>
+          <text x="95" y="30" font-size="13" text-anchor="middle" fill="#7A4BC2" font-family="Lexend, sans-serif" font-weight="600">narrow 1</text>
+          <text x="205" y="30" font-size="13" text-anchor="middle" fill="#7A4BC2" font-family="Lexend, sans-serif" font-weight="600">narrow 2</text>
+          <text x="150" y="104" font-size="12" text-anchor="middle" fill="#4A5A72" font-family="Lexend, sans-serif">water must pass BOTH narrow parts</text>
+        </svg>
+        <h4>Like narrow parts one after another</h4>
+        <p>Every narrow part slows the water more. More resistors in series = <mark>more total resistance</mark>.</p>
+      </div>
+      <div class="pic s">
+        <svg viewBox="0 0 300 120" role="img" aria-label="Three resistors R1, R2, R3 in series between A and B">
+          <g font-family="Lexend, sans-serif">
+            <line x1="20" y1="60" x2="280" y2="60" stroke="#1B2A41" stroke-width="3"/>
+            <circle cx="20" cy="60" r="5" fill="#1B2A41"/><circle cx="280" cy="60" r="5" fill="#1B2A41"/>
+            <text x="20" y="90" font-size="13" text-anchor="middle" fill="#1B2A41">A</text><text x="280" y="90" font-size="13" text-anchor="middle" fill="#1B2A41">B</text>
+            <rect x="45" y="49" width="50" height="22" rx="3" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="3"/>
+            <rect x="125" y="49" width="50" height="22" rx="3" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="3"/>
+            <rect x="205" y="49" width="50" height="22" rx="3" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="3"/>
+            <g font-size="13" font-weight="700" fill="#7A4BC2" text-anchor="middle"><text x="70" y="40">R1</text><text x="150" y="40">R2</text><text x="230" y="40">R3</text></g>
+          </g>
+        </svg>
+        <h4>How to spot series</h4>
+        <p>Two resistors are in series when they touch end to end and <mark>no other wire joins between them</mark>.</p>
+      </div>
+    </div>
+
+    <h3>The rule: just add</h3>
+    <div class="formulas">
+      <div class="formula">R<sub>T</sub> = R1 + R2 + R3 + …</div>
+    </div>
+
+    <h3>Worked example</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Resistors</th><th>Work (in kΩ)</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td><code>2k2</code> + <code>4k7</code> + <code>1k</code></td><td>2.2 + 4.7 + 1</td><td class="ans"><span>7.9 kΩ</span></td></tr>
+          <tr><td><code>10k</code> + <code>470R</code></td><td>10 + 0.47</td><td class="ans"><span>10.47 kΩ</span></td></tr>
+          <tr><td><code>1k5</code> + <code>1k5</code> + <code>1k5</code></td><td>1.5 + 1.5 + 1.5</td><td class="ans"><span>4.5 kΩ</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <strong>Check your answer</strong>
+      In series, R<sub>T</sub> is always <mark>bigger than the biggest resistor</mark>. If it is not, you made a mistake.
+    </div>
+    <div class="note">
+      <strong>A series circuit can bend</strong>
+      Task 1 draws the resistors around a corner. It is still series: follow the wire with your finger and you pass R1, R2 and R3 one after another with no junction.
+    </div>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="part" id="parallel">
+    <span class="part-num">Part 3</span>
+    <h2>Resistors in parallel</h2>
+    <p class="lead">Parallel means <mark>side by side</mark>. Both ends of every resistor join the same two nodes, so the current can split and choose a path.</p>
+
+    <div class="pair">
+      <div class="pic p">
+        <svg viewBox="0 0 300 120" role="img" aria-label="A pipe that splits into two narrow pipes and joins again">
+          <g fill="#BFE0FA" stroke="#1E8C5A" stroke-width="3">
+            <path d="M10 48 H60 L80 24 H220 L240 48 H290 V72 H240 L220 96 H80 L60 72 H10 Z"/>
+          </g>
+          <rect x="84" y="46" width="132" height="28" fill="#fff" stroke="#1E8C5A" stroke-width="3"/>
+          <text x="150" y="16" font-size="13" text-anchor="middle" fill="#1E8C5A" font-family="Lexend, sans-serif" font-weight="600">path 1</text>
+          <text x="150" y="114" font-size="13" text-anchor="middle" fill="#1E8C5A" font-family="Lexend, sans-serif" font-weight="600">path 2</text>
+          <text x="150" y="65" font-size="11" text-anchor="middle" fill="#4A5A72" font-family="Lexend, sans-serif">water splits</text>
+        </svg>
+        <h4>Like extra pipes side by side</h4>
+        <p>Each extra path lets more water through. More resistors in parallel = <mark>less total resistance</mark>.</p>
+      </div>
+      <div class="pic p">
+        <svg viewBox="0 0 300 120" role="img" aria-label="Two resistors R1 and R2 in parallel between nodes A and B">
+          <g font-family="Lexend, sans-serif">
+            <g fill="none" stroke="#1B2A41" stroke-width="3">
+              <polyline points="20,60 70,60 70,30 230,30 230,60 280,60"/>
+              <polyline points="70,60 70,90 230,90 230,60"/>
+            </g>
+            <circle cx="70" cy="60" r="5" fill="#1B2A41"/><circle cx="230" cy="60" r="5" fill="#1B2A41"/>
+            <circle cx="20" cy="60" r="5" fill="#1B2A41"/><circle cx="280" cy="60" r="5" fill="#1B2A41"/>
+            <text x="20" y="84" font-size="13" text-anchor="middle">A</text><text x="280" y="84" font-size="13" text-anchor="middle">B</text>
+            <rect x="125" y="19" width="50" height="22" rx="3" fill="#E3F4EB" stroke="#1E8C5A" stroke-width="3"/>
+            <rect x="125" y="79" width="50" height="22" rx="3" fill="#E3F4EB" stroke="#1E8C5A" stroke-width="3"/>
+            <g font-size="13" font-weight="700" fill="#1E8C5A"><text x="182" y="22">R1</text><text x="182" y="116">R2</text></g>
+          </g>
+        </svg>
+        <h4>How to spot parallel</h4>
+        <p>Put a finger on each end of a resistor. If another resistor touches the <mark>same two nodes</mark>, they are in parallel.</p>
+      </div>
+    </div>
+
+    <h3>The rule: add the "one over" values</h3>
+    <div class="formulas">
+      <div class="formula"><span class="frac"><span>1</span><span>R<sub>T</sub></span></span> = <span class="frac"><span>1</span><span>R1</span></span> + <span class="frac"><span>1</span><span>R2</span></span> + <span class="frac"><span>1</span><span>R3</span></span> + …</div>
+    </div>
+    <ol class="steps">
+      <li>Work out <strong>1 ÷ R</strong> for every resistor.</li>
+      <li><strong>Add</strong> those numbers together.</li>
+      <li>Do <strong>1 ÷ (the total)</strong> to get R<sub>T</sub>. <mark>Do not forget this last step!</mark></li>
+    </ol>
+
+    <h3>Two shortcuts</h3>
+    <div class="rules">
+      <div class="rule p">
+        <span class="big">Only two resistors</span>
+        <div class="formula" style="font-size:1.15rem;margin-top:8px;box-shadow:none">R<sub>T</sub> = <span class="frac"><span>R1 × R2</span><span>R1 + R2</span></span></div>
+        <p>"Product over sum". Example: 6k and 3k → (6 × 3) ÷ (6 + 3) = 18 ÷ 9 = <mark>2 kΩ</mark></p>
+      </div>
+      <div class="rule p">
+        <span class="big">All the same value</span>
+        <div class="formula" style="font-size:1.15rem;margin-top:8px;box-shadow:none">R<sub>T</sub> = <span class="frac"><span>R</span><span>how many</span></span></div>
+        <p>Example: three 12k resistors → 12 ÷ 3 = <mark>4 kΩ</mark></p>
+      </div>
+    </div>
+
+    <h3>Worked example: three resistors</h3>
+    <p class="explain" style="margin-top:0">12k, 6k and 4k in parallel (all in kΩ):</p>
+    <ol class="steps-out">
+      <li>1 ÷ 12 = 0.0833, 1 ÷ 6 = 0.1667, 1 ÷ 4 = 0.25</li>
+      <li>0.0833 + 0.1667 + 0.25 = 0.5</li>
+      <li>R<sub>T</sub> = 1 ÷ 0.5 = <mark>2 kΩ</mark></li>
+    </ol>
+    <div class="note warn">
+      <strong>Check your answer</strong>
+      In parallel, R<sub>T</sub> is always <mark>smaller than the smallest resistor</mark>. Above, 2 kΩ is smaller than 4 kΩ, so it makes sense.
+    </div>
+
+    <div class="lab" id="race">
+      <h3>Try it: series or parallel?</h3>
+      <p class="explain" style="margin-top:0">The same battery (9 V) and the same two resistors (1 kΩ each). Switch between series and parallel and watch the current.</p>
+      <svg id="rc-svg" class="diagram" viewBox="0 0 640 280" role="img" aria-label="A battery and two resistors. Dots show the current flowing."></svg>
+      <div class="lab-row" style="margin-top:12px">
+        <div class="seg" role="group" aria-label="Connection">
+          <button type="button" id="rc-s" aria-pressed="true">Series</button>
+          <button type="button" id="rc-p" aria-pressed="false">Parallel</button>
+        </div>
+      </div>
+      <div class="readout" aria-live="polite">
+        <span>R<sub>T</sub>: <b id="rc-rt" style="color:var(--ohm)"></b></span>
+        <span>Current: <b id="rc-i" style="color:var(--amp)"></b></span>
+      </div>
+      <p class="explain" id="rc-say"></p>
+    </div>
+
+    <div class="lab" id="calc">
+      <h3>Try it: R<sub>T</sub> calculator</h3>
+      <p class="explain" style="margin-top:0">Type resistor values with commas between them. Codes like 2k2, 4.7k or 150R are fine.</p>
+      <div class="lab-row">
+        <div class="seg" role="group" aria-label="Connection">
+          <button type="button" id="cc-s" aria-pressed="false">Series</button>
+          <button type="button" id="cc-p" aria-pressed="true">Parallel</button>
+        </div>
+        <label for="cc-in" class="sr" style="position:absolute;left:-9999px">Resistor values</label>
+        <input id="cc-in" type="text" value="12k, 6k, 4k" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="result" id="cc-out" aria-live="polite"></div>
+      <ol class="steps-out" id="cc-steps"></ol>
+    </div>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="part" id="mixed">
+    <span class="part-num">Part 4</span>
+    <h2>Mixed circuits: shrink it step by step</h2>
+    <p class="lead">Tasks 4, 5 and 6 mix series and parallel. Never try to do it all at once. <mark>Replace one small group at a time</mark> until only one resistor is left.</p>
+
+    <ol class="steps">
+      <li><strong>Find a group</strong> that is clearly series (end to end, no junction between) or clearly parallel (same two nodes).</li>
+      <li><strong>Calculate</strong> that group and <strong>redraw</strong> the circuit with one resistor in its place.</li>
+      <li><strong>Repeat</strong> until one resistor is left. That is R<sub>T</sub>.</li>
+    </ol>
+    <div class="note">
+      <strong>Where to start?</strong>
+      Start at the part <mark>farthest from the input</mark> (usually the right-hand end) and work back towards the start.
+    </div>
+
+    <div class="lab" id="reducer">
+      <div class="reducer-head">
+        <h3 style="margin:0">Try it: step-by-step reducer</h3>
+        <div class="seg" role="group" aria-label="Example">
+          <button type="button" id="rd-ex1" aria-pressed="true">Example A</button>
+          <button type="button" id="rd-ex2" aria-pressed="false">Example B</button>
+        </div>
+      </div>
+      <svg id="rd-svg" class="diagram" viewBox="0 0 560 260" role="img" aria-label="Circuit diagram for the current step"></svg>
+      <p class="stage-note" id="rd-note" aria-live="polite"></p>
+      <div class="lab-row">
+        <button type="button" class="btn" id="rd-back">← Back</button>
+        <button type="button" class="btn primary" id="rd-next">Next step →</button>
+        <div class="dotsnav" id="rd-dots" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="note warn">
+      <strong>Common mistakes</strong>
+      Forgetting the last "1 ÷" in parallel. Mixing Ω and kΩ in one sum (write 470R as 0.47k first). Calling two resistors "series" when a wire joins between them.
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <p class="lead">Try each one on paper first, then open the answer.</p>
+
+    <details><summary>1. What is 5k6 in ohms?</summary>
+      <div class="answer">5.6 × 1000 = <mark>5600 Ω</mark>.</div></details>
+    <details><summary>2. How do you write 1.5 kΩ as a code? And 330 Ω?</summary>
+      <div class="answer"><mark>1k5</mark> and <mark>330R</mark>.</div></details>
+    <details><summary>3. Series: 1k + 4k7 + 330R = ?</summary>
+      <div class="answer">1 + 4.7 + 0.33 = <mark>6.03 kΩ</mark>.</div></details>
+    <details><summary>4. Parallel: two 10k resistors = ?</summary>
+      <div class="answer">Same values, so 10 ÷ 2 = <mark>5 kΩ</mark>.</div></details>
+    <details><summary>5. Parallel: 6k and 3k = ?</summary>
+      <div class="answer">Product over sum: 18 ÷ 9 = <mark>2 kΩ</mark>.</div></details>
+    <details><summary>6. Parallel: 20k, 20k and 10k = ?</summary>
+      <div class="answer">0.05 + 0.05 + 0.1 = 0.2, then 1 ÷ 0.2 = <mark>5 kΩ</mark>.</div></details>
+    <details><summary>7. Parallel: 100R and 1k = ?</summary>
+      <div class="answer">In kΩ: (0.1 × 1) ÷ (0.1 + 1) = 0.1 ÷ 1.1 = <mark>0.0909 kΩ = 90.9 Ω</mark>. Smaller than 100 Ω, so it makes sense.</div></details>
+    <details><summary>8. Mixed: 2k in series with (6k parallel 3k) = ?</summary>
+      <div class="answer">6k ∥ 3k = 2k. Then 2 + 2 = <mark>4 kΩ</mark>.</div></details>
+    <details><summary>9. Mixed: (1k + 2k) in parallel with 6k, then in series with 5k = ?</summary>
+      <div class="answer">1 + 2 = 3k. 3k ∥ 6k = 18 ÷ 9 = 2k. 2 + 5 = <mark>7 kΩ</mark>.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td>Codes</td><td>R = ×1, k = ×1000, M = ×1,000,000. The letter is the decimal point: 4k7 = 4.7 kΩ</td></tr>
+          <tr><td>Series</td><td>R<sub>T</sub> = R1 + R2 + R3 + … (bigger than the biggest)</td></tr>
+          <tr><td>Parallel</td><td>1/R<sub>T</sub> = 1/R1 + 1/R2 + … then flip (smaller than the smallest)</td></tr>
+          <tr><td>Two in parallel</td><td>R<sub>T</sub> = (R1 × R2) ÷ (R1 + R2)</td></tr>
+          <tr><td>Equal in parallel</td><td>R<sub>T</sub> = R ÷ how many</td></tr>
+          <tr><td>Mixed</td><td>Replace one group at a time, start from the far end</td></tr>
+          <tr><td>Units</td><td>Keep everything in kΩ while you calculate</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Lesson 2 study guide for the training task "Task 1 – Resistors".</footer>
+</div>
+
+<script>
+(function () {
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function clean(n, p) { return parseFloat(n.toPrecision(p || 4)); }
+  function fmtOhm(v) {
+    if (!isFinite(v)) return "–";
+    if (v >= 1e6) return clean(v / 1e6) + " MΩ";
+    if (v >= 1e3) return clean(v / 1e3) + " kΩ";
+    return clean(v) + " Ω";
+  }
+  function toCode(v) {
+    var unit = "R", x = v;
+    if (v >= 1e6) { unit = "M"; x = v / 1e6; } else if (v >= 1e3) { unit = "k"; x = v / 1e3; }
+    var s = String(clean(x, 3));
+    return s.indexOf(".") >= 0 ? s.replace(".", unit) : s + unit;
+  }
+  // Reads 4k7, 4.7k, 150R, 4R7, 2M2, 1000, 1000Ω. Returns ohms or NaN.
+  function parseR(str) {
+    var s = String(str).trim().replace(/\s+/g, "").replace(/(Ω|ohms?)$/i, "").replace(",", ".");
+    var m = s.match(/^(\d*)(?:\.(\d+))?([RrkKM])?(\d*)$/);
+    if (!m || (m[1] === "" && !m[2])) return NaN;
+    var mult = { R: 1, r: 1, k: 1e3, K: 1e3, M: 1e6 }[m[3] || "R"];
+    if (m[3] && m[4]) {
+      if (m[2]) return NaN; // e.g. 1.2k5 is not valid
+      return parseFloat(m[1] + "." + m[4]) * mult;
+    }
+    return parseFloat(m[1] + (m[2] ? "." + m[2] : "")) * mult;
+  }
+
+  // ---------- Code reader ----------
+  var rkIn = document.getElementById("rk-in"), rkOut = document.getElementById("rk-out");
+  function rk() {
+    var v = parseR(rkIn.value);
+    if (isNaN(v)) { rkOut.textContent = "Not a resistor code yet. Try 3k3 or 150R."; return; }
+    rkOut.innerHTML = rkIn.value.trim() + " = " + fmtOhm(v) + " = <mark>" + clean(v, 6).toLocaleString("en-US") + " Ω</mark>";
+  }
+  rkIn.addEventListener("input", rk); rk();
+
+  // ---------- Drawing helpers ----------
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var COL = {
+    ink: "#1B2A41", ohm: "#7A4BC2", ohmBg: "#F0EAFA", hl: "#D9621E", hlBg: "#FDEEE3", done: "#1E8C5A", doneBg: "#E3F4EB"
+  };
+  function wire(g, pts) { g.appendChild(el("polyline", { points: pts, fill: "none", stroke: COL.ink, "stroke-width": 3, "stroke-linejoin": "round" })); }
+  function node(g, x, y) { g.appendChild(el("circle", { cx: x, cy: y, r: 5, fill: COL.ink })); }
+  function term(g, x, y, label) {
+    g.appendChild(el("circle", { cx: x, cy: y, r: 6, fill: "#fff", stroke: COL.ink, "stroke-width": 3 }));
+    g.appendChild(el("text", { x: x - 12, y: y + 5, "font-size": 15, "font-weight": 700, "text-anchor": "end", fill: COL.ink }, label));
+  }
+  // style: "n" normal, "h" highlighted group, "d" newly combined
+  function res(g, cx, cy, vertical, name, val, style) {
+    var stroke = style === "h" ? COL.hl : style === "d" ? COL.done : COL.ohm;
+    var fill = style === "h" ? COL.hlBg : style === "d" ? COL.doneBg : COL.ohmBg;
+    var w = vertical ? 24 : 64, h = vertical ? 64 : 24;
+    g.appendChild(el("rect", { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 3, fill: fill, stroke: stroke, "stroke-width": style === "n" ? 3 : 4 }));
+    if (vertical) {
+      g.appendChild(el("text", { x: cx + 20, y: cy - 2, "font-size": 15, "font-weight": 700, fill: stroke }, name));
+      g.appendChild(el("text", { x: cx + 20, y: cy + 17, "font-size": 14, fill: stroke }, val));
+    } else {
+      g.appendChild(el("text", { x: cx, y: cy - 20, "font-size": 15, "font-weight": 700, fill: stroke, "text-anchor": "middle" }, name));
+      g.appendChild(el("text", { x: cx, y: cy + 34, "font-size": 14, fill: stroke, "text-anchor": "middle" }, val));
+    }
+  }
+  function draw(svg, fn) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var g = el("g", { "font-family": "Lexend, sans-serif" });
+    svg.appendChild(g);
+    fn(g);
+  }
+
+  // ---------- Step-by-step reducer ----------
+  var examples = {
+    A: [
+      {
+        note: "Example A: R1 = 1k, R2 = 2k2, R3 = 4k7, R4 = 4k7. <strong>R3 and R4</strong> both connect to the same top node and the same bottom node, so they are <mark>in parallel</mark>.",
+        draw: function (g) {
+          wire(g, "40,50 500,50 500,210 40,210"); wire(g, "390,50 390,210");
+          term(g, 40, 50, "A"); term(g, 40, 210, "B"); node(g, 390, 50); node(g, 390, 210);
+          res(g, 140, 50, false, "R1", "1k", "n"); res(g, 270, 50, false, "R2", "2k2", "n");
+          res(g, 390, 130, true, "R3", "4k7", "h"); res(g, 500, 130, true, "R4", "4k7", "h");
+        }
+      },
+      {
+        note: "Equal values in parallel: 4.7 ÷ 2 = <mark>2.35 kΩ</mark>. Now R1, R2 and R34 sit in one line from A to B: they are <mark>in series</mark>.",
+        draw: function (g) {
+          wire(g, "40,50 420,50 420,210 40,210");
+          term(g, 40, 50, "A"); term(g, 40, 210, "B");
+          res(g, 140, 50, false, "R1", "1k", "h"); res(g, 270, 50, false, "R2", "2k2", "h");
+          res(g, 420, 130, true, "R34", "2.35k", "h");
+        }
+      },
+      {
+        note: "Add them: 1 + 2.2 + 2.35 = <mark>5.55 kΩ</mark>. One resistor is left, so R<sub>T</sub> = 5.55 kΩ. Done!",
+        draw: function (g) {
+          wire(g, "40,50 300,50 300,210 40,210");
+          term(g, 40, 50, "A"); term(g, 40, 210, "B");
+          res(g, 300, 130, true, "RT", "5.55k", "d");
+        }
+      }
+    ],
+    B: [
+      {
+        note: "Example B: R1 = 1k, R2 = 6k, R3 = 2k, R4 = 4k. Start at the far right end. <strong>R3 and R4</strong> are end to end with no junction between them: <mark>series</mark>.",
+        draw: function (g) {
+          wire(g, "40,50 500,50 500,210 40,210"); wire(g, "240,50 240,210");
+          term(g, 40, 50, "A"); term(g, 40, 210, "B"); node(g, 240, 50); node(g, 240, 210);
+          res(g, 130, 50, false, "R1", "1k", "n"); res(g, 240, 130, true, "R2", "6k", "n");
+          res(g, 370, 50, false, "R3", "2k", "h"); res(g, 500, 130, true, "R4", "4k", "h");
+        }
+      },
+      {
+        note: "2 + 4 = <mark>6 kΩ</mark>. Now R2 and R34 share the same two nodes: <mark>parallel</mark>.",
+        draw: function (g) {
+          wire(g, "40,50 390,50 390,210 40,210"); wire(g, "240,50 240,210");
+          term(g, 40, 50, "A"); term(g, 40, 210, "B"); node(g, 240, 50); node(g, 240, 210);
+          res(g, 130, 50, false, "R1", "1k", "n"); res(g, 240, 130, true, "R2", "6k", "h");
+          res(g, 390, 130, true, "R34", "6k", "h");
+        }
+      },
+      {
+        note: "Two equal values: 6 ÷ 2 = <mark>3 kΩ</mark>. Now R1 and R234 are in one line: <mark>series</mark>.",
+        draw: function (g) {
+          wire(g, "40,50 300,50 300,210 40,210");
+          term(g, 40, 50, "A"); term(g, 40, 210, "B");
+          res(g, 150, 50, false, "R1", "1k", "h"); res(g, 300, 130, true, "R234", "3k", "h");
+        }
+      },
+      {
+        note: "1 + 3 = <mark>4 kΩ</mark>. R<sub>T</sub> = 4 kΩ. Done!",
+        draw: function (g) {
+          wire(g, "40,50 300,50 300,210 40,210");
+          term(g, 40, 50, "A"); term(g, 40, 210, "B");
+          res(g, 300, 130, true, "RT", "4k", "d");
+        }
+      }
+    ]
+  };
+  var rdEx = "A", rdStep = 0;
+  var rdSvg = document.getElementById("rd-svg"), rdNote = document.getElementById("rd-note");
+  var rdBack = document.getElementById("rd-back"), rdNext = document.getElementById("rd-next");
+  var rdDots = document.getElementById("rd-dots");
+  var rdB1 = document.getElementById("rd-ex1"), rdB2 = document.getElementById("rd-ex2");
+  function rdShow() {
+    var steps = examples[rdEx], st = steps[rdStep];
+    draw(rdSvg, st.draw);
+    rdNote.innerHTML = "<strong>Step " + (rdStep + 1) + " of " + steps.length + ":</strong> " + st.note;
+    rdBack.disabled = rdStep === 0;
+    rdNext.disabled = rdStep === steps.length - 1;
+    rdDots.innerHTML = steps.map(function (_, i) { return '<i class="' + (i === rdStep ? "on" : "") + '"></i>'; }).join("");
+  }
+  rdBack.addEventListener("click", function () { if (rdStep > 0) { rdStep--; rdShow(); } });
+  rdNext.addEventListener("click", function () { if (rdStep < examples[rdEx].length - 1) { rdStep++; rdShow(); } });
+  function rdPick(ex) {
+    rdEx = ex; rdStep = 0;
+    rdB1.setAttribute("aria-pressed", ex === "A"); rdB2.setAttribute("aria-pressed", ex === "B");
+    rdShow();
+  }
+  rdB1.addEventListener("click", function () { rdPick("A"); });
+  rdB2.addEventListener("click", function () { rdPick("B"); });
+  rdPick("A");
+
+  // ---------- R_T calculator ----------
+  var ccMode = "p";
+  var ccIn = document.getElementById("cc-in"), ccOut = document.getElementById("cc-out"), ccSteps = document.getElementById("cc-steps");
+  var ccS = document.getElementById("cc-s"), ccP = document.getElementById("cc-p");
+  function k(v) { return clean(v / 1000, 4); }
+  function cc() {
+    var parts = ccIn.value.split(/[,;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var vals = parts.map(parseR);
+    var bad = parts.filter(function (_, i) { return isNaN(vals[i]) || vals[i] <= 0; });
+    if (!parts.length) { ccOut.textContent = "Type at least one value."; ccSteps.innerHTML = ""; return; }
+    if (bad.length) { ccOut.textContent = "I can't read: " + bad.join(", ") + ". Try codes like 2k2 or 150R."; ccSteps.innerHTML = ""; return; }
+    var s = [], RT;
+    s.push("In kΩ: " + vals.map(k).join(", "));
+    if (ccMode === "s") {
+      RT = vals.reduce(function (a, b) { return a + b; }, 0);
+      s.push("Add them: " + vals.map(k).join(" + ") + " = <strong>" + k(RT) + " kΩ</strong>");
+      s.push("Check: " + fmtOhm(RT) + " is bigger than the biggest (" + fmtOhm(Math.max.apply(null, vals)) + ") ✓");
+    } else {
+      var inv = vals.map(function (v) { return 1000 / v; });
+      var sum = inv.reduce(function (a, b) { return a + b; }, 0);
+      RT = 1000 / sum;
+      s.push("1 ÷ each: " + inv.map(function (x) { return clean(x, 4); }).join(" + ") + " = " + clean(sum, 4));
+      s.push("Flip it: R<sub>T</sub> = 1 ÷ " + clean(sum, 4) + " = <strong>" + k(RT) + " kΩ</strong>");
+      var allSame = vals.every(function (v) { return v === vals[0]; });
+      if (vals.length > 1 && allSame) s.push("Shortcut (all equal): " + k(vals[0]) + " ÷ " + vals.length + " = " + k(RT) + " kΩ");
+      else if (vals.length === 2) s.push("Shortcut (two resistors): (" + k(vals[0]) + " × " + k(vals[1]) + ") ÷ (" + k(vals[0]) + " + " + k(vals[1]) + ") = " + k(RT) + " kΩ");
+      s.push("Check: " + fmtOhm(RT) + " is smaller than the smallest (" + fmtOhm(Math.min.apply(null, vals)) + ") ✓");
+    }
+    ccOut.innerHTML = (ccMode === "s" ? "Series" : "Parallel") + ": R<sub>T</sub> = <mark>" + fmtOhm(RT) + "</mark> <span style='font-weight:500;color:var(--ink-soft)'>(code " + toCode(RT) + ")</span>";
+    ccSteps.innerHTML = s.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+  }
+  function ccSet(m) {
+    ccMode = m;
+    ccS.setAttribute("aria-pressed", m === "s"); ccP.setAttribute("aria-pressed", m === "p");
+    cc();
+  }
+  ccS.addEventListener("click", function () { ccSet("s"); });
+  ccP.addEventListener("click", function () { ccSet("p"); });
+  ccIn.addEventListener("input", cc);
+  ccSet("p");
+
+  // ---------- Series vs parallel animation ----------
+  var rcSvg = document.getElementById("rc-svg");
+  var rcMode = "s", rcOffset = 0, rcLast = null, rcSpeed = 60, rcDots = [];
+  var paths = {
+    s: [[[70, 230], [70, 50], [570, 50], [570, 230], [70, 230]]],
+    p: [[[70, 230], [70, 50], [570, 50], [570, 230], [70, 230]],
+        [[70, 230], [70, 50], [200, 50], [200, 150], [440, 150], [440, 50], [570, 50], [570, 230], [70, 230]]]
+  };
+  function plen(pts) { var L = 0; for (var i = 0; i < pts.length - 1; i++) L += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); return L; }
+  function ppt(pts, d, L) {
+    d = ((d % L) + L) % L;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d <= len) { var t = d / len; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+      d -= len;
+    }
+    return pts[0];
+  }
+  function rcDraw() {
+    draw(rcSvg, function (g) {
+      if (rcMode === "s") {
+        wire(g, "70,50 570,50 570,230 70,230 70,50");
+      } else {
+        wire(g, "70,50 570,50 570,230 70,230 70,50");
+        wire(g, "200,50 200,150 440,150 440,50");
+        node(g, 200, 50); node(g, 440, 50);
+      }
+      var dg = el("g", { fill: "#D9621E" });
+      g.appendChild(dg);
+      rcDots = [];
+      var n = rcMode === "s" ? 26 : 44;
+      for (var i = 0; i < n; i++) { var c = el("circle", { r: 5 }); dg.appendChild(c); rcDots.push(c); }
+      // battery
+      g.appendChild(el("rect", { x: 50, y: 100, width: 40, height: 80, fill: "#fff" }));
+      g.appendChild(el("line", { x1: 46, y1: 130, x2: 94, y2: 130, stroke: "#2563C9", "stroke-width": 5 }));
+      g.appendChild(el("line", { x1: 58, y1: 148, x2: 82, y2: 148, stroke: "#2563C9", "stroke-width": 8 }));
+      g.appendChild(el("text", { x: 40, y: 126, "font-size": 16, "font-weight": 700, fill: "#2563C9", "text-anchor": "end" }, "+"));
+      g.appendChild(el("text", { x: 102, y: 136, "font-size": 18, "font-weight": 700, fill: "#2563C9" }, "Battery"));
+      g.appendChild(el("text", { x: 102, y: 158, "font-size": 16, fill: "#2563C9" }, "9 V"));
+      if (rcMode === "s") {
+        res(g, 280, 50, false, "R1", "1k", "n");
+        res(g, 440, 50, false, "R2", "1k", "n");
+      } else {
+        res(g, 320, 50, false, "R1", "1k", "n");
+        res(g, 320, 150, false, "R2", "1k", "n");
+      }
+    });
+  }
+  function rcPlace() {
+    var set = paths[rcMode], per = rcDots.length / set.length;
+    for (var i = 0; i < rcDots.length; i++) {
+      var pts = set[i % set.length], L = plen(pts), idx = Math.floor(i / set.length);
+      var p = ppt(pts, rcOffset + idx * (L / per) + (i % set.length) * (L / per / 2), L);
+      var hidden = p[0] === 70 && p[1] > 100 && p[1] < 180;
+      rcDots[i].setAttribute("cx", p[0].toFixed(1));
+      rcDots[i].setAttribute("cy", p[1].toFixed(1));
+      rcDots[i].setAttribute("opacity", hidden ? 0 : 1);
+    }
+  }
+  function rcSet(m) {
+    rcMode = m;
+    document.getElementById("rc-s").setAttribute("aria-pressed", m === "s");
+    document.getElementById("rc-p").setAttribute("aria-pressed", m === "p");
+    var RT = m === "s" ? 2000 : 500, I = 9 / RT * 1000;
+    document.getElementById("rc-rt").textContent = fmtOhm(RT);
+    document.getElementById("rc-i").textContent = clean(I) + " mA";
+    document.getElementById("rc-say").innerHTML = m === "s"
+      ? "Series: the current must pass <strong>both</strong> resistors. R<sub>T</sub> = 1k + 1k = 2 kΩ, so the current is <mark>small</mark>."
+      : "Parallel: the current <strong>splits</strong> into two paths. R<sub>T</sub> = 1k ÷ 2 = 0.5 kΩ, so the total current is <mark>4 times bigger</mark>.";
+    rcSpeed = m === "s" ? 45 : 150;
+    rcDraw(); rcPlace();
+  }
+  document.getElementById("rc-s").addEventListener("click", function () { rcSet("s"); });
+  document.getElementById("rc-p").addEventListener("click", function () { rcSet("p"); });
+  rcSet("s");
+  function rcTick(t) {
+    if (rcLast !== null) { rcOffset += rcSpeed * Math.min(0.05, (t - rcLast) / 1000); rcPlace(); }
+    rcLast = t;
+    requestAnimationFrame(rcTick);
+  }
+  if (!reduceMotion) requestAnimationFrame(rcTick);
+})();
+</script>
+</body>
+</html>

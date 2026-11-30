@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Hands-on electronics lessons for beginners: basic electronics, Arduino and ARM.">
+<title>Electronics Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 18px 0 8px; }
+  .track { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 20px; padding: 18px; box-shadow: 6px 6px 0 var(--marker); }
+  a.track:hover { background: #FFFBE0; }
+  .track svg { width: 100%; height: auto; display: block; border-radius: 12px; margin-bottom: 12px; }
+  .track .step { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+  .track h3 { margin: 2px 0 6px; font-size: 1.4rem; }
+  .track p { margin: 0 0 12px; font-size: 0.98rem; color: var(--ink-soft); }
+  .track .go { margin-top: auto; font-weight: 700; color: var(--volt); }
+  .track.soon { border-style: dashed; box-shadow: none; background: #F7F9FC; }
+  .track.soon .go { color: var(--ink-soft); }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; margin: 6px 0 0; }
+  .path span { background: #fff; border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="part-num">Electronics Learning</span>
+      <h1>Learn electronics by building</h1>
+      <p>Short, hands-on lessons with pictures, animations you can click, and step-by-step projects. Every project also works in the free <mark>Tinkercad</mark> simulator.</p>
+      <div class="path" aria-label="Suggested order"><span>1 Basics</span>→<span>2 Arduino</span>→<span>3 ARM</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="24" width="300" height="172" rx="12" fill="#1E5E3A"/>
+        <g stroke="#D9B54A" stroke-width="3" fill="none"><path d="M40 60 H120 V100 H180"/><path d="M40 160 H100 V130 H200 V80 H290"/><path d="M220 160 H290"/></g>
+        <rect x="170" y="88" width="56" height="44" rx="4" fill="#1B2A41"/>
+        <g fill="#B8C2CF"><rect x="176" y="80" width="4" height="8"/><rect x="188" y="80" width="4" height="8"/><rect x="200" y="80" width="4" height="8"/><rect x="212" y="80" width="4" height="8"/><rect x="176" y="132" width="4" height="8"/><rect x="188" y="132" width="4" height="8"/><rect x="200" y="132" width="4" height="8"/><rect x="212" y="132" width="4" height="8"/></g>
+        <rect x="70" y="52" width="36" height="16" rx="4" fill="#C79A5A"/>
+        <rect x="80" y="52" width="4" height="16" fill="#C62F2F"/><rect x="90" y="52" width="4" height="16" fill="#1B2A41"/>
+        <circle cx="260" cy="60" r="14" fill="#E2412E"/><circle cx="260" cy="60" r="24" fill="#E2412E" opacity="0.2"/>
+        <rect x="246" y="146" width="28" height="28" rx="4" fill="#B8C2CF"/><circle cx="260" cy="160" r="8" fill="#1B2A41"/>
+        <rect x="56" y="140" width="28" height="40" rx="6" fill="#2563C9"/>
+      </svg>
+    </div>
+  </header>
+
+  <section class="part">
+    <span class="part-num">Courses</span>
+    <h2>Choose a course</h2>
+    <p class="lead">New here? Start with <b>Basic electronics</b>, then go on to <b>Arduino</b>.</p>
+    <div class="tracks">
+      <a class="track" href="basics/index.html">
+        <svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="#E6EFFC"/><path d="M40 60 H90" stroke="#1B2A41" stroke-width="4"/><rect x="90" y="48" width="60" height="24" rx="3" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="4"/><path d="M150 60 H200 V30 H40 V60" stroke="#1B2A41" stroke-width="4" fill="none"/><text x="222" y="70" font-size="24" font-weight="800" fill="#2563C9">V</text><text x="248" y="70" font-size="24" font-weight="800" fill="#D9621E">I</text><text x="262" y="70" font-size="24" font-weight="800" fill="#7A4BC2">Ω</text></svg>
+        <span class="step">Course 1</span>
+        <h3>Basic electronics</h3>
+        <p>Voltage, current, resistance, units, resistor codes, series and parallel circuits.</p>
+        <span class="go">Open course →</span>
+      </a>
+      <a class="track" href="arduino/index.html">
+        <svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="#E0F3F4"/><rect x="30" y="20" width="130" height="84" rx="8" fill="#00878F"/><rect x="22" y="36" width="22" height="20" fill="#B8C2CF"/><rect x="70" y="26" width="80" height="8" fill="#1B2A41"/><rect x="80" y="64" width="54" height="16" fill="#1B2A41"/><rect x="180" y="20" width="96" height="84" rx="6" fill="#17212F"/><g font-family="Consolas, monospace" font-size="11" fill="#9ECE6A"><text x="188" y="44">Hello!</text><text x="188" y="62">LED ON</text><text x="188" y="80">LED OFF</text></g></svg>
+        <span class="step">Course 2</span>
+        <h3>Arduino</h3>
+        <p>Program a microcontroller: lights, buttons, sensors, sound, motors and displays. Works with a kit or in Tinkercad.</p>
+        <span class="go">Open course →</span>
+      </a>
+      <div class="track soon">
+        <svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="#F0F2F5"/><rect x="110" y="24" width="80" height="72" rx="6" fill="#4A5A72"/><g fill="#9AA7B8"><rect x="118" y="14" width="5" height="10"/><rect x="132" y="14" width="5" height="10"/><rect x="146" y="14" width="5" height="10"/><rect x="160" y="14" width="5" height="10"/><rect x="174" y="14" width="5" height="10"/><rect x="118" y="96" width="5" height="10"/><rect x="132" y="96" width="5" height="10"/><rect x="146" y="96" width="5" height="10"/><rect x="160" y="96" width="5" height="10"/><rect x="174" y="96" width="5" height="10"/></g><text x="150" y="66" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">ARM</text></svg>
+        <span class="step">Course 3</span>
+        <h3>ARM microcontrollers</h3>
+        <p>The next step after Arduino: faster 32-bit chips used in real products.</p>
+        <span class="go">Coming soon</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <span class="part-num">How it works</span>
+    <h2>In every lesson</h2>
+    <ul class="words">
+      <li><strong>One part per screen</strong> – press Next when you are ready</li>
+      <li><strong>Word bank</strong> – new words, explained once</li>
+      <li><strong>Try it</strong> – animations you can click</li>
+      <li><strong>Tinkercad steps</strong> – if you have no kit</li>
+      <li><strong>If it does not work</strong> – a checklist</li>
+      <li><strong>Practice</strong> – questions with hidden answers</li>
+    </ul>
+  </section>
+  <footer>Electronics Learning</footer>
+</div>
+</body>
+</html>

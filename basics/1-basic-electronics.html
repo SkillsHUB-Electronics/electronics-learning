@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Basic Electronics, Made Simple</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF4FA;
+    --grid: rgba(34, 99, 201, 0.09);
+    --sheet: #FFFFFF;
+    --ink: #1B2A41;
+    --ink-soft: #4A5A72;
+    --line: #D3DFEC;
+    --marker: #FFE45C;
+    --volt: #2563C9;
+    --volt-bg: #E6EFFC;
+    --amp: #D9621E;
+    --amp-bg: #FDEEE3;
+    --ohm: #7A4BC2;
+    --ohm-bg: #F0EAFA;
+    --farad: #1E8C5A;
+    --farad-bg: #E3F4EB;
+    --water: #BFE0FA;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    font-family: "Lexend", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  img, svg { max-width: 100%; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 64px; }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 28px;
+    align-items: center;
+    padding: 48px 0 28px;
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 5vw, 3.3rem);
+    line-height: 1.1;
+    margin: 0 0 14px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .hero p { margin: 0 0 12px; color: var(--ink-soft); max-width: 46ch; }
+  .hero-art {
+    background: var(--sheet);
+    border: 2px solid var(--ink);
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .toc {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin: 8px 0 34px; padding: 0; list-style: none;
+  }
+  .toc a {
+    display: inline-block;
+    padding: 8px 14px;
+    background: var(--sheet);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+  .toc a:hover { background: var(--marker); }
+  .toc a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--volt); outline-offset: 2px;
+  }
+
+  /* Sections */
+  section.part {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 30px clamp(18px, 4vw, 40px) 34px;
+    margin-bottom: 28px;
+  }
+  .part-num {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--sheet);
+    background: var(--ink);
+    border-radius: 8px;
+    padding: 2px 10px;
+    margin-bottom: 8px;
+  }
+  h2 { font-size: clamp(1.6rem, 3.5vw, 2.1rem); margin: 0 0 10px; line-height: 1.2; }
+  h3 { font-size: 1.25rem; margin: 28px 0 8px; }
+  p { max-width: 72ch; }
+  .lead { font-size: 1.12rem; color: var(--ink-soft); margin-top: 0; }
+
+  mark {
+    background: linear-gradient(transparent 52%, var(--marker) 52%);
+    color: inherit;
+    padding: 0 2px;
+  }
+
+  /* Quantity cards */
+  .quad { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 18px; }
+  .q {
+    border-radius: 16px;
+    padding: 16px 18px 18px;
+    border: 2px solid;
+  }
+  .q h3 { margin: 4px 0 2px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .q .unit { font-size: 0.92rem; font-weight: 500; }
+  .q p { margin: 6px 0 0; font-size: 1rem; }
+  .q svg { display: block; width: 100%; height: auto; background: #fff; border-radius: 12px; }
+  .q.v { border-color: var(--volt); background: var(--volt-bg); }
+  .q.v h3, .q.v .unit { color: var(--volt); }
+  .q.a { border-color: var(--amp); background: var(--amp-bg); }
+  .q.a h3, .q.a .unit { color: var(--amp); }
+  .q.r { border-color: var(--ohm); background: var(--ohm-bg); }
+  .q.r h3, .q.r .unit { color: var(--ohm); }
+  .q.c { border-color: var(--farad); background: var(--farad-bg); }
+  .q.c h3, .q.c .unit { color: var(--farad); }
+
+  .rhyme {
+    margin: 22px 0 0;
+    padding: 16px 20px;
+    border: 2px dashed var(--ink);
+    border-radius: 14px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .rhyme span { white-space: nowrap; }
+  .rhyme .cv { color: var(--volt); } .rhyme .ca { color: var(--amp); }
+  .rhyme .cr { color: var(--ohm); } .rhyme .cc { color: var(--farad); }
+
+  /* Callouts */
+  .note {
+    border-left: 6px solid var(--marker);
+    background: #FFFBE0;
+    padding: 12px 16px;
+    border-radius: 0 12px 12px 0;
+    margin: 18px 0;
+  }
+  .note strong { display: block; margin-bottom: 2px; }
+  .warn { border-left-color: var(--amp); background: var(--amp-bg); }
+
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .rule {
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .rule .big { font-size: 1.35rem; font-weight: 700; display: block; }
+  .rule.down .big { color: var(--farad); }
+  .rule.up .big { color: var(--amp); }
+  .rule p { margin: 4px 0 0; font-size: 0.98rem; }
+
+  /* Tables */
+  .scroll { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 460px; font-size: 0.98rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #F3F7FC; font-weight: 600; }
+  td.ans { font-weight: 700; }
+  td.ans span { background: linear-gradient(transparent 52%, var(--marker) 52%); padding: 0 2px; }
+
+  /* Formula */
+  .formulas { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
+  .formula {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 1.6rem; font-weight: 700;
+    padding: 12px 22px;
+    background: var(--sheet);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 4px 4px 0 var(--marker);
+  }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 1.25rem; }
+  .frac > span:first-child { border-bottom: 2.5px solid var(--ink); padding: 0 6px 2px; }
+  .frac > span:last-child { padding: 2px 6px 0; }
+  .formula small { font-size: 0.85rem; font-weight: 500; color: var(--ink-soft); }
+
+  /* Interactive panels */
+  .lab {
+    background: #F5F9FD;
+    border: 2px solid var(--volt);
+    border-radius: 16px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .lab h3 { margin-top: 0; color: var(--volt); }
+  .lab-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .lab label { font-weight: 500; }
+  .lab input[type="number"], .lab select {
+    font: inherit; padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  .lab input[type="number"] { width: 130px; }
+  .lab input[type="range"] { width: min(360px, 100%); accent-color: var(--volt); }
+  .result {
+    margin-top: 14px;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .result mark { padding: 0 4px; }
+  .explain { margin-top: 4px; color: var(--ink-soft); font-size: 1rem; }
+
+  .led-stage { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .led-stage svg { width: 110px; height: auto; flex: none; }
+  .timeline { flex: 1 1 280px; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 10px 0; }
+  .steps li { counter-increment: s; position: relative; padding: 6px 0 6px 44px; }
+  .steps li::before {
+    content: counter(s);
+    position: absolute; left: 0; top: 6px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-weight: 700; font-size: 0.95rem;
+    display: grid; place-items: center;
+  }
+
+  .examples { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 12px; }
+  .ex {
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: #FBFDFF;
+  }
+  .ex h4 { margin: 0 0 4px; font-size: 1.02rem; }
+  .ex .given { color: var(--ink-soft); font-size: 0.95rem; margin: 0 0 6px; }
+  .ex ol { margin: 0; padding-left: 20px; }
+  .ex li { margin: 2px 0; }
+
+  /* Quiz */
+  details {
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    margin: 10px 0;
+    background: #fff;
+  }
+  summary {
+    cursor: pointer;
+    padding: 12px 16px;
+    font-weight: 500;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "Show answer"; float: right; font-size: 0.85rem; color: var(--volt); font-weight: 600; }
+  details[open] summary::after { content: "Hide answer"; }
+  details .answer { padding: 0 16px 14px; }
+
+  .cheat td:first-child { font-weight: 600; white-space: nowrap; }
+
+  /* Circuit lab */
+  .circuit-lab svg { display: block; width: 100%; height: auto; background: #fff; border-radius: 12px; border: 1px solid var(--line); }
+  .cl-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-top: 14px; }
+  .cl-controls label { display: block; margin-bottom: 4px; }
+  .cl-controls input[type="range"] { width: 100%; height: 28px; }
+  #cl-r { accent-color: var(--ohm); }
+  .cl-ends { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--ink-soft); }
+  .cl-gauge { height: 14px; border-radius: 999px; background: var(--amp-bg); border: 1.5px solid var(--amp); margin-top: 14px; overflow: hidden; }
+  .cl-gauge div { height: 100%; width: 20%; background: var(--amp); border-radius: 999px; transition: width 0.25s; }
+  @media (max-width: 760px) { .cl-controls { grid-template-columns: 1fr; } }
+
+  /* Task map */
+  .taskmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 4px; }
+  .task {
+    display: block; text-decoration: none; color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #FBFDFF;
+  }
+  .task:hover { border-color: var(--ink); background: #FFFBE0; }
+  .task b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--marker); margin-right: 6px; font-size: 0.95rem; }
+  .task span { display: block; font-size: 0.93rem; color: var(--ink-soft); margin-top: 4px; }
+
+  /* Word bank */
+  .words { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .words li { border: 1.5px dashed var(--ink); border-radius: 10px; padding: 6px 12px; background: #fff; font-size: 0.96rem; }
+  .words li strong { color: var(--volt); }
+
+  /* Component gallery */
+  .parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+  .partcard { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; background: #FBFDFF; text-align: center; display: flex; flex-direction: column; }
+  .partcard svg { display: block; width: 100%; height: auto; }
+  .partcard h4 { margin: 6px 0 2px; font-size: 1.02rem; }
+  .partcard p { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+  .partcard .sym { border-top: 1.5px dashed var(--line); margin-top: auto; padding-top: 6px; }
+  .partcard > p { margin-bottom: 8px; }
+  .partcard .sym small { display: block; font-size: 0.8rem; color: var(--ink-soft); }
+
+  .meter-row { display: grid; grid-template-columns: 220px 1fr; gap: 22px; align-items: center; margin-top: 22px; }
+  .meter-row svg { width: 100%; height: auto; }
+
+  .hops { display: block; width: 100%; max-width: 560px; height: auto; margin: 6px 0 2px; }
+
+  .lab .two { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
+  .lab .two > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .steps-out { margin: 10px 0 0; padding-left: 20px; }
+  .steps-out li { margin: 3px 0; }
+  .seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; }
+  .seg button { font: inherit; border: 0; background: #fff; color: var(--ink); padding: 7px 14px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  @media (max-width: 760px) {
+    .taskmap { grid-template-columns: 1fr 1fr; }
+    .parts { grid-template-columns: 1fr 1fr; }
+    .meter-row { grid-template-columns: 1fr; }
+    .meter-row svg { max-width: 240px; }
+  }
+  @media (max-width: 460px) {
+    .taskmap { grid-template-columns: 1fr; }
+  }
+
+  footer { text-align: center; color: var(--ink-soft); font-size: 0.9rem; padding-top: 6px; }
+
+  /* Animations (only the water flow and tank; paused for reduced motion) */
+  .flow { animation: flow 1.6s linear infinite; }
+  .flow.slow { animation-duration: 3.2s; }
+  @keyframes flow { from { transform: translateX(0); } to { transform: translateX(40px); } }
+  .tank-water { animation: fill 4s ease-in-out infinite alternate; transform-origin: 50% 100%; transform-box: fill-box; }
+  @keyframes fill { from { transform: scaleY(0.15); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .flow, .tank-water { animation: none; }
+  }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; padding-top: 30px; }
+    .quad, .rules, .examples { grid-template-columns: 1fr; }
+    .formula { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 0 0;font-size:0.95rem;font-weight:600"><a href="../index.html" style="color:#1B2A41;text-decoration:none">&larr; All courses</a><span style="color:#4A5A72">/</span><a href="index.html" style="color:#1B2A41;text-decoration:none">Basic electronics</a></div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 1</span>
+      <h1>Basic electronics, made simple</h1>
+      <p>Every electronic gadget, from a torch to a phone, follows the same few ideas. Learn them here with pictures, try the small experiments, and then solve your training task with confidence.</p>
+      <p>Look for the <mark>yellow highlights</mark>. They mark the things you must remember.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg" font-family="Lexend, sans-serif">
+        <!-- wires -->
+        <rect x="50" y="40" width="240" height="140" rx="10" fill="none" stroke="#1B2A41" stroke-width="4"/>
+        <!-- battery gap -->
+        <rect x="40" y="92" width="20" height="36" fill="#fff"/>
+        <line x1="32" y1="98" x2="68" y2="98" stroke="#2563C9" stroke-width="5"/>
+        <line x1="40" y1="112" x2="60" y2="112" stroke="#2563C9" stroke-width="5"/>
+        <line x1="32" y1="124" x2="68" y2="124" stroke="#2563C9" stroke-width="5" opacity="0"/>
+        <text x="76" y="104" font-size="12" fill="#2563C9" font-weight="600">Battery</text>
+        <text x="76" y="119" font-size="11" fill="#2563C9">gives voltage</text>
+        <text x="22" y="95" font-size="13" fill="#2563C9" font-weight="700">+</text>
+        <!-- resistor on top -->
+        <rect x="130" y="30" width="80" height="20" fill="#fff"/>
+        <polyline points="130,40 138,30 150,50 162,30 174,50 186,30 198,50 206,40 210,40" fill="none" stroke="#7A4BC2" stroke-width="4" stroke-linejoin="round"/>
+        <text x="170" y="70" font-size="12" fill="#7A4BC2" font-weight="600" text-anchor="middle">Resistor</text>
+        <text x="170" y="84" font-size="11" fill="#7A4BC2" text-anchor="middle">slows the current</text>
+        <!-- LED on right -->
+        <rect x="280" y="86" width="20" height="48" fill="#fff"/>
+        <circle cx="290" cy="110" r="30" fill="#FFE45C" opacity="0.45"/>
+        <polygon points="276,96 304,96 290,120" fill="#FFE45C" stroke="#1B2A41" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="276" y1="122" x2="304" y2="122" stroke="#1B2A41" stroke-width="3"/>
+        <text x="252" y="106" font-size="12" fill="#1B2A41" font-weight="600" text-anchor="end">LED</text>
+        <text x="252" y="121" font-size="11" fill="#1B2A41" text-anchor="end">lights up</text>
+        <!-- current arrows -->
+        <g fill="#D9621E">
+          <polygon points="84,36 96,40 84,44"/>
+          <polygon points="244,36 256,40 244,44"/>
+          <polygon points="286,146 290,158 294,146"/>
+          <polygon points="232,176 220,180 232,184"/>
+          <polygon points="112,176 100,180 112,184"/>
+          <polygon points="46,158 50,146 54,158"/>
+        </g>
+        <text x="170" y="204" font-size="12" fill="#D9621E" font-weight="600" text-anchor="middle">current flows from + around the loop to −</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#quantities">1. The four basic quantities</a></li>
+      <li><a href="#prefixes">2. Unit prefixes</a></li>
+      <li><a href="#converting">3. Converting units</a></li>
+      <li><a href="#frequency">4. Frequency and period</a></li>
+      <li><a href="#duty">5. Duty cycle</a></li>
+      <li><a href="#practice">Practice and cheat sheet</a></li>
+    </ul>
+  </nav>
+
+  <!-- START HERE -->
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>Your training task, question by question</h2>
+    <p class="lead">The worksheet has <mark>6 questions</mark>. Click a card to jump to the part of this page that teaches it.</p>
+    <div class="taskmap">
+      <a class="task" href="#quantities"><b>1</b>Complete the sentences<span>Voltage, current, resistance, capacitance and their units</span></a>
+      <a class="task" href="#converting"><b>2</b>Voltage conversions<span>V, mV and µV</span></a>
+      <a class="task" href="#converting"><b>3</b>Current conversions<span>A, mA, µA and nA</span></a>
+      <a class="task" href="#frequency"><b>4</b>Period → frequency<span>Use f = 1 ÷ T</span></a>
+      <a class="task" href="#frequency"><b>5</b>Frequency → period<span>Use T = 1 ÷ f</span></a>
+      <a class="task" href="#duty"><b>6</b>Square wave values<span>tHigh, tLow, period, frequency, duty cycle</span></a>
+    </div>
+
+    <h3>Word bank</h3>
+    <p>These words appear again and again. Read them once before you start.</p>
+    <ul class="words">
+      <li><strong>Charge</strong> – the tiny bits of electricity that move</li>
+      <li><strong>Conductor</strong> – a material that lets charge move easily, like copper</li>
+      <li><strong>Circuit</strong> – a closed loop that charge can travel around</li>
+      <li><strong>Unit</strong> – the name we measure in, like volt or metre</li>
+      <li><strong>Prefix</strong> – a letter in front of a unit, like the "m" in mV</li>
+      <li><strong>Cycle</strong> – one full repeat of a signal</li>
+      <li><strong>Signal</strong> – a voltage that changes over time</li>
+    </ul>
+  </section>
+
+  <!-- PART 1 -->
+  <section class="part" id="quantities">
+    <span class="part-num">Part 1</span>
+    <h2>The four basic quantities</h2>
+    <p class="lead">Electricity is invisible, so we imagine <mark>water flowing through a pipe</mark>. The water is the electric charge. The pipe is the wire.</p>
+
+    <div class="quad">
+      <article class="q v">
+        <svg viewBox="0 0 260 130" role="img" aria-label="A pump pushing water through a pipe">
+          <rect x="20" y="52" width="225" height="34" rx="17" fill="#BFE0FA" stroke="#2563C9" stroke-width="3"/>
+          <circle cx="58" cy="69" r="32" fill="#fff" stroke="#2563C9" stroke-width="4"/>
+          <path d="M44 69 h24 m-9 -10 l10 10 l-10 10" fill="none" stroke="#2563C9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="none" stroke="#2563C9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M118 57 l12 12 l-12 12"/><path d="M146 57 l12 12 l-12 12"/><path d="M174 57 l12 12 l-12 12"/>
+          </g>
+          <text x="58" y="122" font-size="13" text-anchor="middle" fill="#2563C9" font-family="Lexend, sans-serif" font-weight="600">pump = battery</text>
+          <text x="165" y="40" font-size="13" text-anchor="middle" fill="#2563C9" font-family="Lexend, sans-serif" font-weight="600">push!</text>
+        </svg>
+        <h3>Voltage <span class="unit">unit: volt (V)</span></h3>
+        <p>Voltage is the <mark>push</mark> that moves electric charges through a wire. It is also called <em>electric potential difference</em>. Like water pressure from a pump: more voltage, stronger push. An AA battery gives about 1.5 V.</p>
+      </article>
+
+      <article class="q a">
+        <svg viewBox="0 0 260 130" role="img" aria-label="Water drops flowing along a pipe">
+          <defs><clipPath id="pipeA"><rect x="20" y="48" width="220" height="40" rx="20"/></clipPath></defs>
+          <rect x="20" y="48" width="220" height="40" rx="20" fill="#BFE0FA" stroke="#D9621E" stroke-width="3"/>
+          <g clip-path="url(#pipeA)">
+            <g class="flow" fill="#D9621E">
+              <circle cx="-20" cy="60" r="6"/><circle cx="0" cy="76" r="6"/><circle cx="20" cy="60" r="6"/><circle cx="40" cy="76" r="6"/>
+              <circle cx="60" cy="60" r="6"/><circle cx="80" cy="76" r="6"/><circle cx="100" cy="60" r="6"/><circle cx="120" cy="76" r="6"/>
+              <circle cx="140" cy="60" r="6"/><circle cx="160" cy="76" r="6"/><circle cx="180" cy="60" r="6"/><circle cx="200" cy="76" r="6"/>
+              <circle cx="220" cy="60" r="6"/><circle cx="240" cy="76" r="6"/>
+            </g>
+          </g>
+          <text x="130" y="30" font-size="13" text-anchor="middle" fill="#D9621E" font-family="Lexend, sans-serif" font-weight="600">charges moving = current</text>
+          <text x="130" y="116" font-size="12" text-anchor="middle" fill="#4A5A72" font-family="Lexend, sans-serif">more drops per second = more current</text>
+        </svg>
+        <h3>Current <span class="unit">unit: ampere (A)</span></h3>
+        <p>Current is the <mark>flow</mark> of electric charge through a conductor. It tells how much charge passes by every second, like how much water flows through the pipe. A phone charger gives about 2 A.</p>
+      </article>
+
+      <article class="q r">
+        <svg viewBox="0 0 260 130" role="img" aria-label="A pipe that becomes narrow in the middle, so less water gets through">
+          <path d="M20 46 H95 C110 46 112 60 125 60 H135 C148 60 150 46 165 46 H240 V90 H165 C150 90 148 76 135 76 H125 C112 76 110 90 95 90 H20 Z" fill="#BFE0FA" stroke="#7A4BC2" stroke-width="3"/>
+          <g fill="#7A4BC2">
+            <circle cx="40" cy="58" r="6"/><circle cx="58" cy="78" r="6"/><circle cx="76" cy="60" r="6"/><circle cx="92" cy="76" r="6"/>
+            <circle cx="130" cy="68" r="5"/>
+            <circle cx="190" cy="68" r="6"/><circle cx="222" cy="68" r="6"/>
+          </g>
+          <polyline points="92,115 100,105 112,125 124,105 136,125 148,105 160,125 168,115" fill="none" stroke="#7A4BC2" stroke-width="3" stroke-linejoin="round"/>
+          <text x="130" y="30" font-size="13" text-anchor="middle" fill="#7A4BC2" font-family="Lexend, sans-serif" font-weight="600">narrow part = resistor</text>
+        </svg>
+        <h3>Resistance <span class="unit">unit: ohm (Ω)</span></h3>
+        <p>Resistance is the <mark>opposition</mark> a material gives to the flow of current. Like a narrow part of a pipe, it lets less water through. Copper wire has low resistance. Rubber has very high resistance.</p>
+      </article>
+
+      <article class="q c">
+        <svg viewBox="0 0 260 130" role="img" aria-label="A water tank filling up, like a capacitor storing charge">
+          <rect x="10" y="84" width="70" height="18" fill="#BFE0FA" stroke="#1E8C5A" stroke-width="3"/>
+          <rect x="80" y="22" width="90" height="90" rx="8" fill="#fff" stroke="#1E8C5A" stroke-width="4"/>
+          <rect class="tank-water" x="84" y="30" width="82" height="78" rx="4" fill="#BFE0FA"/>
+          <line x1="200" y1="40" x2="200" y2="100" stroke="#1E8C5A" stroke-width="5"/>
+          <line x1="218" y1="40" x2="218" y2="100" stroke="#1E8C5A" stroke-width="5"/>
+          <line x1="180" y1="70" x2="200" y2="70" stroke="#1E8C5A" stroke-width="3"/>
+          <line x1="218" y1="70" x2="245" y2="70" stroke="#1E8C5A" stroke-width="3"/>
+          <text x="125" y="126" font-size="12" text-anchor="middle" fill="#1E8C5A" font-family="Lexend, sans-serif" font-weight="600">tank = capacitor</text>
+          <text x="209" y="122" font-size="11" text-anchor="middle" fill="#1E8C5A" font-family="Lexend, sans-serif">symbol</text>
+        </svg>
+        <h3>Capacitance <span class="unit">unit: farad (F)</span></h3>
+        <p>A capacitor <mark>stores charge</mark>, like a small water tank. Capacitance is how much charge it can store for each volt. One farad is huge, so we usually see µF (microfarad) or nF (nanofarad).</p>
+      </article>
+    </div>
+
+    <div class="lab circuit-lab" id="circuit-lab">
+      <h3>Try it: the circuit lab</h3>
+      <p class="explain" style="margin-top:0">Add batteries to push harder. Make the resistor bigger to squeeze the pipe. Watch the charges and the LED.</p>
+      <svg id="cl-svg" viewBox="0 0 640 300" role="img" aria-label="A circuit with batteries, a resistor and an LED. Dots show the charges flowing around the loop.">
+        <g font-family="Lexend, sans-serif">
+          <!-- pipe (everything except the resistor part) -->
+          <path d="M230,50 H60 V250 H580 V50 H410" fill="none" stroke="#1B2A41" stroke-width="28" stroke-linejoin="round"/>
+          <path d="M230,50 H60 V250 H580 V50 H410" fill="none" stroke="#BFE0FA" stroke-width="22" stroke-linejoin="round"/>
+          <!-- resistor part of the pipe -->
+          <line id="cl-rout" x1="228" y1="50" x2="412" y2="50" stroke="#7A4BC2" stroke-width="28"/>
+          <line id="cl-rin" x1="226" y1="50" x2="414" y2="50" stroke="#E4D8F5" stroke-width="22"/>
+          <!-- LED glow sits behind the dots -->
+          <circle id="cl-glow" cx="580" cy="150" r="46" fill="#FFE45C" opacity="0.5"/>
+          <!-- charges -->
+          <g id="cl-dots" fill="#D9621E"></g>
+          <!-- battery -->
+          <rect x="30" y="72" width="60" height="156" rx="10" fill="#fff" stroke="#2563C9" stroke-width="3"/>
+          <g id="cl-cells"></g>
+          <text x="60" y="66" font-size="16" font-weight="700" fill="#2563C9" text-anchor="middle">+</text>
+          <text x="60" y="244" font-size="18" font-weight="700" fill="#2563C9" text-anchor="middle">−</text>
+          <text x="104" y="140" font-size="20" font-weight="700" fill="#2563C9">Battery</text>
+          <text id="cl-vtext" x="104" y="164" font-size="17" fill="#2563C9">3 × 1.5 V = 4.5 V</text>
+          <!-- resistor label -->
+          <text x="320" y="100" font-size="20" font-weight="700" fill="#7A4BC2" text-anchor="middle">Resistor</text>
+          <text id="cl-rtext" x="320" y="124" font-size="17" fill="#7A4BC2" text-anchor="middle">300 Ω</text>
+          <!-- LED -->
+          <rect x="562" y="128" width="36" height="44" fill="#fff"/>
+          <polygon id="cl-led" points="564,132 596,132 580,160" fill="#FFE45C" stroke="#1B2A41" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="564" y1="162" x2="596" y2="162" stroke="#1B2A41" stroke-width="3"/>
+          <text x="518" y="144" font-size="20" font-weight="700" fill="#1B2A41" text-anchor="end">LED</text>
+          <text id="cl-ledtext" x="518" y="168" font-size="17" fill="#1B2A41" text-anchor="end">bright</text>
+          <!-- current label -->
+          <text x="320" y="196" font-size="20" font-weight="700" fill="#D9621E" text-anchor="middle">Current</text>
+          <text id="cl-itext" x="320" y="220" font-size="17" fill="#D9621E" text-anchor="middle">15 mA</text>
+        </g>
+      </svg>
+      <div class="cl-controls">
+        <div>
+          <label for="cl-v">Voltage (push): <strong id="cl-vval" style="color:var(--volt)">4.5 V</strong></label>
+          <input id="cl-v" type="range" min="1" max="6" step="1" value="3">
+          <div class="cl-ends"><span>1 battery</span><span>6 batteries</span></div>
+        </div>
+        <div>
+          <label for="cl-r">Resistance (squeeze): <strong id="cl-rval" style="color:var(--ohm)">300 Ω</strong></label>
+          <input id="cl-r" type="range" min="100" max="1000" step="50" value="300">
+          <div class="cl-ends"><span>wide pipe</span><span>narrow pipe</span></div>
+        </div>
+      </div>
+      <div class="cl-gauge" aria-hidden="true"><div id="cl-bar"></div></div>
+      <p class="result" id="cl-say" aria-live="polite" style="font-size:1.05rem"></p>
+    </div>
+
+    <p class="rhyme">
+      <span class="cv">Voltage pushes,</span>
+      <span class="ca">current flows,</span>
+      <span class="cr">resistance slows,</span>
+      <span class="cc">capacitance stores.</span>
+    </p>
+
+    <h3>Meet the real parts</h3>
+    <p>This is what the parts look like on your workbench, and the <mark>symbol</mark> we draw for each one in a circuit diagram.</p>
+    <div class="parts">
+      <div class="partcard">
+        <svg viewBox="0 0 160 90" role="img" aria-label="An AA battery">
+          <rect x="22" y="28" width="104" height="36" rx="6" fill="#2563C9"/>
+          <rect x="22" y="28" width="30" height="36" rx="6" fill="#1B2A41"/>
+          <rect x="44" y="28" width="8" height="36" fill="#1B2A41"/>
+          <rect x="126" y="38" width="10" height="16" rx="2" fill="#8795A8"/>
+          <text x="92" y="51" font-size="13" fill="#fff" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="700">1.5 V</text>
+          <text x="142" y="30" font-size="16" fill="#2563C9" font-family="Lexend, sans-serif" font-weight="700">+</text>
+          <text x="8" y="34" font-size="18" fill="#1B2A41" font-family="Lexend, sans-serif" font-weight="700">−</text>
+        </svg>
+        <h4 style="color:var(--volt)">Battery</h4>
+        <p>Gives the <mark>voltage</mark></p>
+        <div class="sym">
+          <svg viewBox="0 0 160 44" aria-hidden="true">
+            <line x1="20" y1="22" x2="70" y2="22" stroke="#1B2A41" stroke-width="3"/>
+            <line x1="70" y1="6" x2="70" y2="38" stroke="#1B2A41" stroke-width="3"/>
+            <line x1="84" y1="14" x2="84" y2="30" stroke="#1B2A41" stroke-width="6"/>
+            <line x1="84" y1="22" x2="140" y2="22" stroke="#1B2A41" stroke-width="3"/>
+          </svg>
+          <small>symbol (long line = +)</small>
+        </div>
+      </div>
+
+      <div class="partcard">
+        <svg viewBox="0 0 160 90" role="img" aria-label="A resistor with coloured bands">
+          <line x1="6" y1="45" x2="154" y2="45" stroke="#8795A8" stroke-width="4"/>
+          <rect x="42" y="30" width="76" height="30" rx="13" fill="#E8D2A6" stroke="#B89A62" stroke-width="2"/>
+          <rect x="54" y="30" width="7" height="30" fill="#8B4513"/>
+          <rect x="67" y="30" width="7" height="30" fill="#1B2A41"/>
+          <rect x="80" y="30" width="7" height="30" fill="#D9621E"/>
+          <rect x="102" y="30" width="7" height="30" fill="#C9A227"/>
+        </svg>
+        <h4 style="color:var(--ohm)">Resistor</h4>
+        <p>Gives <mark>resistance</mark> (Ω)</p>
+        <div class="sym">
+          <svg viewBox="0 0 160 44" aria-hidden="true">
+            <polyline points="14,22 44,22 52,8 64,36 76,8 88,36 100,8 112,36 118,22 146,22" fill="none" stroke="#1B2A41" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <small>symbol (zig-zag or a box)</small>
+        </div>
+      </div>
+
+      <div class="partcard">
+        <svg viewBox="0 0 160 90" role="img" aria-label="A blue electrolytic capacitor">
+          <line x1="70" y1="70" x2="70" y2="88" stroke="#8795A8" stroke-width="4"/>
+          <line x1="90" y1="70" x2="90" y2="84" stroke="#8795A8" stroke-width="4"/>
+          <rect x="54" y="8" width="52" height="64" rx="8" fill="#2F6FD0"/>
+          <rect x="92" y="8" width="10" height="64" fill="#BFD4F2"/>
+          <text x="97" y="30" font-size="11" fill="#1B2A41" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="700">−</text>
+          <text x="97" y="46" font-size="11" fill="#1B2A41" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="700">−</text>
+          <text x="72" y="44" font-size="10" fill="#fff" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="600">100µF</text>
+        </svg>
+        <h4 style="color:var(--farad)">Capacitor</h4>
+        <p>Has <mark>capacitance</mark> (F)</p>
+        <div class="sym">
+          <svg viewBox="0 0 160 44" aria-hidden="true">
+            <line x1="20" y1="22" x2="72" y2="22" stroke="#1B2A41" stroke-width="3"/>
+            <line x1="72" y1="6" x2="72" y2="38" stroke="#1B2A41" stroke-width="4"/>
+            <line x1="88" y1="6" x2="88" y2="38" stroke="#1B2A41" stroke-width="4"/>
+            <line x1="88" y1="22" x2="140" y2="22" stroke="#1B2A41" stroke-width="3"/>
+          </svg>
+          <small>symbol (two plates)</small>
+        </div>
+      </div>
+
+      <div class="partcard">
+        <svg viewBox="0 0 160 90" role="img" aria-label="A red LED glowing">
+          <circle cx="80" cy="32" r="30" fill="#FFB4A0" opacity="0.5"/>
+          <path d="M62 60 V32 a18 18 0 0 1 36 0 V60 z" fill="#F0503C"/>
+          <rect x="58" y="58" width="44" height="6" rx="2" fill="#C43A28"/>
+          <line x1="72" y1="64" x2="72" y2="88" stroke="#8795A8" stroke-width="4"/>
+          <line x1="88" y1="64" x2="88" y2="82" stroke="#8795A8" stroke-width="4"/>
+        </svg>
+        <h4 style="color:var(--amp)">LED</h4>
+        <p>Lights up when <mark>current</mark> flows</p>
+        <div class="sym">
+          <svg viewBox="0 0 160 44" aria-hidden="true">
+            <line x1="20" y1="22" x2="64" y2="22" stroke="#1B2A41" stroke-width="3"/>
+            <polygon points="64,8 64,36 88,22" fill="#fff" stroke="#1B2A41" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="88" y1="8" x2="88" y2="36" stroke="#1B2A41" stroke-width="3"/>
+            <line x1="88" y1="22" x2="140" y2="22" stroke="#1B2A41" stroke-width="3"/>
+            <path d="M92 8 l10 -6 m-5 0 h5 v5 M100 14 l10 -6 m-5 0 h5 v5" fill="none" stroke="#D9621E" stroke-width="2"/>
+          </svg>
+          <small>symbol (arrows = light out)</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="meter-row">
+      <svg viewBox="0 0 200 280" role="img" aria-label="A digital multimeter showing 1.500 volts, with a dial for V, A, ohm and F">
+        <rect x="10" y="10" width="180" height="260" rx="18" fill="#F2B632" stroke="#1B2A41" stroke-width="3"/>
+        <rect x="26" y="26" width="148" height="232" rx="10" fill="#2B3445"/>
+        <rect x="40" y="40" width="120" height="50" rx="6" fill="#C9E4C9"/>
+        <text x="100" y="75" font-size="26" text-anchor="middle" fill="#1B2A41" font-family="Consolas, monospace" font-weight="700">1.500</text>
+        <text x="152" y="86" font-size="11" text-anchor="end" fill="#1B2A41" font-family="Lexend, sans-serif" font-weight="700">V</text>
+        <circle cx="100" cy="160" r="44" fill="#1B2A41" stroke="#8795A8" stroke-width="3"/>
+        <rect x="96" y="120" width="8" height="40" rx="3" fill="#FFE45C" transform="rotate(-40 100 160)"/>
+        <g font-family="Lexend, sans-serif" font-size="14" font-weight="700" text-anchor="middle">
+          <text x="58" y="118" fill="#7DB2FF">V</text>
+          <text x="142" y="118" fill="#FFA56B">A</text>
+          <text x="40" y="200" fill="#C8A8F5">Ω</text>
+          <text x="160" y="200" fill="#6FD6A2">F</text>
+        </g>
+        <g>
+          <circle cx="56" cy="234" r="9" fill="#1B2A41" stroke="#8795A8" stroke-width="2"/>
+          <circle cx="100" cy="234" r="9" fill="#1B2A41" stroke="#8795A8" stroke-width="2"/>
+          <circle cx="144" cy="234" r="9" fill="#C43A28" stroke="#8795A8" stroke-width="2"/>
+        </g>
+      </svg>
+      <div>
+        <h3 style="margin-top:0">One tool measures them all: the multimeter</h3>
+        <p>Turn the dial to choose what you want to measure. Every quantity has its own <mark>letter</mark> on the dial:</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Quantity</th><th>Unit</th><th>Letter on the dial</th></tr></thead>
+            <tbody>
+              <tr><td>Voltage</td><td>volt</td><td class="ans"><span>V</span></td></tr>
+              <tr><td>Current</td><td>ampere</td><td class="ans"><span>A</span></td></tr>
+              <tr><td>Resistance</td><td>ohm</td><td class="ans"><span>Ω</span></td></tr>
+              <tr><td>Capacitance</td><td>farad</td><td class="ans"><span>F</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Remember for Question 1</strong>
+      Each quantity has a <mark>name</mark> and a <mark>unit</mark>. The name tells you <em>what</em> it is; the unit tells you <em>how</em> we measure it. Learn them as pairs: voltage–volt, current–ampere, resistance–ohm, capacitance–farad.
+    </div>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="part" id="prefixes">
+    <span class="part-num">Part 2</span>
+    <h2>Unit prefixes: the staircase</h2>
+    <p class="lead">In electronics, numbers are often very big or very small. Instead of writing many zeros, we put a letter in front of the unit. <mark>Each step between prefixes is 1000.</mark></p>
+
+    <svg viewBox="0 0 720 352" role="img" aria-label="Staircase of prefixes: mega, kilo, base unit, milli, micro, nano. Going down multiplies by 1000, going up divides by 1000." style="width:100%;height:auto;display:block;margin:10px 0 4px">
+      <g font-family="Lexend, sans-serif">
+        <!-- steps -->
+        <g stroke="#1B2A41" stroke-width="2">
+          <rect x="20"  y="40"  width="110" height="200" fill="#E6EFFC"/>
+          <rect x="130" y="70"  width="110" height="170" fill="#E6EFFC"/>
+          <rect x="240" y="100" width="110" height="140" fill="#FFE45C"/>
+          <rect x="350" y="130" width="110" height="110" fill="#E3F4EB"/>
+          <rect x="460" y="160" width="110" height="80"  fill="#E3F4EB"/>
+          <rect x="570" y="190" width="110" height="50"  fill="#E3F4EB"/>
+        </g>
+        <g text-anchor="middle" fill="#1B2A41">
+          <text x="75"  y="72"  font-size="22" font-weight="700">M</text><text x="75"  y="92"  font-size="12">mega</text>
+          <text x="185" y="102" font-size="22" font-weight="700">k</text><text x="185" y="122" font-size="12">kilo</text>
+          <text x="295" y="132" font-size="18" font-weight="700">V A s Hz</text><text x="295" y="152" font-size="12">base unit</text>
+          <text x="405" y="162" font-size="22" font-weight="700">m</text><text x="405" y="182" font-size="12">milli</text>
+          <text x="515" y="192" font-size="22" font-weight="700">µ</text><text x="515" y="212" font-size="12">micro</text>
+          <text x="625" y="222" font-size="22" font-weight="700">n</text><text x="625" y="236" font-size="11">nano</text>
+        </g>
+        <!-- step labels between each pair of steps -->
+        <g font-size="13" font-weight="700" text-anchor="middle">
+          <text x="160" y="62" fill="#1E8C5A">× 1000</text>
+          <text x="160" y="46" fill="#D9621E">÷ 1000</text>
+          <text x="270" y="92" fill="#1E8C5A">× 1000</text>
+          <text x="270" y="76" fill="#D9621E">÷ 1000</text>
+          <text x="380" y="122" fill="#1E8C5A">× 1000</text>
+          <text x="380" y="106" fill="#D9621E">÷ 1000</text>
+          <text x="490" y="152" fill="#1E8C5A">× 1000</text>
+          <text x="490" y="136" fill="#D9621E">÷ 1000</text>
+          <text x="600" y="182" fill="#1E8C5A">× 1000</text>
+          <text x="600" y="166" fill="#D9621E">÷ 1000</text>
+        </g>
+        <!-- arrows under the staircase -->
+        <defs>
+          <marker id="ahG" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#1E8C5A"/></marker>
+          <marker id="ahO" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#D9621E"/></marker>
+        </defs>
+        <line x1="30" y1="262" x2="680" y2="262" stroke="#1E8C5A" stroke-width="4" marker-end="url(#ahG)"/>
+        <text x="30" y="288" font-size="14" fill="#1E8C5A" font-weight="700">Going down (to a smaller unit): × 1000 each step, the number gets bigger</text>
+        <line x1="690" y1="314" x2="40" y2="314" stroke="#D9621E" stroke-width="4" marker-end="url(#ahO)"/>
+        <text x="690" y="340" font-size="14" fill="#D9621E" font-weight="700" text-anchor="end">Going up (to a bigger unit): ÷ 1000 each step, the number gets smaller</text>
+      </g>
+    </svg>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Prefix</th><th>Symbol</th><th>Meaning</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>giga</td><td>G</td><td>× 1,000,000,000</td><td>1 GHz = 1000 MHz</td></tr>
+          <tr><td>mega</td><td>M</td><td>× 1,000,000</td><td>1 MHz = 1,000,000 Hz</td></tr>
+          <tr><td>kilo</td><td>k</td><td>× 1,000</td><td>1 kHz = 1,000 Hz</td></tr>
+          <tr><td>(no prefix)</td><td>–</td><td>× 1</td><td>1 V, 1 A, 1 s, 1 Hz</td></tr>
+          <tr><td>milli</td><td>m</td><td>÷ 1,000</td><td>1 mV = 0.001 V</td></tr>
+          <tr><td>micro</td><td>µ</td><td>÷ 1,000,000</td><td>1 µA = 0.000001 A</td></tr>
+          <tr><td>nano</td><td>n</td><td>÷ 1,000,000,000</td><td>1 ns = 0.000000001 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rules">
+      <div class="rule down">
+        <span class="big">Smaller unit → × 1000</span>
+        <p>Going <strong>down</strong> the staircase (for example V → mV), the number gets <mark>bigger</mark>. Multiply by 1000 for every step.</p>
+      </div>
+      <div class="rule up">
+        <span class="big">Bigger unit → ÷ 1000</span>
+        <p>Going <strong>up</strong> the staircase (for example mA → A), the number gets <mark>smaller</mark>. Divide by 1000 for every step.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Why does a smaller unit give a bigger number?</strong>
+      Think of money: 1 dollar = 100 cents. Cents are smaller coins, so you need more of them. It works the same way: 1 V = 1000 mV.
+    </div>
+
+    <div class="note">
+      <strong>The comma tip</strong>
+      Your worksheet sometimes writes 0,7 V. The comma is a decimal point: 0,7 V is the same as 0.7 V.
+    </div>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="part" id="converting">
+    <span class="part-num">Part 3</span>
+    <h2>Converting voltage and current</h2>
+    <p class="lead">Use the same three steps every time.</p>
+    <ol class="steps">
+      <li><strong>Find</strong> the starting prefix and the target prefix on the staircase.</li>
+      <li><strong>Count</strong> the steps between them and check the direction (down or up).</li>
+      <li><strong>Multiply</strong> by 1000 per step going down, or <strong>divide</strong> by 1000 per step going up.</li>
+    </ol>
+
+    <div class="note">
+      <strong>Shortcut: move the decimal point</strong>
+      × 1000 = move the point <mark>3 places right</mark>. ÷ 1000 = move it <mark>3 places left</mark>. Two steps = 6 places. Add zeros when you run out of digits: 2.5 V → 2500 mV, and 45 mA → 0.045 A.
+    </div>
+
+    <svg class="hops" viewBox="0 0 560 150" role="img" aria-label="The decimal point in 0.9 V hops three places to the right to make 900 mV">
+      <g font-family="Lexend, sans-serif">
+        <text x="20" y="30" font-size="15" font-weight="700" fill="#1E8C5A">0.9 V → mV  (one step down, × 1000)</text>
+        <g font-size="40" font-weight="700" fill="#1B2A41" text-anchor="middle">
+          <text x="60" y="100">0</text>
+          <text x="120" y="100">9</text>
+          <text x="180" y="100" fill="#8795A8">0</text>
+          <text x="240" y="100" fill="#8795A8">0</text>
+        </g>
+        <circle cx="90" cy="98" r="6" fill="#D9621E" opacity="0.35"/>
+        <circle cx="270" cy="98" r="7" fill="#D9621E"/>
+        <g fill="none" stroke="#1E8C5A" stroke-width="3" stroke-linecap="round">
+          <path d="M92 64 Q121 40 150 64"/><path d="M152 64 Q181 40 210 64"/><path d="M212 64 Q241 40 270 64"/>
+        </g>
+        <g font-size="13" font-weight="700" fill="#1E8C5A" text-anchor="middle">
+          <text x="121" y="48">1</text><text x="181" y="48">2</text><text x="241" y="48">3</text>
+        </g>
+        <text x="300" y="100" font-size="28" font-weight="700" fill="#1B2A41">= <tspan fill="#1E8C5A">900 mV</tspan></text>
+        <text x="20" y="138" font-size="13" fill="#4A5A72">Grey zeros are the ones you add when you run out of digits.</text>
+      </g>
+    </svg>
+
+    <div class="lab" id="converter">
+      <h3>Try it: the unit converter</h3>
+      <div class="lab-row">
+        <label for="cv-num">Value</label>
+        <input id="cv-num" type="number" value="0.7" step="any">
+        <select id="cv-from" aria-label="From prefix"></select>
+        <span aria-hidden="true">to</span>
+        <select id="cv-to" aria-label="To prefix"></select>
+        <select id="cv-unit" aria-label="Unit">
+          <option value="V">V (volt)</option>
+          <option value="A">A (ampere)</option>
+          <option value="s">s (second)</option>
+          <option value="Hz">Hz (hertz)</option>
+        </select>
+      </div>
+      <div class="result" id="cv-result" aria-live="polite"></div>
+      <div class="explain" id="cv-explain"></div>
+    </div>
+
+    <h3>Worked examples: voltage</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Question</th><th>Direction</th><th>Steps</th><th>Work</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>0.9 V = ? mV</td><td>down</td><td>1</td><td>0.9 × 1000</td><td class="ans"><span>900 mV</span></td></tr>
+          <tr><td>250 mV = ? V</td><td>up</td><td>1</td><td>250 ÷ 1000</td><td class="ans"><span>0.25 V</span></td></tr>
+          <tr><td>800 µV = ? mV</td><td>up</td><td>1</td><td>800 ÷ 1000</td><td class="ans"><span>0.8 mV</span></td></tr>
+          <tr><td>40 µV = ? V</td><td>up</td><td>2</td><td>40 ÷ 1,000,000</td><td class="ans"><span>0.00004 V</span></td></tr>
+          <tr><td>0.2 mV = ? µV</td><td>down</td><td>1</td><td>0.2 × 1000</td><td class="ans"><span>200 µV</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Worked examples: current</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Question</th><th>Direction</th><th>Steps</th><th>Work</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>0.3 A = ? mA</td><td>down</td><td>1</td><td>0.3 × 1000</td><td class="ans"><span>300 mA</span></td></tr>
+          <tr><td>0.3 A = ? µA</td><td>down</td><td>2</td><td>0.3 × 1,000,000</td><td class="ans"><span>300,000 µA</span></td></tr>
+          <tr><td>70 µA = ? mA</td><td>up</td><td>1</td><td>70 ÷ 1000</td><td class="ans"><span>0.07 mA</span></td></tr>
+          <tr><td>45 mA = ? A</td><td>up</td><td>1</td><td>45 ÷ 1000</td><td class="ans"><span>0.045 A</span></td></tr>
+          <tr><td>2500 nA = ? µA</td><td>up</td><td>1</td><td>2500 ÷ 1000</td><td class="ans"><span>2.5 µA</span></td></tr>
+          <tr><td>12 A = ? µA</td><td>down</td><td>2</td><td>12 × 1,000,000</td><td class="ans"><span>12,000,000 µA</span></td></tr>
+          <tr><td>300 µA = ? A</td><td>up</td><td>2</td><td>300 ÷ 1,000,000</td><td class="ans"><span>0.0003 A</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <strong>Check your answer</strong>
+      Going to a smaller unit must give a bigger number. If 0.3 A turned into 0.0003 µA, you went the wrong way.
+    </div>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="part" id="frequency">
+    <span class="part-num">Part 4</span>
+    <h2>Frequency and period</h2>
+    <p class="lead">Many signals repeat again and again, like a blinking LED. One full repeat is called a <mark>cycle</mark>.</p>
+
+    <div class="rules">
+      <div class="rule">
+        <span class="big" style="color:var(--volt)">Period (T)</span>
+        <p><mark>How long ONE cycle takes.</mark> Unit: second (s).</p>
+      </div>
+      <div class="rule">
+        <span class="big" style="color:var(--amp)">Frequency (f)</span>
+        <p><mark>How many cycles happen in ONE second.</mark> Unit: hertz (Hz).</p>
+      </div>
+    </div>
+
+    <div class="lab">
+      <h3>Try it: the blinking LED</h3>
+      <div class="lab-row">
+        <label for="blink">Frequency</label>
+        <input id="blink" type="range" min="0.5" max="3" step="0.5" value="1">
+        <strong id="blink-f">1 Hz</strong>
+      </div>
+      <div class="led-stage">
+        <svg viewBox="0 0 110 130" aria-hidden="true">
+          <circle id="led-glow" cx="55" cy="50" r="46" fill="#FFE45C" opacity="0.5"/>
+          <path id="led-body" d="M30 90 V50 a25 25 0 0 1 50 0 V90 z" fill="#FFD21F" stroke="#1B2A41" stroke-width="3"/>
+          <rect x="24" y="88" width="62" height="8" rx="2" fill="#1B2A41"/>
+          <line x1="42" y1="96" x2="42" y2="126" stroke="#8795A8" stroke-width="4"/>
+          <line x1="68" y1="96" x2="68" y2="120" stroke="#8795A8" stroke-width="4"/>
+        </svg>
+        <div class="timeline">
+          <p style="margin:0" id="blink-text"></p>
+          <p class="explain">The LED turns on once in every cycle. Faster blinking = higher frequency = shorter period.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>The two formulas</h3>
+    <p>Period and frequency are opposites: <mark>when one gets bigger, the other gets smaller.</mark></p>
+    <div class="formulas">
+      <div class="formula">f = <span class="frac"><span>1</span><span>T</span></span> <small>frequency from period</small></div>
+      <div class="formula">T = <span class="frac"><span>1</span><span>f</span></span> <small>period from frequency</small></div>
+    </div>
+
+    <h3>Prefix partners</h3>
+    <p>When you do 1 ÷ a number with a prefix, the answer comes out with its partner prefix. This saves a lot of zeros.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Period in</th><th>gives frequency in</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>s</td><td>Hz</td><td>1 ÷ 4 s = 0.25 Hz</td></tr>
+          <tr><td>ms</td><td>kHz</td><td>1 ÷ 5 ms = 0.2 kHz = 200 Hz</td></tr>
+          <tr><td>µs</td><td>MHz</td><td>1 ÷ 250 µs = 0.004 MHz = 4 kHz</td></tr>
+          <tr><td>ns</td><td>GHz (1000 MHz)</td><td>1 ÷ 50 ns = 0.02 GHz = 20 MHz</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>It also works backwards: 1 ÷ kHz gives ms, and 1 ÷ MHz gives µs.</p>
+
+    <h3>Worked examples</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Given</th><th>Work</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>T = 0.25 s</td><td>f = 1 ÷ 0.25</td><td class="ans"><span>4 Hz</span></td></tr>
+          <tr><td>T = 20 ms</td><td>f = 1 ÷ 20 ms = 0.05 kHz</td><td class="ans"><span>50 Hz</span></td></tr>
+          <tr><td>f = 500 Hz</td><td>T = 1 ÷ 500 = 0.002 s</td><td class="ans"><span>2 ms</span></td></tr>
+          <tr><td>f = 2 kHz</td><td>T = 1 ÷ 2 kHz = 0.5 ms</td><td class="ans"><span>500 µs</span></td></tr>
+          <tr><td>f = 10 MHz</td><td>T = 1 ÷ 10 MHz = 0.1 µs</td><td class="ans"><span>100 ns</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lab" id="fcalc">
+      <h3>Try it: period ↔ frequency calculator</h3>
+      <div class="lab-row">
+        <div class="seg" role="group" aria-label="What do you know?">
+          <button type="button" id="fc-modeT" aria-pressed="true">I know the period</button>
+          <button type="button" id="fc-modeF" aria-pressed="false">I know the frequency</button>
+        </div>
+      </div>
+      <div class="lab-row" style="margin-top:12px">
+        <label for="fc-num" id="fc-label">Period T</label>
+        <input id="fc-num" type="number" value="40" step="any">
+        <select id="fc-unit" aria-label="Unit"></select>
+      </div>
+      <div class="result" id="fc-result" aria-live="polite"></div>
+      <ol class="steps-out" id="fc-steps"></ol>
+    </div>
+
+    <div class="note">
+      <strong>Calculator tip</strong>
+      Type 1 ÷ (your number) =. Then pick the prefix that makes the answer a number between 1 and 999. "20 ms" is easier to read than "0.02 s".
+    </div>
+  </section>
+
+  <!-- PART 5 -->
+  <section class="part" id="duty">
+    <span class="part-num">Part 5</span>
+    <h2>Square waves and duty cycle</h2>
+    <p class="lead">A square wave switches between <mark>ON (high)</mark> and <mark>OFF (low)</mark>, again and again, like flicking a light switch.</p>
+
+    <div class="scroll" style="min-width:0">
+      <svg id="wave" viewBox="0 0 620 200" role="img" aria-label="Square wave showing tHigh, tLow and the period" style="width:100%;min-width:460px;height:auto;display:block"></svg>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><strong>tHigh</strong></td><td>How long the signal stays ON in one cycle</td></tr>
+          <tr><td><strong>tLow</strong></td><td>How long the signal stays OFF in one cycle</td></tr>
+          <tr><td><strong>Period (T)</strong></td><td>One ON time plus one OFF time</td></tr>
+          <tr><td><strong>Duty cycle (D)</strong></td><td>What percentage of the period is ON</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The formulas</h3>
+    <div class="formulas">
+      <div class="formula">T = tHigh + tLow</div>
+      <div class="formula">f = <span class="frac"><span>1</span><span>T</span></span></div>
+      <div class="formula">D = <span class="frac"><span>tHigh</span><span>T</span></span> × 100%</div>
+    </div>
+    <p>When a value is missing, turn the formulas around. Write the duty cycle as a decimal first (<mark>75% = 0.75</mark>, 60% = 0.6):</p>
+    <div class="formulas">
+      <div class="formula" style="font-size:1.25rem">tHigh = D × T</div>
+      <div class="formula" style="font-size:1.25rem">tLow = T − tHigh</div>
+      <div class="formula" style="font-size:1.25rem">T = <span class="frac"><span>tHigh</span><span>D</span></span></div>
+    </div>
+
+    <div class="lab">
+      <h3>Try it: change the duty cycle</h3>
+      <p class="explain" style="margin-top:0">The period stays at 10 ms (frequency 100 Hz). Move the slider and watch the wave above and the LED brightness change.</p>
+      <div class="lab-row">
+        <label for="duty-in">Duty cycle</label>
+        <input id="duty-in" type="range" min="10" max="90" step="5" value="60">
+        <strong id="duty-val">60%</strong>
+      </div>
+      <div class="led-stage">
+        <svg viewBox="0 0 110 130" aria-hidden="true">
+          <circle id="duty-glow" cx="55" cy="50" r="46" fill="#FFE45C"/>
+          <path id="duty-led" d="M30 90 V50 a25 25 0 0 1 50 0 V90 z" fill="#FFD21F" stroke="#1B2A41" stroke-width="3"/>
+          <rect x="24" y="88" width="62" height="8" rx="2" fill="#1B2A41"/>
+          <line x1="42" y1="96" x2="42" y2="126" stroke="#8795A8" stroke-width="4"/>
+          <line x1="68" y1="96" x2="68" y2="120" stroke="#8795A8" stroke-width="4"/>
+        </svg>
+        <div class="timeline" id="duty-text" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <h3>Worked examples</h3>
+    <div class="examples">
+      <div class="ex">
+        <h4>1. You know tHigh and tLow</h4>
+        <p class="given">tHigh = 300 ms, tLow = 200 ms</p>
+        <ol>
+          <li>T = 300 + 200 = <mark>500 ms</mark> (0.5 s)</li>
+          <li>f = 1 ÷ 0.5 s = <mark>2 Hz</mark></li>
+          <li>D = 300 ÷ 500 × 100% = <mark>60%</mark></li>
+        </ol>
+      </div>
+      <div class="ex">
+        <h4>2. You know tHigh and frequency</h4>
+        <p class="given">tHigh = 100 ms, f = 2 Hz</p>
+        <ol>
+          <li>T = 1 ÷ 2 = 0.5 s = <mark>500 ms</mark></li>
+          <li>tLow = 500 − 100 = <mark>400 ms</mark></li>
+          <li>D = 100 ÷ 500 × 100% = <mark>20%</mark></li>
+        </ol>
+      </div>
+      <div class="ex">
+        <h4>3. You know frequency and duty cycle</h4>
+        <p class="given">f = 2 kHz, D = 25%</p>
+        <ol>
+          <li>T = 1 ÷ 2 kHz = <mark>0.5 ms</mark></li>
+          <li>tHigh = 0.25 × 0.5 ms = <mark>0.125 ms</mark></li>
+          <li>tLow = 0.5 − 0.125 = <mark>0.375 ms</mark></li>
+        </ol>
+      </div>
+      <div class="ex">
+        <h4>4. You know tHigh and duty cycle</h4>
+        <p class="given">tHigh = 2 ms, D = 40%</p>
+        <ol>
+          <li>T = 2 ÷ 0.4 = <mark>5 ms</mark></li>
+          <li>f = 1 ÷ 5 ms = <mark>200 Hz</mark></li>
+          <li>tLow = 5 − 2 = <mark>3 ms</mark></li>
+        </ol>
+      </div>
+      <div class="ex">
+        <h4>5. You know frequency and tLow</h4>
+        <p class="given">f = 50 Hz, tLow = 5 ms</p>
+        <ol>
+          <li>T = 1 ÷ 50 = 0.02 s = <mark>20 ms</mark></li>
+          <li>tHigh = 20 − 5 = <mark>15 ms</mark></li>
+          <li>D = 15 ÷ 20 × 100% = <mark>75%</mark></li>
+        </ol>
+      </div>
+      <div class="ex" style="background:#FFFBE0;border-color:var(--marker)">
+        <h4>Which formula first?</h4>
+        <p class="given">Always find the <strong>period</strong> first. Everything else comes from it.</p>
+        <ol>
+          <li>Know f? → T = 1 ÷ f</li>
+          <li>Know tHigh and tLow? → T = tHigh + tLow</li>
+          <li>Know tHigh and D? → T = tHigh ÷ D</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="lab" id="solver">
+      <h3>Try it: square wave solver</h3>
+      <p class="explain" style="margin-top:0">Choose the two values you know. Times are in milliseconds (ms), frequency in hertz (Hz), duty cycle in percent (%).</p>
+      <div class="lab-row">
+        <label for="sv-mode">I know</label>
+        <select id="sv-mode">
+          <option value="hl">tHigh and tLow</option>
+          <option value="hf">tHigh and frequency</option>
+          <option value="fd">frequency and duty cycle</option>
+          <option value="hd">tHigh and duty cycle</option>
+          <option value="fl">frequency and tLow</option>
+        </select>
+      </div>
+      <div class="two">
+        <div><label for="sv-a" id="sv-la">tHigh (ms)</label><input id="sv-a" type="number" step="any" value="40"></div>
+        <div><label for="sv-b" id="sv-lb">tLow (ms)</label><input id="sv-b" type="number" step="any" value="60"></div>
+      </div>
+      <ol class="steps-out" id="sv-steps" aria-live="polite"></ol>
+    </div>
+
+    <div class="note warn">
+      <strong>Check your answer</strong>
+      tHigh + tLow must equal the period, and the duty cycle must be between 0% and 100%.
+    </div>
+    <div class="note">
+      <strong>Worksheet tip for Question 6d</strong>
+      The duty cycle (60%) is already given there, so the last blank asks you to find the value that is still missing: <mark>tLow</mark>.
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <p class="lead">Try each one on paper first, then open the answer.</p>
+
+    <details><summary>1. Which quantity is the "push" on electric charges, and what is its unit?</summary>
+      <div class="answer">Voltage, measured in <mark>volts (V)</mark>.</div></details>
+    <details><summary>2. 2.2 V = ? mV</summary>
+      <div class="answer">Down one step, so × 1000: <mark>2200 mV</mark>.</div></details>
+    <details><summary>3. 600 mA = ? A</summary>
+      <div class="answer">Up one step, so ÷ 1000: <mark>0.6 A</mark>.</div></details>
+    <details><summary>4. 0.004 A = ? µA</summary>
+      <div class="answer">Down two steps, so × 1,000,000: <mark>4000 µA</mark>.</div></details>
+    <details><summary>5. A signal has a period of 10 ms. What is its frequency?</summary>
+      <div class="answer">f = 1 ÷ 10 ms = 0.1 kHz = <mark>100 Hz</mark>.</div></details>
+    <details><summary>6. A signal has a frequency of 250 Hz. What is its period?</summary>
+      <div class="answer">T = 1 ÷ 250 = 0.004 s = <mark>4 ms</mark>.</div></details>
+    <details><summary>7. tHigh = 30 ms and tLow = 70 ms. Find T, f and D.</summary>
+      <div class="answer">T = 30 + 70 = <mark>100 ms</mark>, f = 1 ÷ 0.1 s = <mark>10 Hz</mark>, D = 30 ÷ 100 × 100% = <mark>30%</mark>.</div></details>
+    <details><summary>8. What is the unit of resistance? And of capacitance?</summary>
+      <div class="answer">Resistance: <mark>ohm (Ω)</mark>. Capacitance: <mark>farad (F)</mark>.</div></details>
+    <details><summary>9. 75 µV = ? V</summary>
+      <div class="answer">Up two steps, so ÷ 1,000,000: <mark>0.000075 V</mark>.</div></details>
+    <details><summary>10. 0.9 mV = ? µV</summary>
+      <div class="answer">Down one step, so × 1000: <mark>900 µV</mark>.</div></details>
+    <details><summary>11. 800 nA = ? µA</summary>
+      <div class="answer">Up one step, so ÷ 1000: <mark>0.8 µA</mark>.</div></details>
+    <details><summary>12. A signal has a period of 40 ns. What is its frequency?</summary>
+      <div class="answer">f = 1 ÷ 40 ns = 0.025 GHz = <mark>25 MHz</mark>.</div></details>
+    <details><summary>13. A signal has a frequency of 2 MHz. What is its period?</summary>
+      <div class="answer">T = 1 ÷ 2 MHz = <mark>0.5 µs</mark> = 500 ns.</div></details>
+    <details><summary>14. f = 100 Hz and tLow = 2.5 ms. Find T, tHigh and D.</summary>
+      <div class="answer">T = 1 ÷ 100 = <mark>10 ms</mark>, tHigh = 10 − 2.5 = <mark>7.5 ms</mark>, D = 7.5 ÷ 10 × 100% = <mark>75%</mark>.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td>Voltage</td><td>The push. Unit: volt (V)</td></tr>
+          <tr><td>Current</td><td>The flow. Unit: ampere (A)</td></tr>
+          <tr><td>Resistance</td><td>The opposition. Unit: ohm (Ω)</td></tr>
+          <tr><td>Capacitance</td><td>Charge stored per volt. Unit: farad (F)</td></tr>
+          <tr><td>Staircase</td><td>M → k → base → m → µ → n, each step is 1000</td></tr>
+          <tr><td>To a smaller unit</td><td>× 1000 per step, the number gets bigger</td></tr>
+          <tr><td>To a bigger unit</td><td>÷ 1000 per step, the number gets smaller</td></tr>
+          <tr><td>Frequency</td><td>f = 1 ÷ T (Hz)</td></tr>
+          <tr><td>Period</td><td>T = 1 ÷ f (s)</td></tr>
+          <tr><td>Prefix partners</td><td>ms ↔ kHz, µs ↔ MHz, ns ↔ GHz</td></tr>
+          <tr><td>Square wave period</td><td>T = tHigh + tLow</td></tr>
+          <tr><td>Duty cycle</td><td>D = tHigh ÷ T × 100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Study guide for the training task "Define basic electronics concepts".</footer>
+</div>
+
+<script>
+(function () {
+  // ---------- Unit converter ----------
+  var prefixes = [
+    { sym: "M", name: "mega", exp: 6 },
+    { sym: "k", name: "kilo", exp: 3 },
+    { sym: "",  name: "base", exp: 0 },
+    { sym: "m", name: "milli", exp: -3 },
+    { sym: "µ", name: "micro", exp: -6 },
+    { sym: "n", name: "nano", exp: -9 }
+  ];
+  var numEl = document.getElementById("cv-num");
+  var fromEl = document.getElementById("cv-from");
+  var toEl = document.getElementById("cv-to");
+  var unitEl = document.getElementById("cv-unit");
+  var resEl = document.getElementById("cv-result");
+  var expEl = document.getElementById("cv-explain");
+
+  function fillSelects() {
+    var u = unitEl.value;
+    var fromSel = fromEl.value, toSel = toEl.value;
+    [fromEl, toEl].forEach(function (sel) {
+      sel.innerHTML = "";
+      prefixes.forEach(function (p, i) {
+        var o = document.createElement("option");
+        o.value = i;
+        o.textContent = p.sym + u + (p.sym ? " (" + p.name + ")" : "");
+        sel.appendChild(o);
+      });
+    });
+    fromEl.value = fromSel || 2;
+    toEl.value = toSel || 3;
+  }
+
+  function fmt(n) {
+    if (!isFinite(n)) return "–";
+    var clean = parseFloat(n.toPrecision(12));
+    return clean.toLocaleString("en-US", { maximumFractionDigits: 15 });
+  }
+
+  function convert() {
+    var raw = String(numEl.value).replace(",", ".");
+    var v = parseFloat(raw);
+    var from = prefixes[+fromEl.value], to = prefixes[+toEl.value];
+    var u = unitEl.value;
+    if (isNaN(v)) {
+      resEl.textContent = "Type a number to convert.";
+      expEl.textContent = "";
+      return;
+    }
+    var diff = from.exp - to.exp;
+    var out = v * Math.pow(10, diff);
+    resEl.innerHTML = fmt(v) + " " + from.sym + u + " = <mark>" + fmt(out) + " " + to.sym + u + "</mark>";
+    var steps = Math.abs(diff) / 3;
+    var factor = fmt(Math.pow(10, Math.abs(diff)));
+    if (diff === 0) {
+      expEl.textContent = "Same unit, so nothing changes.";
+    } else if (diff > 0) {
+      expEl.textContent = "Going down " + steps + (steps === 1 ? " step" : " steps") +
+        " to a smaller unit, so the number gets bigger: × " + factor +
+        " (move the decimal point " + Math.abs(diff) + " places right).";
+    } else {
+      expEl.textContent = "Going up " + steps + (steps === 1 ? " step" : " steps") +
+        " to a bigger unit, so the number gets smaller: ÷ " + factor +
+        " (move the decimal point " + Math.abs(diff) + " places left).";
+    }
+  }
+  fillSelects();
+  unitEl.addEventListener("change", function () { fillSelects(); convert(); });
+  [numEl, fromEl, toEl].forEach(function (el) { el.addEventListener("input", convert); });
+  convert();
+
+  // ---------- Blinking LED ----------
+  var blinkIn = document.getElementById("blink");
+  var blinkF = document.getElementById("blink-f");
+  var blinkText = document.getElementById("blink-text");
+  var glow = document.getElementById("led-glow");
+  var body = document.getElementById("led-body");
+  var timer = null, on = false;
+
+  function setLed(state) {
+    on = state;
+    glow.setAttribute("opacity", state ? "0.55" : "0");
+    body.setAttribute("fill", state ? "#FFD21F" : "#E4E1CF");
+  }
+  function startBlink() {
+    var f = parseFloat(blinkIn.value);
+    var T = 1 / f;
+    blinkF.textContent = f + " Hz";
+    blinkText.innerHTML = "f = <strong>" + f + " Hz</strong> means " + f +
+      (f === 1 ? " blink" : " blinks") + " every second. Period T = 1 ÷ " + f +
+      " = <mark><strong>" + fmt(T) + " s</strong></mark> per blink.";
+    if (timer) clearInterval(timer);
+    setLed(true);
+    timer = setInterval(function () { setLed(!on); }, (T * 1000) / 2);
+  }
+  blinkIn.addEventListener("input", startBlink);
+  startBlink();
+
+  // ---------- Duty cycle wave ----------
+  var wave = document.getElementById("wave");
+  var dutyIn = document.getElementById("duty-in");
+  var dutyVal = document.getElementById("duty-val");
+  var dutyText = document.getElementById("duty-text");
+  var dutyGlow = document.getElementById("duty-glow");
+  var dutyLed = document.getElementById("duty-led");
+
+  function drawWave(D) {
+    var x0 = 40, cw = 180, yH = 55, yL = 135, n = 3;
+    var hw = D * cw;
+    var d = "M" + x0 + "," + yL;
+    var fills = "";
+    for (var i = 0; i < n; i++) {
+      var x = x0 + i * cw;
+      d += " L" + x + "," + yH + " L" + (x + hw) + "," + yH + " L" + (x + hw) + "," + yL + " L" + (x + cw) + "," + yL;
+      fills += '<rect x="' + x + '" y="' + yH + '" width="' + hw + '" height="' + (yL - yH) + '" fill="#FFE45C" opacity="0.55"/>';
+    }
+    var arrow = function (x1, x2, y, color, label) {
+      var mid = (x1 + x2) / 2;
+      return '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="' + color + '" stroke-width="2.5"/>' +
+        '<path d="M' + (x1 + 8) + ',' + (y - 5) + ' L' + x1 + ',' + y + ' L' + (x1 + 8) + ',' + (y + 5) + '" fill="none" stroke="' + color + '" stroke-width="2.5"/>' +
+        '<path d="M' + (x2 - 8) + ',' + (y - 5) + ' L' + x2 + ',' + y + ' L' + (x2 - 8) + ',' + (y + 5) + '" fill="none" stroke="' + color + '" stroke-width="2.5"/>' +
+        '<text x="' + mid + '" y="' + (y - 8) + '" text-anchor="middle" font-size="14" font-weight="700" fill="' + color + '">' + label + '</text>';
+    };
+    wave.innerHTML =
+      '<g font-family="Lexend, sans-serif">' +
+      '<text x="6" y="' + (yH + 5) + '" font-size="13" fill="#1B2A41" font-weight="600">ON</text>' +
+      '<text x="4" y="' + (yL + 5) + '" font-size="13" fill="#1B2A41" font-weight="600">OFF</text>' +
+      fills +
+      '<path d="' + d + '" fill="none" stroke="#2563C9" stroke-width="4" stroke-linejoin="round"/>' +
+      arrow(x0, x0 + hw, 36, "#D9621E", "tHigh") +
+      arrow(x0 + hw, x0 + cw, 156, "#7A4BC2", "tLow") +
+      arrow(x0, x0 + cw, 190, "#1B2A41", "Period T") +
+      '<line x1="' + x0 + '" y1="140" x2="' + x0 + '" y2="194" stroke="#1B2A41" stroke-dasharray="3 3"/>' +
+      '<line x1="' + (x0 + cw) + '" y1="140" x2="' + (x0 + cw) + '" y2="194" stroke="#1B2A41" stroke-dasharray="3 3"/>' +
+      '</g>';
+  }
+
+  function updateDuty() {
+    var Dp = parseInt(dutyIn.value, 10);
+    var D = Dp / 100, T = 10;
+    var th = D * T, tl = T - th;
+    dutyVal.textContent = Dp + "%";
+    drawWave(D);
+    dutyGlow.setAttribute("opacity", (0.1 + 0.8 * D).toFixed(2));
+    dutyLed.setAttribute("fill-opacity", (0.35 + 0.65 * D).toFixed(2));
+    dutyText.innerHTML =
+      "<p style='margin:0'>T = 10 ms, D = " + Dp + "% = " + fmt(D) + "</p>" +
+      "<p style='margin:0'>tHigh = " + fmt(D) + " × 10 ms = <mark><strong>" + fmt(th) + " ms</strong></mark></p>" +
+      "<p style='margin:0'>tLow = 10 − " + fmt(th) + " = <mark><strong>" + fmt(tl) + " ms</strong></mark></p>" +
+      "<p class='explain'>A higher duty cycle keeps the LED ON longer in each cycle, so it looks brighter.</p>";
+  }
+  dutyIn.addEventListener("input", updateDuty);
+  updateDuty();
+
+  // ---------- Pick the best prefix (answer between 1 and 999) ----------
+  var ladder = [
+    { sym: "G", exp: 9 }, { sym: "M", exp: 6 }, { sym: "k", exp: 3 }, { sym: "", exp: 0 },
+    { sym: "m", exp: -3 }, { sym: "µ", exp: -6 }, { sym: "n", exp: -9 }
+  ];
+  function nice(v, unit) {
+    if (!isFinite(v) || v === 0) return fmt(v) + " " + unit;
+    for (var i = 0; i < ladder.length; i++) {
+      var s = Math.abs(v) / Math.pow(10, ladder[i].exp);
+      if (s >= 1 && s < 1000) return fmt(v / Math.pow(10, ladder[i].exp)) + " " + ladder[i].sym + unit;
+    }
+    return fmt(v) + " " + unit;
+  }
+
+  // ---------- Period <-> frequency calculator ----------
+  var fcMode = "T";
+  var fcNum = document.getElementById("fc-num");
+  var fcUnit = document.getElementById("fc-unit");
+  var fcLabel = document.getElementById("fc-label");
+  var fcRes = document.getElementById("fc-result");
+  var fcSteps = document.getElementById("fc-steps");
+  var fcBtnT = document.getElementById("fc-modeT");
+  var fcBtnF = document.getElementById("fc-modeF");
+  var tUnits = [["ns", -9], ["µs", -6], ["ms", -3], ["s", 0]];
+  var fUnits = [["Hz", 0], ["kHz", 3], ["MHz", 6]];
+
+  function fcFill(defIdx) {
+    fcUnit.innerHTML = "";
+    (fcMode === "T" ? tUnits : fUnits).forEach(function (u, i) {
+      var o = document.createElement("option");
+      o.value = u[1]; o.textContent = u[0];
+      if (i === defIdx) o.selected = true;
+      fcUnit.appendChild(o);
+    });
+  }
+  function fcCalc() {
+    var v = parseFloat(String(fcNum.value).replace(",", "."));
+    var unitTxt = fcUnit.options[fcUnit.selectedIndex].textContent;
+    if (isNaN(v) || v <= 0) {
+      fcRes.textContent = "Type a number bigger than 0.";
+      fcSteps.innerHTML = "";
+      return;
+    }
+    var base = v * Math.pow(10, +fcUnit.value);
+    var out = 1 / base;
+    if (fcMode === "T") {
+      fcRes.innerHTML = "T = " + fmt(v) + " " + unitTxt + " → f = <mark>" + nice(out, "Hz") + "</mark>";
+      fcSteps.innerHTML =
+        "<li>Write the period in seconds: " + fmt(v) + " " + unitTxt + " = " + fmt(base) + " s</li>" +
+        "<li>f = 1 ÷ T = 1 ÷ " + fmt(base) + " = " + fmt(out) + " Hz</li>" +
+        "<li>Pick a friendly prefix: <strong>" + nice(out, "Hz") + "</strong></li>";
+    } else {
+      fcRes.innerHTML = "f = " + fmt(v) + " " + unitTxt + " → T = <mark>" + nice(out, "s") + "</mark>";
+      fcSteps.innerHTML =
+        "<li>Write the frequency in hertz: " + fmt(v) + " " + unitTxt + " = " + fmt(base) + " Hz</li>" +
+        "<li>T = 1 ÷ f = 1 ÷ " + fmt(base) + " = " + fmt(out) + " s</li>" +
+        "<li>Pick a friendly prefix: <strong>" + nice(out, "s") + "</strong></li>";
+    }
+  }
+  function fcSet(mode) {
+    fcMode = mode;
+    fcBtnT.setAttribute("aria-pressed", mode === "T");
+    fcBtnF.setAttribute("aria-pressed", mode === "F");
+    fcLabel.textContent = mode === "T" ? "Period T" : "Frequency f";
+    fcNum.value = mode === "T" ? 40 : 2.5;
+    fcFill(mode === "T" ? 1 : 1);
+    fcCalc();
+  }
+  fcBtnT.addEventListener("click", function () { fcSet("T"); });
+  fcBtnF.addEventListener("click", function () { fcSet("F"); });
+  fcNum.addEventListener("input", fcCalc);
+  fcUnit.addEventListener("change", fcCalc);
+  fcSet("T");
+
+  // ---------- Square wave solver ----------
+  var svMode = document.getElementById("sv-mode");
+  var svA = document.getElementById("sv-a"), svB = document.getElementById("sv-b");
+  var svLa = document.getElementById("sv-la"), svLb = document.getElementById("sv-lb");
+  var svSteps = document.getElementById("sv-steps");
+  var svSetup = {
+    hl: ["tHigh (ms)", "tLow (ms)", 40, 60],
+    hf: ["tHigh (ms)", "Frequency (Hz)", 200, 2],
+    fd: ["Frequency (Hz)", "Duty cycle (%)", 500, 40],
+    hd: ["tHigh (ms)", "Duty cycle (%)", 3, 25],
+    fl: ["Frequency (Hz)", "tLow (ms)", 20, 10]
+  };
+  function ms(x) { return fmt(x) + " ms"; }
+  function svSolve() {
+    var m = svMode.value;
+    var a = parseFloat(String(svA.value).replace(",", "."));
+    var b = parseFloat(String(svB.value).replace(",", "."));
+    if (isNaN(a) || isNaN(b) || a <= 0 || b <= 0) {
+      svSteps.innerHTML = "<li>Type two numbers bigger than 0.</li>";
+      return;
+    }
+    var T, th, tl, f, D, s = [];
+    if (m === "hl") {
+      th = a; tl = b; T = th + tl; f = 1000 / T; D = th / T;
+      s.push("T = tHigh + tLow = " + fmt(th) + " + " + fmt(tl) + " = <mark>" + ms(T) + "</mark>");
+      s.push("f = 1 ÷ T = 1 ÷ " + fmt(T / 1000) + " s = <mark>" + nice(f, "Hz") + "</mark>");
+      s.push("D = tHigh ÷ T × 100% = " + fmt(th) + " ÷ " + fmt(T) + " × 100% = <mark>" + fmt(D * 100) + "%</mark>");
+    } else if (m === "hf") {
+      th = a; f = b; T = 1000 / f; tl = T - th; D = th / T;
+      s.push("T = 1 ÷ f = 1 ÷ " + fmt(f) + " = " + fmt(T / 1000) + " s = <mark>" + ms(T) + "</mark>");
+      s.push("tLow = T − tHigh = " + fmt(T) + " − " + fmt(th) + " = <mark>" + ms(tl) + "</mark>");
+      s.push("D = " + fmt(th) + " ÷ " + fmt(T) + " × 100% = <mark>" + fmt(D * 100) + "%</mark>");
+    } else if (m === "fd") {
+      f = a; D = b / 100; T = 1000 / f; th = D * T; tl = T - th;
+      s.push("T = 1 ÷ f = 1 ÷ " + fmt(f) + " = <mark>" + ms(T) + "</mark>");
+      s.push("tHigh = D × T = " + fmt(D) + " × " + fmt(T) + " = <mark>" + ms(th) + "</mark>");
+      s.push("tLow = T − tHigh = " + fmt(T) + " − " + fmt(th) + " = <mark>" + ms(tl) + "</mark>");
+    } else if (m === "hd") {
+      th = a; D = b / 100; T = th / D; f = 1000 / T; tl = T - th;
+      s.push("T = tHigh ÷ D = " + fmt(th) + " ÷ " + fmt(D) + " = <mark>" + ms(T) + "</mark>");
+      s.push("f = 1 ÷ T = 1 ÷ " + fmt(T / 1000) + " s = <mark>" + nice(f, "Hz") + "</mark>");
+      s.push("tLow = T − tHigh = " + fmt(T) + " − " + fmt(th) + " = <mark>" + ms(tl) + "</mark>");
+    } else {
+      f = a; tl = b; T = 1000 / f; th = T - tl; D = th / T;
+      s.push("T = 1 ÷ f = 1 ÷ " + fmt(f) + " = <mark>" + ms(T) + "</mark>");
+      s.push("tHigh = T − tLow = " + fmt(T) + " − " + fmt(tl) + " = <mark>" + ms(th) + "</mark>");
+      s.push("D = " + fmt(th) + " ÷ " + fmt(T) + " × 100% = <mark>" + fmt(D * 100) + "%</mark>");
+    }
+    if (th < 0 || tl < 0 || D > 1) {
+      s.push("<strong>These numbers do not fit together:</strong> tHigh or tLow came out below 0. Check the values.");
+    }
+    svSteps.innerHTML = s.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+  }
+  function svReset() {
+    var c = svSetup[svMode.value];
+    svLa.textContent = c[0]; svLb.textContent = c[1];
+    svA.value = c[2]; svB.value = c[3];
+    svSolve();
+  }
+  svMode.addEventListener("change", svReset);
+  svA.addEventListener("input", svSolve);
+  svB.addEventListener("input", svSolve);
+  svReset();
+
+  // ---------- Circuit lab ----------
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var clV = document.getElementById("cl-v"), clR = document.getElementById("cl-r");
+  var clDots = document.getElementById("cl-dots"), clCells = document.getElementById("cl-cells");
+  var clRout = document.getElementById("cl-rout"), clRin = document.getElementById("cl-rin");
+  var clGlow = document.getElementById("cl-glow"), clLed = document.getElementById("cl-led");
+  var clBar = document.getElementById("cl-bar"), clSay = document.getElementById("cl-say");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Loop path, drawn from the + terminal: up the left side, right along the top, down, and back.
+  var loop = [[60, 250], [60, 50], [580, 50], [580, 250], [60, 250]];
+  var loopLen = 1440, nDots = 36, clOffset = 0, clSpeed = 60, pipeW = 22;
+  var dots = [];
+  for (var k = 0; k < nDots; k++) {
+    var c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("r", "5");
+    clDots.appendChild(c);
+    dots.push(c);
+  }
+  function pointAt(d) {
+    d = ((d % loopLen) + loopLen) % loopLen;
+    for (var i = 0; i < 4; i++) {
+      var a = loop[i], b = loop[i + 1];
+      var len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+      if (d <= len) {
+        var t = d / len;
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      }
+      d -= len;
+    }
+    return loop[0];
+  }
+  function placeDots() {
+    var gap = loopLen / nDots;
+    for (var i = 0; i < nDots; i++) {
+      var p = pointAt(clOffset + i * gap);
+      var inResistor = p[1] === 50 && p[0] > 226 && p[0] < 414;
+      dots[i].setAttribute("cx", p[0].toFixed(1));
+      dots[i].setAttribute("cy", p[1].toFixed(1));
+      dots[i].setAttribute("r", inResistor ? Math.max(2.5, Math.min(5, pipeW / 2 - 1.5)) : 5);
+    }
+  }
+  function clUpdate() {
+    var n = parseInt(clV.value, 10), R = parseInt(clR.value, 10);
+    var V = n * 1.5, I = V / R * 1000; // mA
+    var level = Math.sqrt(I / 90); // 0..1
+    document.getElementById("cl-vval").textContent = fmt(V) + " V";
+    document.getElementById("cl-rval").textContent = R + " Ω";
+    document.getElementById("cl-vtext").textContent = n + " × 1.5 V = " + fmt(V) + " V";
+    document.getElementById("cl-rtext").textContent = R + " Ω";
+    document.getElementById("cl-itext").textContent = fmt(Math.round(I * 10) / 10) + " mA";
+    // batteries
+    clCells.innerHTML = "";
+    var h = 20, g = 3, total = n * (h + g) - g, y0 = 150 - total / 2;
+    for (var i = 0; i < n; i++) {
+      var y = y0 + i * (h + g);
+      clCells.insertAdjacentHTML("beforeend",
+        '<rect x="42" y="' + (y + 3) + '" width="36" height="' + (h - 3) + '" rx="3" fill="#2563C9"/>' +
+        '<rect x="54" y="' + y + '" width="12" height="4" rx="1" fill="#1B2A41"/>');
+    }
+    // resistor squeezes the pipe
+    pipeW = 22 - (R - 100) / 900 * 14;
+    clRin.setAttribute("stroke-width", pipeW.toFixed(1));
+    clRout.setAttribute("stroke-width", (pipeW + 6).toFixed(1));
+    // flow speed and LED brightness follow the current
+    clSpeed = 25 + 230 * level;
+    clGlow.setAttribute("opacity", (0.05 + 0.75 * level).toFixed(2));
+    clGlow.setAttribute("r", (26 + 26 * level).toFixed(0));
+    clLed.setAttribute("fill", level > 0.15 ? "#FFE45C" : "#EFEBD2");
+    document.getElementById("cl-ledtext").textContent = level > 0.6 ? "very bright" : level > 0.35 ? "bright" : level > 0.15 ? "dim" : "very dim";
+    clBar.style.width = Math.max(4, level * 100).toFixed(0) + "%";
+    var push = n <= 2 ? "a small push" : n <= 4 ? "a medium push" : "a big push";
+    var pipe = R <= 350 ? "a wide pipe" : R <= 700 ? "a medium pipe" : "a narrow pipe";
+    clSay.innerHTML = "<span style='color:var(--volt)'>" + push + "</span> + <span style='color:var(--ohm)'>" + pipe +
+      "</span> = <mark>" + (level > 0.6 ? "fast flow" : level > 0.35 ? "medium flow" : "slow flow") + "</mark> of current";
+    placeDots();
+  }
+  var lastT = null;
+  function clTick(t) {
+    if (lastT !== null) {
+      clOffset += clSpeed * Math.min(0.05, (t - lastT) / 1000);
+      placeDots();
+    }
+    lastT = t;
+    requestAnimationFrame(clTick);
+  }
+  clV.addEventListener("input", clUpdate);
+  clR.addEventListener("input", clUpdate);
+  clUpdate();
+  if (!reduceMotion) requestAnimationFrame(clTick);
+})();
+</script>
+</body>
+</html>
