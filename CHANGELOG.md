@@ -5,6 +5,9 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- **Arduino Part 2** started: Lesson 2.1 "Your first LED circuit" (LED and resistor lab, schematic with current-flow animation, wiring diagram with wire list, Tinkercad steps, 4 tasks + heartbeat test project).
+- Simulator: LEDs on any pin, PWM brightness (`analogWrite`, only on ~ pins), push buttons (`digitalRead`, `INPUT_PULLUP`), loose inputs read random values,
+  and scripted button presses with contact bounce for checks. Task boxes can show LEDs and press-and-hold buttons (`parts`).
 - Code typed in the task editors is now coloured like the code examples (keywords, functions, text, numbers, comments).
 - Tasks for Lessons 1.2–1.6: a "Your turn" task at the end of every part (19 tasks) and a test project per lesson
   (Pocket money calculator, Grade report, Star triangle, Times table on request, Morse: HI).

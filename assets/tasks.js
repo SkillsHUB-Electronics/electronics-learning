@@ -68,7 +68,7 @@
       '<button type="button" class="btn primary t-check">✓ Check my code</button>' +
       '<button type="button" class="btn t-hint">💡 Hint</button>' +
       '<button type="button" class="btn t-reset">⟲ Start again</button></div>' +
-      '<div class="task-msg" aria-live="polite"></div>' +
+      '<div class="task-msg" aria-live="polite"></div>' + (def.parts ? '<div class="board-parts" aria-label="Parts connected to the board"></div>' : "") +
       '<div class="player-mon"><div class="bar"><span>Serial Monitor</span><span class="player-led" title="L light">L</span></div>' +
       '<pre class="t-out"></pre>' +
       (def.input ? '<form class="sendrow"><input class="t-in" autocomplete="off" placeholder="Type here while it runs" aria-label="Type to the board"><button class="btn" type="submit">Send</button></form>' : "") +
@@ -90,6 +90,38 @@
         msg = el.querySelector(".task-msg"), led = el.querySelector(".player-led"), state = el.querySelector(".task-state"),
         runBtn = el.querySelector(".t-run"), live = null, hintN = 0, hl = el.querySelector(".hl");
     ta.value = store(codeKey) || def.starter || "";
+    /* parts on the board: LEDs show their brightness, buttons can be held down while the code runs */
+    var partsBox = el.querySelector(".board-parts"), ledEls = {}, btnPins = [];
+    (def.parts || []).forEach(function (p) {
+      if (p.type === "led") {
+        var s = document.createElement("span");
+        s.className = "vled";
+        s.style.setProperty("--c", p.color || "#E2412E");
+        s.innerHTML = "<i></i><small></small>";
+        s.querySelector("small").textContent = (p.label || "LED") + " · pin " + p.pin;
+        partsBox.appendChild(s);
+        ledEls[p.pin] = s;
+      } else if (p.type === "button") {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "vbtn";
+        b.innerHTML = "<i></i><small></small>";
+        b.querySelector("small").textContent = (p.label || "Button") + " · pin " + p.pin + " (hold)";
+        var down = function (e) { if (e) e.preventDefault(); b.classList.add("down"); if (live) live.setButton(p.pin, true); };
+        var up = function () { b.classList.remove("down"); if (live) live.setButton(p.pin, false); };
+        b.addEventListener("pointerdown", down);
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { b.addEventListener(ev, up); });
+        b.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) down(e); });
+        b.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "Enter") up(); });
+        partsBox.appendChild(b);
+        btnPins.push(p.pin);
+      }
+    });
+    function setLed(pin, level) {
+      var s = ledEls[pin];
+      if (s) s.style.setProperty("--b", (level / 255).toFixed(2));
+    }
+    function resetParts() { Object.keys(ledEls).forEach(function (p) { setLed(+p, 0); }); }
+    resetParts();
     function gutter(errLine) {
       var n = ta.value.split("\n").length, s = "";
       for (var i = 1; i <= n; i++) s += (i === errLine ? '<b class="err">' + i + "</b>" : i) + "\n";
@@ -141,12 +173,14 @@
     runBtn.addEventListener("click", function () {
       if (live) { stopLive(); msg.className = "task-msg"; msg.textContent = "Stopped."; return; }
       var c = S.compile(ta.value);
-      out.textContent = ""; led.classList.remove("on"); marks(null);
+      out.textContent = ""; led.classList.remove("on"); marks(null); resetParts();
       if (!c.ok) { showError(c.error); return; }
       gutter();
-      msg.className = "task-msg"; msg.textContent = "Running… press Stop to end." + (def.input ? " Type in the box below the Serial Monitor." : "");
+      msg.className = "task-msg"; msg.textContent = "Running… press Stop to end." + (def.input ? " Type in the box below the Serial Monitor." : "") + (btnPins.length ? " Hold a button down to press it." : "");
       runBtn.textContent = "■ Stop"; runBtn.className = "btn stop t-run";
       live = S.runLive(c.prog, {
+        buttons: btnPins,
+        onPin: setLed,
         onOut: function (s) { out.textContent += s; if (out.textContent.length > 20000) out.textContent = out.textContent.slice(-15000); out.scrollTop = out.scrollHeight; },
         onLed: function (on) { led.classList.toggle("on", on); },
         onNote: function (n) { out.textContent += "[" + n + "]\n"; },
@@ -172,8 +206,15 @@
       if (!c.ok) { showError(c.error); marks(def.checks.map(function () { return false; })); return; }
       gutter();
       var run = def.run || {};
-      var res = S.runFast(c.prog, { loops: run.loops || 3, inputs: run.inputs, inputAtStart: run.inputAtStart, maxMs: run.maxMs });
+      function fastOpts(o) {
+        o = o || {};
+        return { loops: o.loops || run.loops || 3, inputs: o.inputs || run.inputs, inputAtStart: run.inputAtStart, maxMs: run.maxMs,
+          buttons: btnPins, presses: o.presses || run.presses, untilMs: o.untilMs || run.untilMs };
+      }
+      var res = S.runFast(c.prog, fastOpts());
       out.textContent = res.out;
+      resetParts();
+      Object.keys(ledEls).forEach(function (p) { setLed(+p, res.levelAt(+p, res.time)); });
       if (res.warnings.indexOf("serial") >= 0) out.textContent += "[Nothing is shown: Serial.begin(9600); is missing in setup().]\n";
       var last = res.ledEvents.filter(function (e) { return e.pin === 13; }).pop();
       led.classList.toggle("on", !!(last && last.v));
@@ -183,7 +224,8 @@
         out: res.out, lines: res.out ? lines : [], code: ta.value, clean: S.stripComments(ta.value), nostr: S.stripStrings(ta.value),
         calls: c.prog.calls, funcs: Object.keys(c.prog.funcs), ledEvents: res.ledEvents,
         ledOn: res.ledEvents.filter(function (e) { return e.pin === 13 && e.v; }).length,
-        warnings: res.warnings, loops: res.loops, stuck: res.stuck
+        warnings: res.warnings, loops: res.loops, stuck: res.stuck, time: res.time, modes: res.modes,
+        levelAt: res.levelAt, onCount: res.onCount, pinEvents: res.pinEvents
       };
       /* run the student's code again with a change (e.g. another value), to test other cases */
       r.rerun = function (change, opts) {
@@ -192,7 +234,7 @@
         var c2 = S.compile(src);
         if (!c2.ok) return { error: c2.error, out: "", lines: [], ledOn: 0, ledEvents: [] };
         var o = opts || {};
-        var rr = S.runFast(c2.prog, { loops: o.loops || run.loops || 3, inputs: o.inputs || run.inputs, inputAtStart: run.inputAtStart, maxMs: run.maxMs });
+        var rr = S.runFast(c2.prog, fastOpts(o));
         rr.lines = rr.out ? norm(rr.out).split("\n").map(function (l) { return l.trim(); }) : [];
         rr.ledOn = rr.ledEvents.filter(function (e) { return e.pin === 13 && e.v; }).length;
         rr.ledLast = (rr.ledEvents.filter(function (e) { return e.pin === 13; }).pop() || { v: 0 }).v;

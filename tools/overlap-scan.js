@@ -27,7 +27,8 @@
     "arduino/1-3-making-decisions.html",
     "arduino/1-4-loops.html",
     "arduino/1-5-type-to-your-board.html",
-    "arduino/1-6-your-own-functions.html"
+    "arduino/1-6-your-own-functions.html",
+    "arduino/2-1-first-led-circuit.html"
   ];
   const WIDTHS = [900, 375];
   const root = location.origin + "/";

@@ -327,3 +327,16 @@ body.paged .toc { margin-bottom: 14px; }
 .editor .code-wrap textarea { position: relative; display: block; width: 100%; color: transparent; background: transparent; caret-color: var(--marker); -webkit-text-fill-color: transparent; }
 .editor .code-wrap textarea::selection { background: rgba(125, 207, 255, 0.35); -webkit-text-fill-color: transparent; }
 .editor .hl .k { color: #FF9E64; } .editor .hl .f { color: #7DCFFF; } .editor .hl .s { color: #9ECE6A; } .editor .hl .n { color: #E0AF68; } .editor .hl .c { color: #8B98A9; font-style: italic; }
+/* parts on the virtual board (tasks with LEDs and buttons) */
+.board-parts { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; padding: 12px; background: #F4F1EA; border: 1.5px solid #C9C2B3; border-radius: 12px; }
+.vled, .vbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 92px; font: inherit; }
+.vled i { --b: 0; width: 34px; height: 34px; border-radius: 50% 50% 46% 46%; background: color-mix(in srgb, var(--c) calc(35% + var(--b) * 65%), #3B4656); border: 2px solid #1B2A41;
+  box-shadow: 0 0 calc(var(--b) * 22px) calc(var(--b) * 6px) var(--c); transition: background .05s, box-shadow .05s; }
+.vled { --b: 0; }
+.vled i { --b: inherit; }
+.vled small, .vbtn small { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); text-align: center; }
+.vbtn { background: none; border: 0; cursor: pointer; padding: 0; touch-action: none; user-select: none; }
+.vbtn i { width: 40px; height: 40px; border-radius: 8px; background: #B8C2CF; border: 2px solid #1B2A41; display: grid; place-items: center; }
+.vbtn i::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: #1B2A41; box-shadow: 0 3px 0 #000; }
+.vbtn.down i::after { transform: translateY(2px); box-shadow: none; background: var(--amp); }
+@media (prefers-reduced-motion: reduce) { .vled i { transition: none; } }

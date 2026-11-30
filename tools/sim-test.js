@@ -47,3 +47,17 @@ t("typoVarBranch", `int t = 10; void setup(){ Serial.begin(9600); if (t > 50) { 
 t("scopeLoopVar", `void setup(){ Serial.begin(9600); for (int i=0;i<2;i++){} Serial.println(i); } void loop(){}`);
 t("argcount", `void f(int n){} void setup(){ f(); } void loop(){}`);
 t("forcomma2", `void setup(){ for (int i = 1, i <= 3, i++) { } } void loop(){}`);
+// Part 2: LEDs, PWM and buttons
+function tb(name, src, opts, show) {
+  const c = S.compile(src);
+  if (!c.ok) { console.log(name, "COMPILE ERR", c.error.line, c.error.msg); return; }
+  const r = S.runFast(c.prog, opts || {});
+  console.log(name, JSON.stringify(r.out).slice(0, 120), r.error ? "ERR " + r.error.msg : "", r.warnings.join(","), show ? show(r) : "");
+}
+tb("blink9", `void setup(){ pinMode(9, OUTPUT);} void loop(){ digitalWrite(9, HIGH); delay(500); digitalWrite(9, LOW); delay(500);}`, {loops:3}, r => "on9=" + r.onCount(9) + " at600=" + r.levelAt(9, 600));
+tb("fade", `void setup(){ pinMode(9, OUTPUT);} void loop(){ for(int b=0;b<=255;b+=51){ analogWrite(9,b); delay(10);} }`, {loops:1}, r => "levels=" + r.pinEvents(9).map(e=>e.level).join(","));
+tb("pwm8", `void setup(){ pinMode(8, OUTPUT); analogWrite(8, 100);} void loop(){}`, {loops:1}, r => "level8=" + r.levelAt(8, 10));
+tb("button", `void setup(){ Serial.begin(9600); pinMode(2, INPUT_PULLUP); pinMode(9, OUTPUT);} void loop(){ if (digitalRead(2) == LOW) { digitalWrite(9, HIGH);} else { digitalWrite(9, LOW);} }`, {buttons:[2], presses:[{pin:2, at:100, dur:200}], untilMs:500}, r => "on9=" + r.onCount(9) + " at150=" + r.levelAt(9,150) + " at400=" + r.levelAt(9,400));
+tb("countBounce", `int count=0; int last=HIGH; void setup(){ Serial.begin(9600); pinMode(2, INPUT_PULLUP);} void loop(){ int now = digitalRead(2); if (last == HIGH && now == LOW) { count++; Serial.println(count);} last = now; }`, {buttons:[2], presses:[{pin:2, at:100, dur:300, bounce:true}], untilMs:600});
+tb("countDebounce", `int count=0; int last=HIGH; void setup(){ Serial.begin(9600); pinMode(2, INPUT_PULLUP);} void loop(){ int now = digitalRead(2); if (last == HIGH && now == LOW) { count++; Serial.println(count); delay(50);} last = now; }`, {buttons:[2], presses:[{pin:2, at:100, dur:300, bounce:true},{pin:2, at:800, dur:300, bounce:true}], untilMs:1400});
+tb("floating", `void setup(){ Serial.begin(9600); pinMode(2, INPUT);} void loop(){ Serial.print(digitalRead(2)); delay(10);}`, {loops:8});

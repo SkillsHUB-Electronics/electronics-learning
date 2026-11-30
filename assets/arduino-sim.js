@@ -395,11 +395,31 @@
     this.time = 0; this.steps = 0; this.depth = 0;
     this.out = ""; this.inBuf = "";
     this.serialOn = false; this.warned = {};
-    this.pins = {}; this.modes = {}; this.ledEvents = []; this.warnings = [];
+    this.pins = {}; this.modes = {}; this.ledEvents = []; this.warnings = []; this.pwm = {};
+    /* buttons: pins with a push button connected. Live: this.buttons[pin] = true while pressed.
+       Checks: opts.presses = [{ pin, at (ms), dur (ms), bounce (true = contacts bounce for 4 ms) }] */
+    this.buttons = {};
+    (this.opts.buttons || []).forEach(function (p) { this.buttons[p] = false; }, this);
+    this.presses = this.opts.presses || null;
     this.rng = mulberry(this.opts.seed || 12345);
     this.globals = { vars: {}, parent: null };
   }
   Machine.prototype = {
+    buttonAt: function (pin) {
+      if (this.presses) {
+        var list = this.presses.filter(function (p) { return p.pin === pin; });
+        if (!list.length) return Object.prototype.hasOwnProperty.call(this.buttons, pin) ? this.buttons[pin] : null;
+        var t = this.time;
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i], end = p.at + p.dur;
+          if (p.bounce && t >= p.at && t < p.at + 5) return Math.floor(t - p.at) % 2 === 0;
+          if (p.bounce && t >= end && t < end + 5) return Math.floor(t - end) % 2 === 1;
+          if (t >= p.at && t < end) return true;
+        }
+        return false;
+      }
+      return Object.prototype.hasOwnProperty.call(this.buttons, pin) ? this.buttons[pin] : null;
+    },
     emit: function (s) {
       if (!this.serialOn) {
         if (!this.warned.serial) { this.warned.serial = true; this.warnings.push("serial"); if (this.opts.onNote) this.opts.onNote("Nothing is shown: Serial.begin(9600); is missing in setup()."); }
@@ -658,16 +678,46 @@
           need(2);
           var pin = args[0].v, on = args[1].v ? 1 : 0;
           if (this.modes[pin] !== 1 && !this.warned["mode" + pin]) { this.warned["mode" + pin] = true; this.warnings.push("pinMode" + pin); if (this.opts.onNote) this.opts.onNote("Tip: pinMode(" + (pin === 13 ? "LED_BUILTIN" : pin) + ", OUTPUT); is missing in setup(). On a real board the light would be very dim."); }
-          if (this.pins[pin] !== on) {
+          if (this.pins[pin] !== on || this.pwm[pin] !== undefined) {
             this.pins[pin] = on;
-            this.ledEvents.push({ t: this.time, pin: pin, v: on });
+            delete this.pwm[pin];
+            this.ledEvents.push({ t: this.time, pin: pin, v: on, level: on ? 255 : 0 });
             if (pin === 13 && this.opts.onLed) this.opts.onLed(!!on);
+            if (this.opts.onPin) this.opts.onPin(pin, on ? 255 : 0);
           }
           return undefined;
         }
-        case "digitalRead": need(1); return V("int", this.pins[args[0].v] !== undefined ? this.pins[args[0].v] : (this.modes[args[0].v] === 2 ? 1 : 0));
+        case "digitalRead": {
+          need(1);
+          var rp = args[0].v, md = this.modes[rp];
+          if (md === 1) return V("int", this.pins[rp] || 0);              // reading an output pin: its own value
+          var pressed = this.buttonAt(rp);
+          if (pressed === null) {                                         // nothing connected
+            if (md === 2) return V("int", 1);
+            if (!this.warned["float" + rp]) { this.warned["float" + rp] = true; this.warnings.push("float" + rp); }
+            return V("int", Math.random() < 0.5 ? 1 : 0);                 // a loose input reads random values
+          }
+          if (md === 2) return V("int", pressed ? 0 : 1);                 // INPUT_PULLUP: button to GND, pressed = LOW
+          if (md === undefined && !this.warned["nomode" + rp]) { this.warned["nomode" + rp] = true; this.warnings.push("nomode" + rp); }
+          return V("int", pressed ? 1 : 0);                               // INPUT with a pull-down resistor: pressed = HIGH
+        }
         case "analogRead": need(1); return V("int", 300 + Math.floor(Math.random() * 400));
-        case "analogWrite": need(2); this.pins[args[0].v] = args[1].v; return undefined;
+        case "analogWrite": {
+          need(2);
+          var ap = args[0].v, lv = Math.max(0, Math.min(255, args[1].v));
+          if ([3, 5, 6, 9, 10, 11].indexOf(ap) < 0) {
+            if (!this.warned["pwm" + ap]) { this.warned["pwm" + ap] = true; this.warnings.push("pwm" + ap); if (this.opts.onNote) this.opts.onNote("Pin " + ap + " has no ~, so analogWrite can only switch it fully on (128 or more) or off."); }
+            lv = lv >= 128 ? 255 : 0;
+          }
+          if (this.modes[ap] !== 1 && !this.warned["mode" + ap]) { this.warned["mode" + ap] = true; this.warnings.push("pinMode" + ap); }
+          if (this.pwm[ap] !== lv) {
+            this.pwm[ap] = lv; this.pins[ap] = lv > 0 ? 1 : 0;
+            this.ledEvents.push({ t: this.time, pin: ap, v: lv > 0 ? 1 : 0, level: lv });
+            if (this.opts.onPin) this.opts.onPin(ap, lv);
+            if (ap === 13 && this.opts.onLed) this.opts.onLed(lv > 0);
+          }
+          return undefined;
+        }
         case "randomSeed": need(1); this.rng = mulberry(args[0].v | 0); return undefined;
         case "random": {
           need(1);
@@ -767,8 +817,9 @@
   /* Fast run for checking: virtual time, inputs typed one after another. */
   function runFast(prog, o) {
     o = o || {};
-    var m = new Machine(prog, { seed: o.seed });
-    var gen = m.run(), loops = 0, maxLoops = o.loops || 5, maxSteps = o.maxSteps || 300000, maxMs = o.maxMs || 120000;
+    var m = new Machine(prog, { seed: o.seed, buttons: o.buttons, presses: o.presses });
+    var gen = m.run(), loops = 0, maxLoops = o.loops || 5, maxSteps = o.maxSteps || 300000 + (o.untilMs || 0) * 200, maxMs = o.maxMs || Math.max(120000, (o.untilMs || 0) + 1000);
+    var until = o.untilMs || 0;
     var inputs = (o.inputs || []).slice(), lastIn = -1e9, res = { error: null, timedOut: false, stuck: false };
     try {
       for (;;) {
@@ -779,21 +830,26 @@
         if (r.done) break;
         if (r.value.loopEnd) {
           loops++;
-          if (loops >= maxLoops && !inputs.length && !m.inBuf.length) break;
-          if (loops > maxLoops + 20000) break;
+          if (loops >= maxLoops && !inputs.length && !m.inBuf.length && m.time >= until) break;
+          if (loops > maxLoops + 20000 + until) break;
         }
         if (m.steps > maxSteps) { res.stuck = true; break; }
         if (m.time > maxMs) { res.timedOut = true; break; }
       }
     } catch (e) { res.error = errOf(e); }
     res.out = m.out; res.loops = loops; res.time = m.time; res.ledEvents = m.ledEvents; res.warnings = m.warnings; res.steps = m.steps;
+    res.pins = m.pins; res.pwm = m.pwm; res.modes = m.modes;
+    /* helpers for checks */
+    res.pinEvents = function (pin) { return m.ledEvents.filter(function (e) { return e.pin === pin; }); };
+    res.levelAt = function (pin, t) { var v = 0; m.ledEvents.forEach(function (e) { if (e.pin === pin && e.t <= t) v = e.level !== undefined ? e.level : (e.v ? 255 : 0); }); return v; };
+    res.onCount = function (pin) { return m.ledEvents.filter(function (e) { return e.pin === pin && e.v; }).length; };
     return res;
   }
 
   /* Real-time run: delays are real (up to a speed factor), output streamed. */
   function runLive(prog, o) {
     o = o || {};
-    var m = new Machine(prog, { onOut: o.onOut, onLed: o.onLed, onNote: o.onNote, seed: Date.now() & 0xffff });
+    var m = new Machine(prog, { onOut: o.onOut, onLed: o.onLed, onNote: o.onNote, onPin: o.onPin, buttons: o.buttons, seed: Date.now() & 0xffff });
     var gen = m.run(), stopped = false, timer = null, quietLoops = 0, started = Date.now(), maxSec = o.maxSeconds || 120;
     function finish(err, why) { stopped = true; clearTimeout(timer); if (o.onEnd) o.onEnd(err ? errOf(err) : null, why); }
     function step() {
@@ -806,7 +862,7 @@
           if (r.done) { finish(null, "done"); return; }
           var v = r.value;
           if (v.delay !== undefined) { quietLoops = 0; timer = setTimeout(step, Math.max(0, v.delay / (o.speed || 1))); return; }
-          if (v.loopEnd) { if (++quietLoops % 50 === 0) { timer = setTimeout(step, 10); return; } }
+          if (v.loopEnd) { if (++quietLoops % 20 === 0) { timer = setTimeout(step, 20); return; } }   // about 1 ms per loop(), like a real board that is busy
           if (v.tick) { timer = setTimeout(step, 0); return; }
         }
         timer = setTimeout(step, 0);
@@ -816,6 +872,7 @@
     return {
       stop: function () { if (!stopped) finish(null, "stopped"); },
       send: function (txt) { m.inBuf += txt; },
+      setButton: function (pin, pressed) { m.buttons[pin] = !!pressed; },
       machine: m
     };
   }
