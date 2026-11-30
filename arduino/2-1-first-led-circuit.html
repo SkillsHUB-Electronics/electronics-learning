@@ -36,19 +36,30 @@
     </div>
     <div class="hero-art" aria-hidden="true">
       <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
-        <rect x="20" y="40" width="110" height="140" rx="8" fill="#00878F"/>
-        <rect x="40" y="44" width="80" height="10" fill="#1B2A41"/>
-        <text x="75" y="120" font-size="16" fill="#fff" text-anchor="middle" font-weight="800">UNO</text>
-        <path d="M100 49 V20 H210 V80" stroke="#D9621E" stroke-width="4" fill="none"/>
-        <rect x="160" y="70" width="170" height="120" rx="6" fill="#F4F1EA" stroke="#C9C2B3"/>
-        <rect x="200" y="74" width="40" height="14" rx="4" fill="#E8D3A8" stroke="#8C6D3A"/>
-        <rect x="210" y="74" width="4" height="14" fill="#C62F2F"/><rect x="218" y="74" width="4" height="14" fill="#C62F2F"/><rect x="226" y="74" width="4" height="14" fill="#7A4B1C"/>
-        <path d="M240 81 H262" stroke="#8C99AB" stroke-width="3"/>
-        <circle cx="275" cy="110" r="22" fill="#E2412E" opacity="0.25"/>
-        <path d="M262 81 V125 M288 81 V118" stroke="#8C99AB" stroke-width="3"/>
-        <path d="M263 112 a12 12 0 0 1 24 0 V125 H263 Z" fill="#E2412E"/>
-        <path d="M288 140 V170 H180 V190" stroke="#1B2A41" stroke-width="4" fill="none"/>
-        <text x="245" y="208" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle">pin 9 → resistor → LED → GND</text>
+        <!-- board with two labelled header pins -->
+        <rect x="14" y="50" width="122" height="130" rx="8" fill="#00878F"/>
+        <rect x="28" y="50" width="94" height="12" fill="#1B2A41"/>
+        <rect x="36" y="52" width="8" height="8" fill="#D9B54A"/><rect x="106" y="52" width="8" height="8" fill="#D9B54A"/>
+        <text x="40" y="78" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">GND</text>
+        <text x="110" y="78" font-size="11" fill="#FFE45C" text-anchor="middle" font-weight="700">~9</text>
+        <text x="75" y="140" font-size="16" fill="#fff" text-anchor="middle" font-weight="800">UNO</text>
+        <!-- breadboard -->
+        <rect x="166" y="60" width="140" height="120" rx="6" fill="#F4F1EA" stroke="#C9C2B3"/>
+        <!-- LED: dome on top, legs going down; long leg (+) left -->
+        <circle cx="268" cy="108" r="24" fill="#E2412E" opacity="0.25"/>
+        <path d="M254 110 a14 14 0 0 1 28 0 V126 H254 Z" fill="#E2412E" stroke="#1B2A41" stroke-width="1.5"/>
+        <path d="M260 126 V152 M276 126 V146" stroke="#8C99AB" stroke-width="3"/>
+        <text x="252" y="164" font-size="10" fill="#C62F2F" font-weight="700" text-anchor="end">+</text>
+        <text x="282" y="160" font-size="11" fill="#2563C9" font-weight="700">−</text>
+        <!-- resistor from the orange wire to the LED + leg -->
+        <path d="M196 152 H206 M238 152 H260" stroke="#8C99AB" stroke-width="3"/>
+        <rect x="206" y="145" width="32" height="14" rx="5" fill="#E8D3A8" stroke="#8C6D3A"/>
+        <rect x="213" y="145" width="3" height="14" fill="#C62F2F"/><rect x="220" y="145" width="3" height="14" fill="#C62F2F"/><rect x="227" y="145" width="3" height="14" fill="#7A4B1C"/>
+        <!-- wires: orange pin 9 → resistor; black LED − leg → back to GND -->
+        <path d="M110 52 V32 H196 V152" stroke="#D9621E" stroke-width="4" fill="none" stroke-linejoin="round"/>
+        <path d="M276 146 H296 V16 H40 V52" stroke="#1B2A41" stroke-width="4" fill="none" stroke-linejoin="round"/>
+        <circle cx="196" cy="152" r="3.5" fill="#D9621E"/><circle cx="276" cy="146" r="3.5" fill="#1B2A41"/>
+        <text x="170" y="206" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle">pin 9 → 220 Ω → LED → GND</text>
       </svg>
     </div>
   </header>
