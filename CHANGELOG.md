@@ -5,6 +5,7 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- `LICENSE`: CC BY-NC 4.0 (free for non-commercial teaching, with credit). Noted in README and on the dashboard footer.
 - Claude Code skills in `.claude/skills/`: `new-lesson`, `check-site`, `publish-site`.
 - `templates/lesson-template.html`: skeleton for new lessons with every required section.
 - `tools/check_site.py` (missing links/anchors, unlinked web addresses, TODO, menu vs parts) and `tools/overlap-scan.js` (layout check at 900 px and 375 px).

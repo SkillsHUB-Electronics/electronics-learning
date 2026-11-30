@@ -59,3 +59,7 @@ CLAUDE.md         conventions for editing (also used by Claude Code)
 
 With Claude Code, the skills in `.claude/skills/` do these steps for you (`new-lesson`, `check-site`, `publish-site`).
 See `CLAUDE.md` for the full rules (simple English, clickable links, no overlapping text, phone checks).
+
+## License
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): teachers and students may use, share and adapt these lessons
+for non-commercial teaching, with credit to "Electronics Learning by SkillsHUB Electronics". See `LICENSE`.
