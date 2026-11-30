@@ -397,7 +397,8 @@
     this.serialOn = false; this.warned = {};
     this.pins = {}; this.modes = {}; this.ledEvents = []; this.warnings = []; this.pwm = {};
     /* buttons: pins with a push button connected. Live: this.buttons[pin] = true while pressed.
-       Checks: opts.presses = [{ pin, at (ms), dur (ms), bounce (true = contacts bounce for 4 ms) }] */
+       Checks: opts.presses = [{ pin, at (ms), dur (ms), bounce (true = contacts bounce for 4 ms) }]
+       Buttons are wired from the pin to GND (as in the course): INPUT_PULLUP reads pressed = LOW. */
     this.buttons = {};
     (this.opts.buttons || []).forEach(function (p) { this.buttons[p] = false; }, this);
     this.presses = this.opts.presses || null;
@@ -698,8 +699,9 @@
             return V("int", Math.random() < 0.5 ? 1 : 0);                 // a loose input reads random values
           }
           if (md === 2) return V("int", pressed ? 0 : 1);                 // INPUT_PULLUP: button to GND, pressed = LOW
-          if (md === undefined && !this.warned["nomode" + rp]) { this.warned["nomode" + rp] = true; this.warnings.push("nomode" + rp); }
-          return V("int", pressed ? 1 : 0);                               // INPUT with a pull-down resistor: pressed = HIGH
+          // INPUT without pull-up: the course wires buttons to GND, so pressed = LOW and released = floating (random)
+          if (!this.warned["float" + rp]) { this.warned["float" + rp] = true; this.warnings.push("float" + rp); if (this.opts.onNote) this.opts.onNote("Pin " + rp + " is floating when the button is not pressed: use INPUT_PULLUP."); }
+          return V("int", pressed ? 0 : (Math.random() < 0.5 ? 1 : 0));
         }
         case "analogRead": need(1); return V("int", 300 + Math.floor(Math.random() * 400));
         case "analogWrite": {

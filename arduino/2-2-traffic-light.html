@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Traffic Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tl-lab { display: grid; grid-template-columns: 160px 1fr; gap: 18px; align-items: center; }
+  .tl-steps { list-style: none; padding: 0; margin: 0; }
+  .tl-steps li { padding: 6px 10px; border-radius: 8px; margin: 4px 0; border: 1.5px solid var(--line); background: #fff; }
+  .tl-steps li.now { border-color: var(--ink); background: #FFFBE0; font-weight: 700; }
+  @media (max-width: 600px) { .tl-lab { grid-template-columns: 1fr; justify-items: center; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 2</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 2.2</span>
+      <h1>Many LEDs: a traffic light</h1>
+      <p>Three LEDs, three pins. You build a <mark>traffic light</mark> that changes from green to yellow to red, and a running light that uses a <mark>for loop</mark> to move along the LEDs.</p>
+      <ul class="meta"><li>About 45 minutes</li><li>Kit or Tinkercad</li><li>3 LEDs + 3 × 220 Ω</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="130" y="16" width="80" height="190" rx="14" fill="#1B2A41"/>
+        <circle cx="170" cy="56" r="24" fill="#5A2020"/>
+        <circle cx="170" cy="112" r="24" fill="#5A4A10"/>
+        <circle cx="170" cy="168" r="24" fill="#1E8C5A"/><circle cx="170" cy="168" r="34" fill="#1E8C5A" opacity="0.25"/>
+        <text x="60" y="60" font-size="14" font-weight="700" fill="#C62F2F" text-anchor="middle">pin 10</text>
+        <text x="60" y="116" font-size="14" font-weight="700" fill="#B8860B" text-anchor="middle">pin 9</text>
+        <text x="60" y="172" font-size="14" font-weight="700" fill="#1E8C5A" text-anchor="middle">pin 8</text>
+        <text x="275" y="116" font-size="14" font-weight="700" fill="#1B2A41" text-anchor="middle">GO!</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#build">1. Build three LEDs</a></li>
+      <li><a href="#traffic">2. Traffic light</a></li>
+      <li><a href="#running">3. Running light</a></li>
+      <li><a href="#tinkercad">4. In Tinkercad</a></li>
+      <li><a href="#test">Test project</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>3 LEDs</b><span>Red, yellow and green.</span></div>
+      <div><b>3 resistors, 220 Ω</b><span>One for each LED (red, red, brown).</span></div>
+      <div><b>Breadboard + 7 jumper wires</b><span>Three for the pins, four for GND.</span></div>
+      <div><b>Done Lesson 2.1?</b><span>This is the same circuit, three times. See <a href="2-1-first-led-circuit.html">Lesson 2.1</a>.</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Sequence</strong> – steps in a fixed order, like green → yellow → red</li>
+      <li><strong>Branch</strong> – one path of a circuit. Here each LED has its own branch</li>
+      <li><strong>Running light</strong> – lights that switch on one after another, so the light seems to move</li>
+      <li><strong>Common GND</strong> – all branches share the same GND</li>
+    </ul>
+  </section>
+
+  <section class="part" id="build">
+    <span class="part-num">Part 1</span>
+    <h2>Build three LEDs</h2>
+    <p class="lead">Each LED gets <mark>its own pin and its own resistor</mark>. All three share the GND rail.</p>
+    <figure style="max-width:600px">
+      <svg viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic: pin 10 to a 220 ohm resistor and the red LED, pin 9 to a resistor and the yellow LED, pin 8 to a resistor and the green LED; all LEDs go to a common GND">
+        <rect width="460" height="260" fill="#fff"/>
+        <rect x="20" y="30" width="90" height="220" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="65" y="148" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="104" y="64">10</text><text x="104" y="124">9</text><text x="104" y="184">8</text><text x="104" y="239">GND</text></g>
+        <g stroke="#1B2A41" stroke-width="3" fill="none">
+          <path d="M110 60 H160 M210 60 H290 M314 60 H380"/>
+          <path d="M110 120 H160 M210 120 H290 M314 120 H380"/>
+          <path d="M110 180 H160 M210 180 H290 M314 180 H380"/>
+          <path d="M380 60 V235 H110"/>
+        </g>
+        <g fill="#fff" stroke="#1B2A41" stroke-width="3"><rect x="160" y="50" width="50" height="20"/><rect x="160" y="110" width="50" height="20"/><rect x="160" y="170" width="50" height="20"/></g>
+        <g font-size="11" fill="#4A5A72" text-anchor="middle"><text x="185" y="44">R1 220 Ω</text><text x="185" y="104">R2 220 Ω</text><text x="185" y="164">R3 220 Ω</text></g>
+        <g stroke="#1B2A41" stroke-width="3"><path d="M290 48 V72 L314 60 Z" fill="#FBE6E6"/><line x1="314" y1="46" x2="314" y2="74"/>
+          <path d="M290 108 V132 L314 120 Z" fill="#FFF4C2"/><line x1="314" y1="106" x2="314" y2="134"/>
+          <path d="M290 168 V192 L314 180 Z" fill="#E3F4EB"/><line x1="314" y1="166" x2="314" y2="194"/></g>
+        <g font-size="11" font-weight="700" text-anchor="middle"><text x="302" y="94" fill="#C62F2F">red</text><text x="302" y="154" fill="#B8860B">yellow</text><text x="302" y="214" fill="#1E8C5A">green</text></g>
+        <g fill="#1B2A41"><circle cx="380" cy="120" r="4"/><circle cx="380" cy="180" r="4"/></g>
+        <text x="420" y="150" font-size="11" fill="#4A5A72" text-anchor="middle">common</text><text x="420" y="164" font-size="11" fill="#4A5A72" text-anchor="middle">GND</text>
+      </svg>
+      <figcaption>Schematic: three branches, one for each LED.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 780 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring: pin 10 to column 2, pin 9 to column 9, pin 8 to column 16. Resistors from column 2 to 5, 9 to 12 and 16 to 19. LEDs: red long leg column 5, yellow long leg column 12, green long leg column 19. Short legs in columns 6, 13 and 20 are wired to the minus rail. Board GND to the minus rail.">
+        <rect width="780" height="320" fill="#fff"/>
+        <rect x="10" y="40" width="200" height="250" rx="10" fill="#00878F"/>
+        <rect x="44" y="40" width="148" height="16" fill="#1B2A41"/>
+        <g fill="#D9B54A"><rect x="52" y="44" width="8" height="8"/><rect x="72" y="44" width="8" height="8"/><rect x="92" y="44" width="8" height="8"/><rect x="112" y="44" width="8" height="8"/><rect x="132" y="44" width="8" height="8"/><rect x="152" y="44" width="8" height="8"/><rect x="172" y="44" width="8" height="8"/></g>
+        <g font-size="9" fill="#fff" text-anchor="middle" font-weight="700"><text x="56" y="70">GND</text><text x="76" y="70">13</text><text x="96" y="70">12</text><text x="116" y="70">~11</text><text x="136" y="70">~10</text><text x="156" y="70">~9</text><text x="176" y="70">8</text></g>
+        <text x="110" y="180" font-size="22" fill="#fff" text-anchor="middle" font-weight="800">UNO</text>
+        <rect x="250" y="40" width="520" height="250" rx="8" fill="#F4F1EA" stroke="#C9C2B3"/>
+        <line x1="262" y1="54" x2="758" y2="54" stroke="#2563C9" stroke-width="2"/>
+        <g fill="#3B4656" id="bbHoles"></g>
+        <g font-size="10" fill="#6B6455" text-anchor="middle"><text x="258" y="114">a</text><text x="258" y="154">c</text><text x="258" y="194">e</text></g>
+        <!-- resistors on row c -->
+        <g id="resistors"></g>
+        <!-- LEDs -->
+        <g id="leds"></g>
+        <!-- wires -->
+        <g fill="none" stroke-width="5" stroke-linejoin="round">
+          <path d="M136 44 V32 H290 V110" stroke="#C62F2F"/>
+          <path d="M156 44 V24 H430 V110" stroke="#D4A400"/>
+          <path d="M176 44 V16 H570 V110" stroke="#1E8C5A"/>
+          <path d="M370 110 V62 M510 110 V62 M650 110 V62" stroke="#1B2A41"/>
+          <path d="M56 44 V6 H740 V62" stroke="#1B2A41"/>
+        </g>
+        <g><circle cx="290" cy="110" r="5" fill="#C62F2F"/><circle cx="430" cy="110" r="5" fill="#D4A400"/><circle cx="570" cy="110" r="5" fill="#1E8C5A"/>
+          <g fill="#1B2A41"><circle cx="370" cy="110" r="5"/><circle cx="510" cy="110" r="5"/><circle cx="650" cy="110" r="5"/><circle cx="370" cy="62" r="5"/><circle cx="510" cy="62" r="5"/><circle cx="650" cy="62" r="5"/><circle cx="740" cy="62" r="5"/></g></g>
+        <g font-size="11" font-weight="700" fill="#6B6455" text-anchor="middle" paint-order="stroke" stroke="#F4F1EA" stroke-width="4">
+          <text x="290" y="96">2</text><text x="350" y="96">5</text><text x="384" y="84">6</text><text x="430" y="96">9</text><text x="490" y="96">12</text><text x="527" y="84">13</text><text x="570" y="96">16</text><text x="630" y="96">19</text><text x="667" y="84">20</text></g>
+      </svg>
+      <figcaption>Wiring diagram. Each group is the circuit from Lesson 2.1: wire → resistor → LED long leg; short leg → − rail.</figcaption>
+    </figure>
+    <div class="scroll"><table><thead><tr><th>LED</th><th>Pin wire to</th><th>Resistor</th><th>Long leg (+)</th><th>Short leg (−) wire to rail from</th></tr></thead><tbody>
+      <tr><td>red</td><td>pin 10 → 2a</td><td>2c – 5c</td><td>5e</td><td>6e … 6a → −</td></tr>
+      <tr><td>yellow</td><td>pin 9 → 9a</td><td>9c – 12c</td><td>12e</td><td>13e … 13a → −</td></tr>
+      <tr><td>green</td><td>pin 8 → 16a</td><td>16c – 19c</td><td>19e</td><td>20e … 20a → −</td></tr>
+      <tr><td colspan="5">And one black wire: board GND → − rail.</td></tr>
+    </tbody></table></div>
+    <div id="turn-build"></div>
+  </section>
+
+  <section class="part" id="traffic">
+    <span class="part-num">Part 2</span>
+    <h2>The traffic light sequence</h2>
+    <p class="lead">A traffic light goes <mark>green → yellow → red</mark>, and again. Only one light is on at a time. Before you switch the next light on, switch the old one off.</p>
+    <div class="lab">
+      <h3>Try it: watch the sequence</h3>
+      <div class="tl-lab">
+        <svg viewBox="0 0 120 300" width="120" role="img" aria-label="Traffic light">
+          <rect x="10" y="6" width="100" height="288" rx="18" fill="#1B2A41"/>
+          <circle id="tlR" cx="60" cy="56" r="34" fill="#5A2020"/>
+          <circle id="tlY" cx="60" cy="150" r="34" fill="#5A4A10"/>
+          <circle id="tlG" cx="60" cy="244" r="34" fill="#16402A"/>
+        </svg>
+        <div>
+          <ol class="tl-steps" id="tlSteps">
+            <li>Green on for 3 s → <b>GO</b></li>
+            <li>Green off, yellow on for 1 s → <b>SLOW</b></li>
+            <li>Yellow off, red on for 3 s → <b>STOP</b></li>
+            <li>Red off, start again</li>
+          </ol>
+          <div class="lab-row"><button type="button" class="btn go" id="tlPlay">▶ Play</button></div>
+        </div>
+      </div>
+    </div>
+<pre data-hl>
+// Lesson 2.2 - traffic light
+const int redPin = 10;
+const int yellowPin = 9;
+const int greenPin = 8;
+
+void setup() {
+  pinMode(redPin, OUTPUT);
+  pinMode(yellowPin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(greenPin, HIGH);   // GO
+  delay(3000);
+  digitalWrite(greenPin, LOW);
+  digitalWrite(yellowPin, HIGH);  // SLOW
+  delay(1000);
+  digitalWrite(yellowPin, LOW);
+  digitalWrite(redPin, HIGH);     // STOP
+  delay(3000);
+  digitalWrite(redPin, LOW);
+}
+</pre>
+    <p>Real traffic lights wait much longer. We use short times so you can test quickly.</p>
+    <div id="turn-traffic"></div>
+  </section>
+
+  <section class="part" id="running">
+    <span class="part-num">Part 3</span>
+    <h2>A running light with a for loop</h2>
+    <p class="lead">The LEDs are on pins 8, 9 and 10: numbers that follow each other. So a <code>for</code> loop can <mark>use the pin number as its counter</mark>.</p>
+<pre data-hl>
+// Lesson 2.2 - running light
+void setup() {
+  for (int pin = 8; pin <= 10; pin++) {
+    pinMode(pin, OUTPUT);       // all three pins at once
+  }
+}
+
+void loop() {
+  for (int pin = 8; pin <= 10; pin++) {
+    digitalWrite(pin, HIGH);    // this LED on
+    delay(200);
+    digitalWrite(pin, LOW);     // and off again
+  }
+}
+</pre>
+    <p>The light jumps green → yellow → red, and again. Try it with ▶ Run in the task below.</p>
+    <div id="turn-running"></div>
+  </section>
+
+  <section class="part" id="tinkercad">
+    <span class="part-num">Part 4</span>
+    <h2>Build it in Tinkercad</h2>
+    <ol class="steps">
+      <li>Start from your Lesson 2.1 circuit, or make a new <b>Circuit</b> with an Arduino Uno R3 and a Breadboard Small.</li>
+      <li>Add three <b>LEDs</b>. Click each LED and set its <b>Color</b>: red, yellow, green.</li>
+      <li>Add three <b>Resistors</b> and set each to <b>220 Ω</b>.</li>
+      <li>Wire them like the table in Part 1. Tip: colour each wire like its LED.</li>
+      <li>Paste the traffic light code and click <span class="ui">Start Simulation</span>.</li>
+    </ol>
+    <div class="note"><strong>Copy and paste parts</strong>In Tinkercad, select an LED and its resistor, press <kbd>Ctrl</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>V</kbd>. Then drag the copy to its place. Check that the legs land in the right columns.</div>
+    <div id="turn-tinker"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: traffic light with night mode</h2>
+    <p class="lead">Combine the traffic light with loops and functions. Build it in Tinkercad or on your board, then check it here.</p>
+    <div id="test-project"></div>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-2-2"></span></p>
+    <ul class="checklist" data-key="arduino-2-2">
+      <li><label><input type="checkbox"><span><span class="q">One LED never lights.</span><span class="fix">Test it alone: is it the right way round? Is its resistor in the same column as its long leg? Is its pin in <code>pinMode(..., OUTPUT)</code>?</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The wrong colour lights up.</span><span class="fix">The wires are swapped. Check: red = pin 10, yellow = pin 9, green = pin 8. Or change the numbers in the code.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Two lights are on together.</span><span class="fix">Switch the old light off (<code>LOW</code>) before you switch the new one on.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The running light skips an LED.</span><span class="fix">Check the loop: <code>pin &lt;= 10</code> includes 10, <code>pin &lt; 10</code> stops at 9.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">No LED works.</span><span class="fix">Is the board GND wire on the − rail? Is the rail split in the middle?</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. Why does each LED need its own resistor?</summary><div class="answer">Each branch needs its current limited. If they share one, the brightness changes when more LEDs are on.</div></details>
+    <details><summary>2. Why switch the old light off before the new one on?</summary><div class="answer">So only one light is on at a time, like a real traffic light.</div></details>
+    <details><summary>3. Which pins does <code>for (int pin = 8; pin &lt;= 10; pin++)</code> use?</summary><div class="answer">8, 9 and 10.</div></details>
+    <details><summary>4. How do you make the running light go the other way?</summary><div class="answer"><code>for (int pin = 10; pin &gt;= 8; pin--)</code></div></details>
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat"><tbody>
+        <tr><td>Each LED</td><td>own pin + own 220 Ω, all share GND</td></tr>
+        <tr><td>Sequence</td><td>old light LOW, new light HIGH, delay</td></tr>
+        <tr><td><code>for (int pin = 8; pin &lt;= 10; pin++)</code></td><td>Do something with pins 8, 9, 10</td></tr>
+        <tr><td><code>pin--</code></td><td>Count backwards: 10, 9, 8</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="2-1-first-led-circuit.html"><small>&larr; Previous lesson</small>2.1 Your first LED circuit</a>
+    <a class="next" href="2-3-dimming-with-pwm.html"><small>Next lesson &rarr;</small>2.3 Dimming with PWM</a>
+  </nav>
+  <footer>Arduino · Part 2 · Lesson 2.2</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function x(c) { return 270 + (c - 1) * 20; }
+  function el(tag, a, parent) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; }
+  var g = document.getElementById("bbHoles");
+  for (var c = 1; c <= 25; c++) { for (var r = 0; r < 5; r++) el("rect", { x: x(c) - 3, y: 107 + r * 20, width: 6, height: 6 }, g); if (c % 6 !== 0) el("rect", { x: x(c) - 3, y: 59, width: 6, height: 6 }, g); }
+  var rg = document.getElementById("resistors"), lg = document.getElementById("leds");
+  [[2, 5, "#E2412E"], [9, 12, "#F2C230"], [16, 19, "#2EB872"]].forEach(function (grp) {
+    var a = x(grp[0]), b = x(grp[1]);
+    el("line", { x1: a, y1: 150, x2: b, y2: 150, stroke: "#8C99AB", "stroke-width": 3 }, rg);
+    el("rect", { x: a + 14, y: 143, width: b - a - 28, height: 14, rx: 6, fill: "#E8D3A8", stroke: "#8C6D3A" }, rg);
+    el("circle", { cx: a, cy: 150, r: 4, fill: "#8C99AB" }, rg); el("circle", { cx: b, cy: 150, r: 4, fill: "#8C99AB" }, rg);
+    el("line", { x1: b, y1: 190, x2: b + 4, y2: 232, stroke: "#8C99AB", "stroke-width": 3 }, lg);
+    el("line", { x1: b + 20, y1: 190, x2: b + 16, y2: 226, stroke: "#8C99AB", "stroke-width": 3 }, lg);
+    el("path", { d: "M" + (b - 2) + " 236 a12 12 0 0 1 24 0 V258 H" + (b - 2) + " Z", fill: grp[2], stroke: "#1B2A41", "stroke-width": 1.5 }, lg);
+    el("circle", { cx: b, cy: 190, r: 4, fill: "#8C99AB" }, lg); el("circle", { cx: b + 20, cy: 190, r: 4, fill: "#8C99AB" }, lg);
+  });
+
+  /* traffic light demo */
+  var lamps = { R: ["tlR", "#E2412E", "#5A2020"], Y: ["tlY", "#F2C230", "#5A4A10"], G: ["tlG", "#2EB872", "#16402A"] };
+  function set(k, on) { document.getElementById(lamps[k][0]).setAttribute("fill", on ? lamps[k][1] : lamps[k][2]); }
+  var steps = document.querySelectorAll("#tlSteps li"), timer = null, playing = false;
+  function mark(i) { steps.forEach(function (s, j) { s.classList.toggle("now", j === i); }); }
+  var seq = [[0, "G", 1500], [1, "Y", 700], [2, "R", 1500], [3, "", 400]];
+  function run(i) {
+    if (!playing) return;
+    var s = seq[i % seq.length];
+    set("R", false); set("Y", false); set("G", false);
+    if (s[1]) set(s[1], true);
+    mark(s[0]);
+    timer = setTimeout(function () { run(i + 1); }, s[2]);
+  }
+  document.getElementById("tlPlay").addEventListener("click", function () {
+    playing = !playing;
+    this.textContent = playing ? "■ Stop" : "▶ Play";
+    this.className = playing ? "btn stop" : "btn go";
+    clearTimeout(timer);
+    if (playing) run(0); else { set("R", false); set("Y", false); set("G", false); mark(-1); }
+  });
+})();
+</script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  var LEDS = [{ type: "led", pin: 10, color: "#E2412E", label: "red" }, { type: "led", pin: 9, color: "#F2C230", label: "yellow" }, { type: "led", pin: 8, color: "#2EB872", label: "green" }];
+  var PINS = [10, 9, 8];
+  function near(a, b) { return Math.abs(a - b) <= 3; }
+  /* the light pattern over time: [{t, s: "100"}] with s = red, yellow, green (1 = on) */
+  function timeline(r) {
+    var ts = [];
+    PINS.forEach(function (p) { r.pinEvents(p).forEach(function (e) { if (ts.indexOf(e.t) < 0) ts.push(e.t); }); });
+    ts.sort(function (a, b) { return a - b; });
+    var out = [];
+    ts.forEach(function (t) { var s = PINS.map(function (p) { return r.levelAt(p, t) > 0 ? 1 : 0; }).join(""); if (!out.length || out[out.length - 1].s !== s) out.push({ t: t, s: s }); });
+    return out;
+  }
+  var NAME = { "100": "red", "010": "yellow", "001": "green", "000": "all off", "111": "all on" };
+  function nm(s) { return NAME[s] || ["red", "yellow", "green"].filter(function (n, i) { return s[i] === "1"; }).join(" + "); }
+  function show(tl) { return tl.slice(0, 8).map(function (x) { return nm(x.s); }).join(" → "); }
+  function modes(pins) { return function (r) { var miss = pins.filter(function (p) { return r.modes[p] !== 1; }); return !miss.length || "pinMode(…, OUTPUT) is missing for pin " + miss.join(", ") + "."; }; }
+  /* check that the pattern (list of [state, ms]) appears from the start */
+  function pattern(expect, label) {
+    return function (r) {
+      var tl = timeline(r).filter(function (x) { return x.s !== "000"; });
+      for (var i = 0; i < expect.length; i++) {
+        if (!tl[i] || tl[i].s !== expect[i][0]) return "Expected " + expect.map(function (e) { return nm(e[0]); }).join(" → ") + ", but got " + show(tl) + ".";
+        if (expect[i][1] && tl[i + 1] && !near(tl[i + 1].t - tl[i].t, expect[i][1])) return nm(expect[i][0]) + " is on for " + (tl[i + 1].t - tl[i].t) + " ms, not " + expect[i][1] + " ms.";
+      }
+      return true;
+    };
+  }
+  function oneAtATime(r) { return timeline(r).every(function (x) { return x.s.split("1").length - 1 <= 1; }) || "Sometimes two lights are on together. Switch the old one off first."; }
+
+  TaskKit.mount(document.getElementById("turn-build"), {
+    id: "arduino-2-2-turn-all", kind: "turn",
+    title: "Test all three LEDs",
+    html: "<p>Before you write the traffic light, test your wiring: switch on <b>red</b>, then also <b>yellow</b>, then also <b>green</b>, one second apart. At the end all three stay on.</p>",
+    parts: LEDS,
+    example: "red\nred + yellow\nred + yellow + green", exampleTitle: "What the LEDs do (one step per second):",
+    starter: "void setup() {\n  pinMode(10, OUTPUT);\n  pinMode(9, OUTPUT);\n  pinMode(8, OUTPUT);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["digitalWrite(10, HIGH); delay(1000); then pin 9, then pin 8.", "Do not switch any LED off."],
+    checks: [
+      { label: "All three pins are outputs", test: modes(PINS) },
+      { label: "Red, then yellow, then green switch on, 1 second apart", test: function (r) { var tl = timeline(r); var s = tl.map(function (x) { return x.s; }).join(","); return s === "100,110,111" && near(tl[1].t - tl[0].t, 1000) && near(tl[2].t - tl[1].t, 1000) || "Got: " + tl.map(function (x) { return x.s; }).join(" → ") + " (1 = on: red, yellow, green)."; } },
+      { label: "At the end all three are on", test: function (r) { return PINS.every(function (p) { return r.levelAt(p, r.time) > 0; }); } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-traffic"), {
+    id: "arduino-2-2-turn-traffic", kind: "turn",
+    title: "Traffic light with messages",
+    html: "<p>Write the traffic light (green 3 s, yellow 1 s, red 3 s) and print a message when each light goes on: <code>GO</code>, <code>SLOW</code>, <code>STOP</code>. Use names for the three pins.</p>",
+    parts: LEDS,
+    example: "GO\nSLOW\nSTOP\nGO\nSLOW\nSTOP\n...", exampleTitle: "Your output should look like this:",
+    starter: "const int redPin = 10;\nconst int yellowPin = 9;\nconst int greenPin = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 2 },
+    hints: ["Copy the traffic light code above, then add Serial.println(\"GO\"); after the green light goes on.", "Remember pinMode for all three pins."],
+    checks: [
+      { label: "Green 3 s → yellow 1 s → red 3 s", test: pattern([["001", 3000], ["010", 1000], ["100", 3000], ["001"]]) },
+      { label: "Only one light at a time", test: oneAtATime },
+      { label: "Prints GO, SLOW, STOP in order", test: function (r) { return r.lines.slice(0, 3).map(function (l) { return l.trim(); }).join(",") === "GO,SLOW,STOP" || "Your first lines: " + r.lines.slice(0, 3).join(", "); } },
+      { label: "Uses the pin names", test: function (r) { return /digitalWrite\s*\(\s*greenPin/.test(r.nostr) && /digitalWrite\s*\(\s*redPin/.test(r.nostr) || "Write digitalWrite(greenPin, ...) instead of the number."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-running"), {
+    id: "arduino-2-2-turn-knight", kind: "turn",
+    title: "Back and forth",
+    html: "<p>Make the light run <b>up and down</b>: 8, 9, 10, then 9, 8, then 9, 10 … Each LED is on for 200 ms. Use two <code>for</code> loops in loop(): one counting up, one counting down.</p>",
+    parts: LEDS,
+    example: "green → yellow → red → yellow → green → yellow → red …", exampleTitle: "What the LEDs do:",
+    starter: "void setup() {\n  for (int pin = 8; pin <= 10; pin++) {\n    pinMode(pin, OUTPUT);\n  }\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 3 },
+    hints: ["Up: for (int pin = 8; pin < 10; pin++) { ... } lights 8 and 9.", "Down: for (int pin = 10; pin > 8; pin--) { ... } lights 10 and 9.", "Together they make 8, 9, 10, 9, 8, 9, 10 … with no LED twice in a row."],
+    checks: [
+      { label: "The light goes up and then down again", test: function (r) { var s = timeline(r).filter(function (x) { return x.s !== "000"; }).map(function (x) { return x.s; }); var up = s.indexOf("100"); return up >= 0 && s[up + 1] === "010" && s.indexOf("001", up) > up || "Got: " + show(timeline(r).filter(function (x) { return x.s !== "000"; })) + "."; } },
+      { label: "Each LED is on for about 200 ms (the ends may be 400 ms)", test: function (r) { var tl = timeline(r); for (var i = 0; i + 1 < tl.length && i < 10; i++) { if (tl[i].s === "000") continue; var d = tl[i + 1].t - tl[i].t; if (!(near(d, 200) || near(d, 400))) return "One LED is on for " + d + " ms."; } return true; } },
+      { label: "Only one light at a time", test: oneAtATime },
+      { label: "Uses two for loops (one with <code>pin--</code>)", test: function (r) { return (r.nostr.match(/\bfor\s*\(/g) || []).length >= 3 && /--/.test(r.nostr) || "loop() needs a for loop up and a for loop down (pin--)."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-tinker"), {
+    id: "arduino-2-2-turn-func", kind: "turn",
+    title: "One function for every light",
+    html: "<p>Make a function <code>light(int pin, int ms)</code> that switches a pin on, waits <code>ms</code> milliseconds and switches it off. Then the traffic light in loop() is only three lines: green 3000, yellow 1000, red 3000.</p>",
+    parts: LEDS,
+    example: "green 3 s → yellow 1 s → red 3 s → …", exampleTitle: "What the LEDs do:",
+    starter: "void setup() {\n  pinMode(10, OUTPUT);\n  pinMode(9, OUTPUT);\n  pinMode(8, OUTPUT);\n}\n\nvoid loop() {\n  light(8, 3000);\n  light(9, 1000);\n  light(10, 3000);\n}\n\n// make light() here\n",
+    run: { loops: 2 },
+    hints: ["void light(int pin, int ms) { ... }", "Inside: digitalWrite(pin, HIGH); delay(ms); digitalWrite(pin, LOW);"],
+    checks: [
+      { label: "Green 3 s → yellow 1 s → red 3 s", test: pattern([["001", 3000], ["010", 1000], ["100", 3000], ["001"]]) },
+      { label: "Has <code>light(int pin, int ms)</code>", test: function (r) { return r.funcs.indexOf("light") >= 0 && /light\s*\(\s*int\s+\w+\s*,\s*int\s+\w+\s*\)/.test(r.nostr) || "Make void light(int pin, int ms) { ... }"; } },
+      { label: "Only 2 <code>digitalWrite</code> in the whole code", test: function (r) { return (r.calls.digitalWrite || 0) <= 2 || "Use digitalWrite only inside light()."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-2-2-test", kind: "project",
+    title: "Traffic light with night mode",
+    html: "<p>At night, traffic lights only blink yellow. Make your traffic light run its normal sequence <b>3 times</b> (green 3 s, yellow 1 s, red 3 s). Then it switches to <b>night mode</b>: only the yellow light blinks, 500 ms on and 500 ms off, forever.</p><p>Print <code>Cycle 1</code>, <code>Cycle 2</code>, <code>Cycle 3</code> at the start of each normal cycle, and <code>Night mode</code> once when night mode starts.</p>",
+    parts: LEDS,
+    example: "Cycle 1\nCycle 2\nCycle 3\nNight mode", exampleTitle: "The Serial Monitor must show exactly this:", exampleNote: "Tip: put the 3 cycles in setup() with a for loop, and the yellow blinking in loop().",
+    starter: "// Traffic light with night mode\nconst int redPin = 10;\nconst int yellowPin = 9;\nconst int greenPin = 8;\n\nvoid setup() {\n\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 4, untilMs: 24000 },
+    hints: ["In setup(): Serial.begin, the three pinModes, then for (int i = 1; i <= 3; i++) { ... }.", "Inside the for loop: print \"Cycle \" and i, then green, yellow, red like before.", "After the for loop: Serial.println(\"Night mode\");", "loop(): yellow HIGH, delay(500), LOW, delay(500)."],
+    checks: [
+      { label: "Prints Cycle 1, 2, 3 and then Night mode", test: h.outIs("Cycle 1\nCycle 2\nCycle 3\nNight mode") },
+      { label: "The normal sequence runs 3 times", test: function (r) { var s = timeline(r).filter(function (x) { return x.s !== "000"; }).map(function (x) { return x.s; }); var want = ["001", "010", "100", "001", "010", "100", "001", "010", "100"]; return want.every(function (w, i) { return s[i] === w; }) || "Got: " + show(timeline(r).filter(function (x) { return x.s !== "000"; })) + " …"; } },
+      { label: "Correct times: green 3 s, yellow 1 s, red 3 s", test: pattern([["001", 3000], ["010", 1000], ["100", 3000]]) },
+      { label: "Then only yellow blinks, 500 ms on / 500 ms off", test: function (r) { var ev = r.pinEvents(9).filter(function (e) { return e.t >= 21000; }); if (ev.length < 4) return "Yellow does not blink after the 3 cycles."; for (var i = 1; i < 4; i++) if (!near(ev[i].t - ev[i - 1].t, 500)) return "One yellow step lasts " + (ev[i].t - ev[i - 1].t) + " ms."; return r.onCount(8) === 3 && r.onCount(10) === 3 || "In night mode, green and red must stay off."; } },
+      { label: "Only one light at a time", test: oneAtATime },
+      { label: "Uses a <code>for</code> loop for the 3 cycles", test: h.codeHas(/\bfor\s*\(/) }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

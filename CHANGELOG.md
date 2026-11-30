@@ -5,6 +5,9 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- **Arduino Part 2 complete:** 2.2 Many LEDs: traffic light (night-mode test project), 2.3 Dimming with PWM (PWM lab, sunrise lamp),
+  2.4 Push button (pull-up lab, on/off switch), 2.5 Switch bouncing (oscilloscope demo, debounce with delay and with millis(), reliable switch).
+  Every lesson has schematic + wiring diagram + wire list, Tinkercad steps, a task per part and a test project.
 - **Arduino Part 2** started: Lesson 2.1 "Your first LED circuit" (LED and resistor lab, schematic with current-flow animation, wiring diagram with wire list, Tinkercad steps, 4 tasks + heartbeat test project).
 - Simulator: LEDs on any pin, PWM brightness (`analogWrite`, only on ~ pins), push buttons (`digitalRead`, `INPUT_PULLUP`), loose inputs read random values,
   and scripted button presses with contact bounce for checks. Task boxes can show LEDs and press-and-hold buttons (`parts`).
@@ -38,6 +41,7 @@ All notable changes to the Electronics Learning site. Newest first.
 - Shared `assets/style.css` and `assets/common.js`.
 
 ### Changed
+- Simulator: a button input without INPUT_PULLUP floats (random) when not pressed, like a real button wired to GND.
 - Lessons show one part per screen with Back/Next, a progress bar and "Show all parts".
 - Lesson 0.1 asks Windows or Mac first and hides the other system's steps.
 - Every web address is a clickable link that opens in a new tab.

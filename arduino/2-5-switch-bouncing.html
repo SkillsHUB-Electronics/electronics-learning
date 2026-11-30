@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Switch Bouncing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .scope { background: #10261A; border-radius: 12px; border: 2px solid #1B2A41; }
+  .scope-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+  .counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+  .counter { border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 14px; }
+  .counter b { display: block; font-size: 0.95rem; }
+  .counter span { font-size: 2rem; font-weight: 800; font-family: Consolas, monospace; }
+  .counter.bad span { color: var(--red); } .counter.good span { color: var(--farad); }
+  .bigpress { font: inherit; font-weight: 700; padding: 14px 24px; border-radius: 14px; border: 2px solid var(--ink); background: #fff; cursor: pointer; touch-action: none; user-select: none; }
+  .bigpress.down { background: var(--amp); color: #fff; }
+  .contacts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 2</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 2.5</span>
+      <h1>Switch bouncing</h1>
+      <p>You press a button once, but the board counts 3 presses. Why? The metal contacts inside <mark>bounce</mark>, like a ball. In this lesson you see the bounce and learn two ways to fix it, called <mark>debouncing</mark>.</p>
+      <ul class="meta"><li>About 45 minutes</li><li>Real board shows it best</li><li>Circuit from Lesson 2.4</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="20" width="320" height="180" rx="12" fill="#10261A"/>
+        <g stroke="#1F4A31" stroke-width="1"><path d="M10 60 H330 M10 110 H330 M10 160 H330 M90 20 V200 M170 20 V200 M250 20 V200"/></g>
+        <path d="M20 60 H110 V160 H118 V60 H124 V160 H132 V70 H136 V160 H320" stroke="#5BE37D" stroke-width="3" fill="none"/>
+        <text x="122" y="44" font-size="13" font-weight="700" fill="#FFE45C" text-anchor="middle">bounce!</text>
+        <text x="40" y="52" font-size="11" fill="#9ECE6A">HIGH</text><text x="270" y="152" font-size="11" fill="#9ECE6A">LOW</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#bounce">1. One press, many clicks</a></li>
+      <li><a href="#wait">2. Fix 1: wait 50 ms</a></li>
+      <li><a href="#timer">3. Fix 2: a millis() timer</a></li>
+      <li><a href="#real">4. Real boards and Tinkercad</a></li>
+      <li><a href="#test">Test project</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>The circuit from Lesson 2.4</b><span>Button on pin 2 (to GND), LED + 220 Ω on pin 9. See <a href="2-4-push-button.html#build">the wiring</a>.</span></div>
+      <div><b>A real board is best</b><span>Tinkercad buttons are perfect and never bounce (Part 4).</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Bounce</strong> – the contacts touch and jump apart a few times in the first milliseconds</li>
+      <li><strong>Millisecond (ms)</strong> – 1/1000 of a second</li>
+      <li><strong>Debounce</strong> – a trick in code that ignores the bouncing</li>
+      <li><strong>millis()</strong> – the number of milliseconds since the board started</li>
+      <li><strong>Blocking</strong> – code that stops everything while it waits, like <code>delay()</code></li>
+    </ul>
+  </section>
+
+  <section class="part" id="bounce">
+    <span class="part-num">Part 1</span>
+    <h2>One press, many clicks</h2>
+    <p class="lead">When you press a button, two pieces of metal hit each other. They <mark>bounce apart and touch again</mark> a few times, all in about 1 to 5 ms. You cannot see it, but the board reads the pin thousands of times per second, so it sees every bounce.</p>
+    <div class="lab">
+      <h3>Try it: the button on an oscilloscope</h3>
+      <p>An oscilloscope draws the voltage over time. Press the button below and look at the first milliseconds. Then compare the two counters.</p>
+      <svg class="scope" id="scope" viewBox="0 0 640 230" role="img" aria-label="Oscilloscope: the voltage on pin 2 over 20 milliseconds">
+        <g stroke="#1F4A31" stroke-width="1" id="grid"></g>
+        <text x="14" y="42" font-size="12" fill="#9ECE6A">5 V (HIGH)</text>
+        <text x="14" y="200" font-size="12" fill="#9ECE6A">0 V (LOW)</text>
+        <polyline id="trace" fill="none" stroke="#5BE37D" stroke-width="3" points="70,50 630,50"/>
+        <text x="350" y="224" font-size="11" fill="#9ECE6A" text-anchor="middle" id="scopeX">0 ms ……… time ……… 20 ms</text>
+        <text x="620" y="24" font-size="12" font-weight="700" fill="#FFE45C" text-anchor="end" id="scopeMsg"></text>
+      </svg>
+      <div class="scope-row">
+        <button type="button" class="bigpress" id="bPress">Hold to press</button>
+        <button type="button" class="btn" id="bReset">⟲ Reset counters</button>
+      </div>
+      <div class="counters">
+        <div class="counter bad"><b>Code without debounce counts:</b><span id="cNaive">0</span></div>
+        <div class="counter good"><b>Code with debounce counts:</b><span id="cGood">0</span></div>
+        <div class="counter"><b>You really pressed:</b><span id="cReal">0</span></div>
+      </div>
+      <p id="bExplain" aria-live="polite" style="margin:10px 0 0"></p>
+    </div>
+    <div class="note"><strong>Why it matters</strong>A counter jumps by 3 instead of 1, and an on/off switch may end up in the wrong state. Every real project with a button needs debouncing.</div>
+    <div id="turn-bounce"></div>
+  </section>
+
+  <section class="part" id="wait">
+    <span class="part-num">Part 2</span>
+    <h2>Fix 1: wait until the bouncing is over</h2>
+    <p class="lead">The simplest fix: when the reading changes, <mark>wait 50 ms and read again</mark>. By then the bouncing has stopped (it only lasts a few ms).</p>
+<pre data-hl>
+// Lesson 2.5 - count presses, debounce with delay
+const int buttonPin = 2;
+int presses = 0;
+int last = HIGH;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(buttonPin, INPUT_PULLUP);
+}
+
+void loop() {
+  int now = digitalRead(buttonPin);
+  if (now != last) {               // something changed (maybe a bounce)
+    delay(50);                     // wait until the bouncing is over
+    now = digitalRead(buttonPin);  // read again: now it is steady
+  }
+  if (last == HIGH && now == LOW) {
+    presses = presses + 1;
+    Serial.print("Presses: ");
+    Serial.println(presses);
+  }
+  last = now;
+}
+</pre>
+    <p>This works well. Its weak point: during the 50 ms <code>delay</code> the board does nothing else. That is fine for most beginner projects.</p>
+    <div id="turn-wait"></div>
+  </section>
+
+  <section class="part" id="timer">
+    <span class="part-num">Part 3</span>
+    <h2>Fix 2: a millis() timer</h2>
+    <p class="lead">Without <code>delay</code>, the board can keep doing other things. The idea: <mark>trust a new reading only when it has not changed for 50 ms</mark>. <code>millis()</code> tells you how long it has been.</p>
+<pre data-hl>
+// Lesson 2.5 - debounce with millis()
+const int buttonPin = 2;
+int presses = 0;
+int stableState = HIGH;          // the reading we trust
+int lastReading = HIGH;          // the reading last time
+unsigned long lastChange = 0;    // when the reading last moved
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(buttonPin, INPUT_PULLUP);
+}
+
+void loop() {
+  int reading = digitalRead(buttonPin);
+  if (reading != lastReading) {           // it moved (maybe a bounce)
+    lastChange = millis();                // start the 50 ms clock again
+  }
+  if (millis() - lastChange > 50) {       // quiet for 50 ms: it is real
+    if (reading != stableState) {
+      stableState = reading;
+      if (stableState == LOW) {           // a real press
+        presses = presses + 1;
+        Serial.print("Presses: ");
+        Serial.println(presses);
+      }
+    }
+  }
+  lastReading = reading;
+}
+</pre>
+    <div class="note"><strong>unsigned long</strong>Time numbers get big fast: after 33 seconds, millis() is already too big for an <code>int</code>. So we use <code>unsigned long</code>, a box for very big positive numbers.</div>
+    <div id="turn-timer"></div>
+  </section>
+
+  <section class="part" id="real">
+    <span class="part-num">Part 4</span>
+    <h2>Real boards, Tinkercad, and the right wait time</h2>
+    <ol class="steps">
+      <li><b>On a real board:</b> upload the counter from Lesson 2.4 (no debounce). Press slowly 10 times. You will probably see more than 10. Then upload Fix 1 or Fix 2: exactly 10.</li>
+      <li><b>In Tinkercad:</b> the button never bounces, so both versions count right. Use the same circuit as Lesson 2.4 and test that your debounce code still works.</li>
+      <li><b>The wait time:</b> 20 to 50 ms is usual. Too short, and some bounces get through. Too long, and quick presses get lost.</li>
+    </ol>
+    <div id="turn-real"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: a reliable on/off switch</h2>
+    <p class="lead">Your switch from Lesson 2.4 now has to work with a real, bouncing button. Build it, test it on a real board if you can, then check it here.</p>
+    <div id="test-project"></div>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-2-5"></span></p>
+    <ul class="checklist" data-key="arduino-2-5">
+      <li><label><input type="checkbox"><span><span class="q">It still counts 2 or 3 per press.</span><span class="fix">Make the wait longer (50 ms). In Fix 1, read the pin again after the delay. In Fix 2, update <code>lastChange</code> every time the reading moves.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">It counts when I release the button.</span><span class="fix">Count only when the steady state becomes LOW (pressed), not on every change.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Quick presses are missed.</span><span class="fix">The wait time is too long. Try 20 to 50 ms.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">It never counts (Fix 2).</span><span class="fix">Check the <code>&gt; 50</code> test and that <code>lastReading = reading;</code> is at the end of loop(). Use <code>unsigned long</code> for times.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. What is switch bouncing?</summary><div class="answer">When you press a button, its metal contacts touch and jump apart a few times in the first milliseconds. The board can read each bounce as a press.</div></details>
+    <details><summary>2. How long does bouncing usually last?</summary><div class="answer">About 1 to 5 ms (sometimes up to 20 ms).</div></details>
+    <details><summary>3. What is the weak point of debouncing with <code>delay(50)</code>?</summary><div class="answer">The board does nothing else during the delay (it is blocking).</div></details>
+    <details><summary>4. Why do we store times in <code>unsigned long</code>?</summary><div class="answer">millis() quickly becomes bigger than an int can hold.</div></details>
+    <details><summary>5. Why can you not see bouncing in Tinkercad?</summary><div class="answer">Tinkercad's simulated button is perfect: it never bounces.</div></details>
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat"><tbody>
+        <tr><td>Fix 1</td><td><code>if (now != last) { delay(50); now = digitalRead(pin); }</code></td></tr>
+        <tr><td>Fix 2</td><td>reading moved → <code>lastChange = millis();</code>; quiet for 50 ms → trust it</td></tr>
+        <tr><td>Wait time</td><td>20–50 ms</td></tr>
+        <tr><td><code>unsigned long</code></td><td>Box for times from millis()</td></tr>
+      </tbody></table>
+    </div>
+    <div class="note"><strong>Part 2 done!</strong>You can now control LEDs (on, off, dim) and read buttons reliably. Part 3 adds sensors.</div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="2-4-push-button.html"><small>&larr; Previous lesson</small>2.4 Push button</a>
+    <a class="next" href="index.html"><small>Part 2 done! &rarr;</small>Back to the Arduino course</a>
+  </nav>
+  <footer>Arduino · Part 2 · Lesson 2.5</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  /* oscilloscope with a bouncing button: 20 ms window, x = 70 + t * 28 */
+  var NS = "http://www.w3.org/2000/svg", grid = document.getElementById("grid");
+  for (var i = 0; i <= 20; i += 2) { var l = document.createElementNS(NS, "line"); var xx = 70 + i * 28; l.setAttribute("x1", xx); l.setAttribute("x2", xx); l.setAttribute("y1", 30); l.setAttribute("y2", 210); grid.appendChild(l); }
+  [50, 130, 190].forEach(function (yy) { var l = document.createElementNS(NS, "line"); l.setAttribute("x1", 70); l.setAttribute("x2", 630); l.setAttribute("y1", yy); l.setAttribute("y2", yy); grid.appendChild(l); });
+  var HI = 50, LO = 190, real = 0, naive = 0, good = 0, isDown = false;
+  function X(t) { return (70 + t * 28).toFixed(1); }
+  /* edges: [t, level] with level 1 = HIGH. Starts at "from", ends at "to", with random bounces in the first ms */
+  function bounceEdges(from, to) {
+    var e = [[0, from], [1, to]], t = 1, n = 2 + Math.floor(Math.random() * 3);
+    for (var k = 0; k < n; k++) { t += 0.3 + Math.random() * 0.8; e.push([t, from]); t += 0.2 + Math.random() * 0.6; e.push([t, to]); }
+    return e;
+  }
+  function draw(edges, label) {
+    var pts = [], lv = edges[0][1];
+    pts.push(X(0) + "," + (lv ? HI : LO));
+    edges.slice(1).forEach(function (e) { pts.push(X(e[0]) + "," + (lv ? HI : LO)); lv = e[1]; pts.push(X(e[0]) + "," + (lv ? HI : LO)); });
+    pts.push(X(20) + "," + (lv ? HI : LO));
+    document.getElementById("trace").setAttribute("points", pts.join(" "));
+    var falls = edges.filter(function (e, i) { return i > 0 && e[1] === 0; }).length;
+    document.getElementById("scopeMsg").textContent = label + ": " + (edges.length - 1) + " changes in " + edges[edges.length - 1][0].toFixed(1) + " ms";
+    return falls;
+  }
+  function update(msg) {
+    document.getElementById("cNaive").textContent = naive;
+    document.getElementById("cGood").textContent = good;
+    document.getElementById("cReal").textContent = real;
+    document.getElementById("bExplain").textContent = msg;
+  }
+  var btn = document.getElementById("bPress");
+  function down(e) {
+    if (e) e.preventDefault();
+    if (isDown) return;
+    isDown = true; btn.classList.add("down");
+    var edges = bounceEdges(1, 0), falls = draw(edges, "Press");
+    real++; naive += falls; good++;
+    update("The pin went LOW " + falls + " times in a few ms. Without debounce each one counts as a press. With debounce, the code waits until the pin is steady and counts 1.");
+  }
+  function up() {
+    if (!isDown) return;
+    isDown = false; btn.classList.remove("down");
+    var edges = bounceEdges(0, 1), falls = draw(edges, "Release");
+    naive += falls;
+    update("Releasing bounces too: the pin dropped back to LOW " + falls + " time" + (falls === 1 ? "" : "s") + " for a moment. Without debounce even that counts as a press!");
+  }
+  btn.addEventListener("pointerdown", down);
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { btn.addEventListener(ev, up); });
+  btn.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) down(e); });
+  btn.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "Enter") up(); });
+  document.getElementById("bReset").addEventListener("click", function () { real = naive = good = 0; update("Hold the button, then let go."); });
+  update("Hold the button, then let go.");
+})();
+</script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  var PARTS = [{ type: "button", pin: 2, label: "button (bounces)" }, { type: "led", pin: 9, color: "#E2412E", label: "red LED" }];
+  function bouncy(list) { return list.map(function (p) { return { pin: 2, at: p[0], dur: p[1], bounce: true }; }); }
+  function counts(r) { return r.lines.filter(function (x) { return /Presses:/.test(x); }).map(function (x) { return x.trim(); }); }
+  function want(n) { var a = []; for (var i = 1; i <= n; i++) a.push("Presses: " + i); return a.join(","); }
+  var B4 = bouncy([[200, 300], [800, 200], [1300, 600], [2300, 250]]);
+
+  TaskKit.mount(document.getElementById("turn-bounce"), {
+    id: "arduino-2-5-turn-see", kind: "turn",
+    title: "See the bounce in numbers",
+    html: "<p>Print the time (<code>millis()</code>) and the reading <b>every time the reading changes</b>. With a bouncing button you will see several changes only 1 ms apart. Do not debounce yet.</p>",
+    parts: [{ type: "button", pin: 2, label: "button (bounces)" }],
+    example: "300 ms: 0\n301 ms: 1\n302 ms: 0\n303 ms: 1\n304 ms: 0\n...", exampleTitle: "Your output should look like this (the numbers will differ):", exampleNote: "The checker presses once, at about 300 ms, for 400 ms.",
+    starter: "int last = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int now = digitalRead(2);\n  // if it changed: print millis(), \" ms: \" and now\n\n  last = now;\n}\n",
+    run: { loops: 10, presses: bouncy([[300, 400]]), untilMs: 1000 },
+    hints: ["if (now != last) { ... }", "Serial.print(millis()); Serial.print(\" ms: \"); Serial.println(now);"],
+    checks: [
+      { label: "Prints one line per change, like <code>300 ms: 0</code>", test: function (r) { return r.lines.length >= 4 && r.lines.every(function (l) { return /^\d+ ms: [01]$/.test(l.trim()); }) || "Each line: the time, \" ms: \", and 0 or 1."; } },
+      { label: "Shows the bounce: more than 2 changes for one press", test: function (r) { return r.lines.length > 2 || "Only " + r.lines.length + " changes. Print every change, without debouncing."; } },
+      { label: "Prints only when the reading changes", test: function (r) { var v = r.lines.map(function (l) { return l.trim().slice(-1); }); for (var i = 1; i < v.length; i++) if (v[i] === v[i - 1]) return "Two lines in a row show " + v[i] + ": print only changes."; return r.lines.length < 30 || "Too many lines: print only when now != last."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-wait"), {
+    id: "arduino-2-5-turn-delay", kind: "turn",
+    title: "Count right with delay",
+    html: "<p>This counter counts too many because the button bounces. Add <b>Fix 1</b> (wait 50 ms and read again) so it counts each press exactly once.</p>",
+    parts: PARTS,
+    example: "Presses: 1\nPresses: 2\nPresses: 3\nPresses: 4", exampleTitle: "With 4 presses, the Serial Monitor must show exactly this:",
+    starter: "const int buttonPin = 2;\nint presses = 0;\nint last = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(buttonPin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int now = digitalRead(buttonPin);\n  if (last == HIGH && now == LOW) {\n    presses = presses + 1;\n    Serial.print(\"Presses: \");\n    Serial.println(presses);\n  }\n  last = now;\n}\n",
+    run: { loops: 10, presses: B4, untilMs: 3000 },
+    hints: ["Click Check first: it counts about 5 per press.", "After int now = ..., add: if (now != last) { delay(50); now = digitalRead(buttonPin); }"],
+    checks: [
+      { label: "Counts exactly 4 for 4 bouncing presses", test: function (r) { var c = counts(r); return c.join(",") === want(4) || "It counted " + c.length + " presses."; } },
+      { label: "Uses <code>delay</code> and reads the pin again", test: function (r) { return (r.calls.delay || 0) >= 1 && (r.calls.digitalRead || 0) >= 2 || "Wait with delay(50), then read the pin again."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-timer"), {
+    id: "arduino-2-5-turn-millis", kind: "turn",
+    title: "Debounce and blink at the same time",
+    html: "<p>Use <b>Fix 2</b> (the millis() timer) to count presses. At the same time the LED on pin 9 must blink steadily: it changes every 250 ms, also while you press. That is why you may not use <code>delay</code> here.</p>",
+    parts: PARTS,
+    example: "Presses: 1\nPresses: 2\nPresses: 3\nPresses: 4", exampleTitle: "With 4 presses, the Serial Monitor must show exactly this (and the LED keeps blinking):",
+    starter: "const int buttonPin = 2;\nconst int ledPin = 9;\nint presses = 0;\nint stableState = HIGH;\nint lastReading = HIGH;\nunsigned long lastChange = 0;\nunsigned long lastBlink = 0;\nbool ledOn = false;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  // 1. blink: every 250 ms switch the LED\n  if (millis() - lastBlink >= 250) {\n    lastBlink = millis();\n    ledOn = !ledOn;\n    digitalWrite(ledPin, ledOn);\n  }\n\n  // 2. the button: copy Fix 2 here\n\n}\n",
+    run: { loops: 10, presses: B4, untilMs: 3000 },
+    hints: ["The blinking part is already done. Add the button code from Part 3 below it.", "Do not use delay() anywhere."],
+    checks: [
+      { label: "Counts exactly 4 for 4 bouncing presses", test: function (r) { var c = counts(r); return c.join(",") === want(4) || "It counted " + c.length + " presses."; } },
+      { label: "No <code>delay</code> in the code", test: function (r) { return !(r.calls.delay) || "Remove delay(): use millis()."; } },
+      { label: "The LED keeps blinking every 250 ms", test: function (r) { var ev = r.pinEvents(9); if (ev.length < 10) return "The LED does not blink."; for (var i = 1; i < ev.length; i++) if (Math.abs(ev[i].t - ev[i - 1].t - 250) > 3) return "One blink step took " + (ev[i].t - ev[i - 1].t) + " ms."; return true; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-real"), {
+    id: "arduino-2-5-turn-time", kind: "turn",
+    title: "Find a good wait time",
+    html: "<p>This is Fix 2 with <code>debounceDelay = 300</code>. The checker presses <b>fast</b>: 6 short presses of 100 ms, with 100 ms between them. Too many presses get lost. Change only the wait time so all 6 are counted, but bounces are still ignored.</p>",
+    parts: PARTS,
+    example: "Presses: 1\nPresses: 2\nPresses: 3\nPresses: 4\nPresses: 5\nPresses: 6", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "const int buttonPin = 2;\nint presses = 0;\nint stableState = HIGH;\nint lastReading = HIGH;\nunsigned long lastChange = 0;\nunsigned long debounceDelay = 300;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(buttonPin, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int reading = digitalRead(buttonPin);\n  if (reading != lastReading) {\n    lastChange = millis();\n  }\n  if (millis() - lastChange > debounceDelay) {\n    if (reading != stableState) {\n      stableState = reading;\n      if (stableState == LOW) {\n        presses = presses + 1;\n        Serial.print(\"Presses: \");\n        Serial.println(presses);\n      }\n    }\n  }\n  lastReading = reading;\n}\n",
+    run: { loops: 10, presses: bouncy([[200, 100], [400, 100], [600, 100], [800, 100], [1000, 100], [1200, 100]]), untilMs: 1800 },
+    hints: ["300 ms is longer than each press. Try a usual value: 20 to 50 ms."],
+    checks: [
+      { label: "All 6 fast presses are counted, once each", test: function (r) { var c = counts(r); return c.join(",") === want(6) || "It counted " + c.length + ". " + (c.length < 6 ? "The wait is too long." : "The wait is too short: bounces get through."); } },
+      { label: "Wait time between 10 and 80 ms", test: function (r) { var m = /debounceDelay\s*=\s*(\d+)/.exec(r.nostr); return m && +m[1] >= 10 && +m[1] <= 80 || "Use a value from 10 to 80 ms."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-2-5-test", kind: "project",
+    title: "Reliable on/off switch",
+    html: "<p>Build the on/off switch again (Lesson 2.4): each press switches the LED on pin 9 on or off and prints <code>ON</code> or <code>OFF</code>. This time the button <b>bounces</b>, so you must debounce. Use Fix 1 or Fix 2.</p>",
+    parts: PARTS,
+    example: "ON\nOFF\nON\nOFF\nON", exampleTitle: "With 5 bouncing presses, the Serial Monitor must show exactly this:", exampleNote: "One of the presses is a long one (1 second).",
+    starter: "// Reliable on/off switch\nconst int buttonPin = 2;\nconst int ledPin = 9;\n\nvoid setup() {\n\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 10, presses: bouncy([[300, 200], [900, 1000], [2400, 200], [3000, 150], [3500, 300]]), untilMs: 4300 },
+    hints: ["Start from your Lesson 2.4 switch, or from the Part 2 counter.", "Fix 1: if (now != last) { delay(50); now = digitalRead(buttonPin); }", "On a new press: ledOn = !ledOn; digitalWrite(ledPin, ledOn); then print ON or OFF."],
+    checks: [
+      { label: "Prints ON, OFF, ON, OFF, ON", test: function (r) { return h.outIs("ON\nOFF\nON\nOFF\nON")(r) || "Got " + r.lines.length + " lines: " + r.lines.slice(0, 8).join(", "); } },
+      { label: "The LED ends ON", test: function (r) { return r.levelAt(9, r.time) > 0; } },
+      { label: "The LED does not flicker during a press", test: function (r) { var ev = r.pinEvents(9); return ev.length === 5 || "The LED changed " + ev.length + " times for 5 presses."; } },
+      { label: "Uses <code>INPUT_PULLUP</code>", test: function (r) { return r.modes[2] === 2 || "Use pinMode(buttonPin, INPUT_PULLUP);"; } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

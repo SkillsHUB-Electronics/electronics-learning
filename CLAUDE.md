@@ -19,7 +19,7 @@ https://skillshub-electronics.github.io/electronics-learning/ (repo `SkillsHUB-E
 | `arduino/` | Arduino course. `index.html` lists the parts; lessons are `P-L-topic.html` (e.g. `0-1-install-arduino-ide.html`, label "Lesson 0.1"). |
 | `arm/` | Planned. |
 
-Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1 code basics via Serial Monitor (done 2026-11-30: 1.1 print, 1.2 variables, 1.3 if/else, 1.4 loops, 1.5 Serial input + guessing game, 1.6 functions + SOS) · 2 light and switches (incl. switch-bounce demo) · 3 sensors · 4 sound and motion · 5 displays and inputs · 6 final projects. Derived from the Freenove Arduino starter kit tutorial.
+Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1 code basics via Serial Monitor (done 2026-11-30: 1.1 print, 1.2 variables, 1.3 if/else, 1.4 loops, 1.5 Serial input + guessing game, 1.6 functions + SOS) · 2 light and switches (done 2026-11-30: 2.1 LED circuit, 2.2 traffic light, 2.3 PWM, 2.4 push button, 2.5 switch bouncing) · 3 sensors · 4 sound and motion · 5 displays and inputs · 6 final projects. Derived from the Freenove Arduino starter kit tutorial.
 
 ## Lesson rules (from the user)
 - **Tasks (user, 2026-11-30):** every part of a lesson ends with a **"Your turn"** task and every lesson has a **Test project** (section `#test` before "If it does not work"), both auto-checked in the page with `assets/tasks.js`. Students also try the code in Tinkercad or on a board; the page is where they check it. Results stay in the student's browser only (no teacher view yet). **Every task shows its expected output** (`example`, `exampleTitle`, `exampleNote` in the task definition), not only the list of requirements (user, 2026-11-30).
