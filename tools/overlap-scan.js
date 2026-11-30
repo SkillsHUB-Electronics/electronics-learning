@@ -21,7 +21,13 @@
     "arduino/index.html",
     "arduino/0-1-install-arduino-ide.html",
     "arduino/0-2-tinkercad-first-simulation.html",
-    "arduino/0-3-board-and-breadboard.html"
+    "arduino/0-3-board-and-breadboard.html",
+    "arduino/1-1-talk-to-your-computer.html",
+    "arduino/1-2-variables-and-maths.html",
+    "arduino/1-3-making-decisions.html",
+    "arduino/1-4-loops.html",
+    "arduino/1-5-type-to-your-board.html",
+    "arduino/1-6-your-own-functions.html"
   ];
   const WIDTHS = [900, 375];
   const root = location.origin + "/";
@@ -60,6 +66,25 @@
         range.selectNodeContents(s);
         const right = Math.max(...[...range.getClientRects()].map((x) => x.right));
         if (right > r.right - parseFloat(after.right) - parseFloat(after.width) - 4) report.push(tag + ': "Show answer" covers "' + s.textContent.trim().slice(0, 30) + '"');
+      });
+      // HTML: any floated or absolutely placed element (badge, tag, button) that covers text in its parent
+      d.querySelectorAll(".wrap *").forEach((e) => {
+        const cs = win.getComputedStyle(e);
+        if (cs.float === "none" && cs.position !== "absolute") return;
+        if (e.closest("svg") || cs.display === "none" || !e.getClientRects().length) return;
+        const box = e.getBoundingClientRect();
+        const p = e.parentElement && (e.parentElement.closest("pre, p, li, td, summary, div, section") || e.parentElement);
+        if (!p || box.width < 2) return;
+        const walker = d.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = walker.nextNode())) {
+          if (e.contains(n) || !n.textContent.trim()) continue;
+          const rg = d.createRange(); rg.selectNodeContents(n);
+          for (const r of rg.getClientRects()) {
+            const ix = Math.min(r.right, box.right) - Math.max(r.left, box.left), iy = Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top);
+            if (ix > 2 && iy > 2) { report.push(tag + ': "' + e.textContent.trim().slice(0, 20) + '" covers text "' + n.textContent.trim().slice(0, 25) + '"'); return; }
+          }
+        }
       });
       f.remove();
     }

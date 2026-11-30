@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Your Own Functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .fnparts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
+  .fnparts div { border: 2px solid; border-radius: 14px; padding: 10px 14px; }
+  .fnparts .a { border-color: var(--volt); background: var(--volt-bg); }
+  .fnparts .b { border-color: var(--ohm); background: var(--ohm-bg); }
+  .fnparts .c { border-color: var(--amp); background: var(--amp-bg); }
+  .fnparts .d { border-color: var(--farad); background: var(--farad-bg); }
+  .fnparts p { margin: 4px 0 0; font-size: 0.97rem; }
+  .bigfn { font-family: Consolas, monospace; font-size: clamp(1rem, 3.4vw, 1.3rem); font-weight: 700; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; overflow-x: auto; white-space: pre; line-height: 1.5; }
+  .bigfn .a { color: var(--volt); } .bigfn .b { color: var(--ohm); } .bigfn .c { color: var(--amp); } .bigfn .d { color: var(--farad); }
+  .morse { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .bulb { width: 70px; height: 70px; border-radius: 50%; background: #EDE7C6; border: 3px solid var(--ink); display: grid; place-items: center; font-weight: 800; }
+  .bulb.on { background: var(--marker); box-shadow: 0 0 24px 8px rgba(255, 228, 92, 0.9); }
+  .morse-out { font-family: Consolas, monospace; font-size: 1.6rem; font-weight: 700; letter-spacing: 0.15em; min-height: 1.6em; word-break: break-all; }
+  .morse-now { min-height: 1.6em; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 1</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 1.6</span>
+      <h1>Your own functions</h1>
+      <p>A <mark>function</mark> is a group of code lines with a name. Write it once, then use it again and again by its name. You already use functions: <code>Serial.println()</code> and <code>delay()</code>. Now you make your own.</p>
+      <ul class="meta"><li>About 45 minutes</li><li>Tinkercad or a real board</li><li>No wiring</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="40" width="130" height="140" rx="10" fill="#17212F"/>
+        <g font-family="Consolas, monospace" font-size="12">
+          <text x="32" y="66" fill="#E6EDF3">void loop() {</text>
+          <text x="44" y="88" fill="#7DCFFF">letterS();</text>
+          <text x="44" y="108" fill="#7DCFFF">letterO();</text>
+          <text x="44" y="128" fill="#7DCFFF">letterS();</text>
+          <text x="32" y="150" fill="#E6EDF3">}</text>
+        </g>
+        <path d="M150 90 C 190 90, 190 80, 214 80" stroke="#D9621E" stroke-width="3" fill="none"/>
+        <circle cx="260" cy="80" r="34" fill="#FFE45C"/>
+        <circle cx="260" cy="80" r="50" fill="#FFE45C" opacity="0.3"/>
+        <text x="260" y="160" font-size="26" font-weight="800" fill="#1B2A41" text-anchor="middle" letter-spacing="4">··· — — — ···</text>
+        <text x="260" y="186" font-size="14" font-weight="700" fill="#1B2A41" text-anchor="middle">S  O  S</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#make">1. Make a function</a></li>
+      <li><a href="#jump">2. Jump in, jump back</a></li>
+      <li><a href="#project">3. Project: SOS light</a></li>
+      <li><a href="#return">4. Functions that answer</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>Tinkercad or Arduino IDE 2</b><span>Same as <a href="1-1-talk-to-your-computer.html">Lesson 1.1</a>.</span></div>
+      <div><b>No wiring</b><span>We use the L light on the board.</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Function</strong> – a group of code lines with a name</li>
+      <li><strong>Call</strong> – use a function by writing its name, like <code>dot();</code></li>
+      <li><strong>Parameter</strong> – a value you give to a function, inside the <code>( )</code></li>
+      <li><strong>return</strong> – the answer a function gives back</li>
+      <li><strong>void</strong> – "gives nothing back"</li>
+      <li><strong>Morse code</strong> – letters made of short (·) and long (—) signals</li>
+    </ul>
+  </section>
+
+  <section class="part" id="make">
+    <span class="part-num">Part 1</span>
+    <h2>Make a function</h2>
+    <p class="lead">A function has <mark>four parts</mark>. Write it <b>outside</b> setup() and loop(), for example below them.</p>
+    <div class="bigfn"><span class="a">void</span> <span class="b">printStars</span>(<span class="c">int n</span>) {
+<span class="d">  for (int i = 0; i &lt; n; i++) {
+    Serial.print("*");
+  }
+  Serial.println();</span>
+}</div>
+    <div class="fnparts">
+      <div class="a"><b>1. What it gives back</b><p><code>void</code> = nothing. <code>int</code> = a whole number (Part 4).</p></div>
+      <div class="b"><b>2. Name</b><p>Says what it does. Same rules as variable names.</p></div>
+      <div class="c"><b>3. Parameters</b><p>Values it needs, in <code>( )</code>. Can be empty: <code>()</code>.</p></div>
+      <div class="d"><b>4. Body</b><p>The code lines between <code>{ }</code>.</p></div>
+    </div>
+    <p>To <b>call</b> it, write its name and the value: <code>printStars(5);</code> prints <code>*****</code>. <code>printStars(2);</code> prints <code>**</code>.</p>
+    <div class="note"><strong>Why use functions?</strong>Shorter code, fewer mistakes, and easy changes: fix the function once and every call is fixed.</div>
+  </section>
+
+  <section class="part" id="jump">
+    <span class="part-num">Part 2</span>
+    <h2>Jump in, jump back</h2>
+    <p class="lead">When the board meets a call, it <mark>jumps into the function</mark>, runs it, and then <mark>jumps back</mark> to the line after the call.</p>
+    <div class="lab" data-player="jump">
+      <h3>Try it: follow the jumps</h3>
+      <p>Watch the yellow bar jump down into <code>printStars</code> and back up into <code>setup()</code>.</p>
+      <script type="application/json">
+      {
+        "code": ["void setup() {", "  Serial.begin(9600);", "  printStars(3);", "  Serial.println(\"Hi!\");", "  printStars(5);", "}", "", "void loop() {", "}", "", "void printStars(int n) {", "  for (int i = 0; i < n; i++) {", "    Serial.print(\"*\");", "  }", "  Serial.println();", "}"],
+        "speed": 700,
+        "steps": [
+          {"line": 2, "note": "Start the Serial connection."},
+          {"line": 3, "note": "A call: <code>printStars(3)</code>. The board remembers this place and jumps into the function."},
+          {"line": 11, "vars": {"n": 3}, "note": "Inside printStars. The parameter <b>n</b> gets the value <b>3</b>."},
+          {"line": 13, "vars": {"n": 3, "i": 0}, "out": "*", "note": "Round 1: print *"},
+          {"line": 13, "vars": {"n": 3, "i": 1}, "out": "*", "note": "Round 2: print *"},
+          {"line": 13, "vars": {"n": 3, "i": 2}, "out": "*", "note": "Round 3: print *. Then i = 3, and 3 &lt; 3 is false: the loop ends."},
+          {"line": 15, "vars": {"n": 3}, "out": "\n", "note": "<code>Serial.println()</code> with nothing inside: just a new line."},
+          {"line": 16, "vars": {}, "note": "End of the function. Jump <b>back</b> to the line after the call."},
+          {"line": 4, "out": "Hi!\n", "note": "Back in setup(): print <b>Hi!</b>"},
+          {"line": 5, "note": "Another call, now with 5."},
+          {"line": 11, "vars": {"n": 5}, "note": "Same function, new value: n = <b>5</b>."},
+          {"line": 13, "vars": {"n": 5, "i": 4}, "out": "*****", "note": "The loop runs 5 times: <b>*****</b> (shown in one step)."},
+          {"line": 15, "vars": {"n": 5}, "out": "\n", "note": "New line."},
+          {"line": 16, "vars": {}, "note": "Jump back to setup(). One function, used twice, with different results."},
+          {"line": 6, "note": "End of setup()."}
+        ]
+      }
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="project">
+    <span class="part-num">Part 3</span>
+    <h2>Project: SOS light</h2>
+    <p class="lead">SOS is the famous call for help in Morse code: <b>··· — — — ···</b> (S = three short, O = three long). Functions make the code easy to read: <code>dot()</code>, <code>dash()</code>, <code>letterS()</code>, <code>letterO()</code>.</p>
+    <div class="note"><strong>Wiring: none</strong>The L light on the board (pin 13) does the signalling.</div>
+<pre data-hl>
+// Lesson 1.6 - SOS light
+int unit = 200;                  // length of a short signal in ms
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  letterS();
+  letterO();
+  letterS();
+  Serial.println();              // new line after each SOS
+  delay(2000);                   // pause before the next SOS
+}
+
+void dot() {                     // short signal
+  digitalWrite(LED_BUILTIN, HIGH);
+  Serial.print(".");
+  delay(unit);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(unit);
+}
+
+void dash() {                    // long signal: 3 times longer
+  digitalWrite(LED_BUILTIN, HIGH);
+  Serial.print("-");
+  delay(unit * 3);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(unit);
+}
+
+void letterS() {
+  dot(); dot(); dot();
+  delay(unit * 2);               // gap between letters
+}
+
+void letterO() {
+  dash(); dash(); dash();
+  delay(unit * 2);
+}
+</pre>
+    <div class="lab">
+      <h3>Try it: run loop() once</h3>
+      <p>The light blinks with the same timing as the code. The text is what the Serial Monitor shows.</p>
+      <div class="morse">
+        <div class="bulb" id="bulb">L</div>
+        <div>
+          <div class="morse-out" id="mOut" aria-live="polite"></div>
+          <div class="morse-now" id="mNow">Press Run.</div>
+        </div>
+      </div>
+      <div class="lab-row"><button type="button" class="btn go" id="mRun">▶ Run loop() once</button>
+        <label>unit = <select id="mUnit"><option value="100">100 ms (fast)</option><option value="200" selected>200 ms</option><option value="400">400 ms (slow)</option></select></label></div>
+    </div>
+    <div class="pair">
+      <div class="card"><h4>In Tinkercad</h4><ol class="steps"><li>Arduino Uno R3 → <span class="ui">Code</span> → <span class="ui">Text</span>, paste.</li><li><span class="ui">Start Simulation</span>. Watch the L light and the <span class="ui">Serial Monitor</span>.</li></ol></div>
+      <div class="card"><h4>In Arduino IDE 2</h4><ol class="steps"><li>New sketch, paste, <b>Upload</b>.</li><li>Watch the L light. Open the Serial Monitor to see <code>...---...</code></li></ol></div>
+    </div>
+    <h3>Challenge</h3>
+    <ol class="steps">
+      <li>Change only <code>unit</code> to 100. Why does everything get faster, even the gaps?</li>
+      <li>Your initials in Morse: write <code>letterA()</code> (· —) or other letters you need, and call them in loop().</li>
+    </ol>
+  </section>
+
+  <section class="part" id="return">
+    <span class="part-num">Part 4</span>
+    <h2>Functions that answer</h2>
+    <p class="lead">Some functions <mark>give back an answer</mark> with <code>return</code>. Instead of <code>void</code> you write the type of the answer, for example <code>int</code>.</p>
+<pre data-hl>
+int square(int x) {          // gives back a whole number
+  return x * x;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int a = square(4);         // a gets the answer: 16
+  Serial.println(a);
+  Serial.println(square(9)); // 81
+}
+
+void loop() {
+}
+</pre>
+    <div class="lab" data-player="ret">
+      <h3>Try it: where does the answer go?</h3>
+      <script type="application/json">
+      {
+        "code": ["int square(int x) {", "  return x * x;", "}", "", "void setup() {", "  Serial.begin(9600);", "  int a = square(4);", "  Serial.println(a);", "}"],
+        "steps": [
+          {"line": 6, "note": "setup() starts. Open Serial."},
+          {"line": 7, "note": "To fill box a, the board must first call <code>square(4)</code>."},
+          {"line": 1, "vars": {"x": 4}, "note": "Jump into square. x = <b>4</b>."},
+          {"line": 2, "vars": {"x": 4}, "note": "4 × 4 = 16. <code>return</code> sends <b>16</b> back and leaves the function."},
+          {"line": 7, "vars": {"a": 16}, "note": "Back in setup(). The answer 16 goes into box <b>a</b>."},
+          {"line": 8, "out": "16\n", "note": "Print a: <b>16</b>."}
+        ]
+      }
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-1-6"></span></p>
+    <ul class="checklist" data-key="arduino-1-6">
+      <li><label><input type="checkbox"><span><span class="q">"'dot' was not declared in this scope".</span><span class="fix">Check that the name is spelled the same in the call and in the function. Capital letters matter. The function must be outside setup() and loop().</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">"a function-definition is not allowed here".</span><span class="fix">You put a function inside another one. Check the <code>{ }</code>: close setup() or loop() with <code>}</code> before you start the new function.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The function never runs.</span><span class="fix">Writing a function does not run it. You must <b>call</b> it, like <code>letterS();</code>, inside setup() or loop(). Do not forget the <code>()</code>.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">"too few arguments to function".</span><span class="fix">The function needs a value: <code>printStars(5);</code>, not <code>printStars();</code>.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The answer is always 0 or nothing.</span><span class="fix">Did you write <code>return</code>? Is the type <code>int</code>, not <code>void</code>? Did you save the answer: <code>int a = square(4);</code>?</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. What does <code>void</code> mean in <code>void dot()</code>?</summary><div class="answer">The function gives nothing back.</div></details>
+    <details><summary>2. What does <code>printStars(4);</code> print?</summary><div class="answer"><code>****</code> and a new line.</div></details>
+    <details><summary>3. Write a function <code>double2</code> that gives back a number times 2.</summary><div class="answer"><code>int double2(int x) { return x * 2; }</code></div></details>
+    <details><summary>4. After a function ends, where does the board continue?</summary><div class="answer">At the line right after the call.</div></details>
+    <details><summary>5. In the SOS code, what must you change to make it slower, and why is that easy?</summary><div class="answer">Only <code>unit</code>, for example to 400. All delays use <code>unit</code>, so everything changes together.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td><code>void name() { … }</code></td><td>Make a function (outside setup and loop)</td></tr>
+          <tr><td><code>name();</code></td><td>Call it</td></tr>
+          <tr><td><code>void name(int n) { … }</code></td><td>Function with a parameter</td></tr>
+          <tr><td><code>name(5);</code></td><td>Call it with a value</td></tr>
+          <tr><td><code>int f(int x) { return x * x; }</code></td><td>Function that gives an answer back</td></tr>
+          <tr><td><code>int a = f(4);</code></td><td>Save the answer in a box</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><strong>Part 1 done!</strong>You can now print, calculate, decide, repeat, read input and organise code with functions. In Part 2 you connect real LEDs and buttons.</div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="1-5-type-to-your-board.html"><small>&larr; Previous lesson</small>1.5 Type to your board</a>
+    <a class="next" href="index.html"><small>Part 1 done! &rarr;</small>Back to the Arduino course</a>
+  </nav>
+  <footer>Arduino · Part 1 · Lesson 1.6</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var bulb = document.getElementById("bulb"), out = document.getElementById("mOut"), now = document.getElementById("mNow"), run = document.getElementById("mRun"), busy = false;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function sig(len, ch, u, label) {
+    bulb.classList.add("on"); out.textContent += ch; now.textContent = label;
+    await wait(len * u);
+    bulb.classList.remove("on");
+    await wait(u);
+  }
+  async function letter(kind, u) {
+    for (var k = 0; k < 3; k++) {
+      if (kind === "S") await sig(1, ".", u, "letterS() → dot()");
+      else await sig(3, "-", u, "letterO() → dash()");
+    }
+    await wait(u * 2);
+  }
+  run.addEventListener("click", async function () {
+    if (busy) return;
+    busy = true; run.disabled = true;
+    var u = parseInt(document.getElementById("mUnit").value, 10);
+    out.textContent = "";
+    await letter("S", u); await letter("O", u); await letter("S", u);
+    now.textContent = "Serial.println() → new line, then delay(2000)";
+    await wait(600);
+    busy = false; run.disabled = false;
+    now.textContent = "Done: that was one run of loop(). On the board it repeats forever.";
+  });
+})();
+</script>
+</body>
+</html>

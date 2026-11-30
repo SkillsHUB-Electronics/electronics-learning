@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Making Decisions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .temp-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .temp-row input[type=range] { flex: 1 1 220px; accent-color: var(--amp); }
+  .temp-val { font-weight: 800; font-size: 1.4rem; min-width: 4.5em; }
+  .iflines .ln.skip { opacity: 0.35; }
+  .iflines .ln.run { background: rgba(91, 227, 125, 0.18); border-left-color: #5BE37D; }
+  .iflines .ln .tag { display: inline-block; vertical-align: 1px; font-family: Lexend, sans-serif; font-size: 0.78rem; font-weight: 700; border-radius: 6px; padding: 0 8px; margin-left: 14px; line-height: 1.5; }
+  @media (max-width: 600px) { .iflines .ln .tag { display: block; width: max-content; margin: 2px 0 4px 3.4em; } }
+  .iflines .tag.t { background: #5BE37D; color: #12311C; }
+  .iflines .tag.f { background: #C62F2F; color: #fff; }
+  .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .compare div { border: 2px solid var(--ink); border-radius: 12px; padding: 8px 12px; background: #fff; text-align: center; }
+  .compare code { font-size: 1.3rem; display: block; margin-bottom: 2px; }
+  .compare span { font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 1</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 1.3</span>
+      <h1>Making decisions</h1>
+      <p>Programs can choose. With <mark>if</mark> and <mark>else</mark> the board checks a question, like "Is it hotter than 25 degrees?", and does different things for yes and no.</p>
+      <ul class="meta"><li>About 40 minutes</li><li>Tinkercad or a real board</li><li>No wiring</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <path d="M170 24 l70 46 l-70 46 l-70 -46 z" fill="#FDEEE3" stroke="#D9621E" stroke-width="3"/>
+        <text x="170" y="66" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle">temperature</text>
+        <text x="170" y="84" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle">&gt; 25 ?</text>
+        <path d="M100 70 H60 V140" stroke="#1E8C5A" stroke-width="3" fill="none"/>
+        <path d="M240 70 H280 V140" stroke="#C62F2F" stroke-width="3" fill="none"/>
+        <text x="78" y="62" font-size="13" font-weight="700" fill="#1E8C5A">yes</text>
+        <text x="252" y="62" font-size="13" font-weight="700" fill="#C62F2F">no</text>
+        <rect x="10" y="140" width="110" height="50" rx="10" fill="#E3F4EB" stroke="#1E8C5A" stroke-width="2"/>
+        <text x="65" y="162" font-size="12" fill="#1B2A41" text-anchor="middle">"Hot. Drink</text>
+        <text x="65" y="178" font-size="12" fill="#1B2A41" text-anchor="middle">water." + light</text>
+        <rect x="220" y="140" width="110" height="50" rx="10" fill="#FBE6E6" stroke="#C62F2F" stroke-width="2"/>
+        <text x="275" y="170" font-size="12" fill="#1B2A41" text-anchor="middle">"Nice weather."</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#if">1. if and else</a></li>
+      <li><a href="#compare">2. Comparing values</a></li>
+      <li><a href="#project">3. Project: weather advice</a></li>
+      <li><a href="#evenodd">4. Project: even or odd blinker</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>Tinkercad or Arduino IDE 2</b><span>Same as <a href="1-1-talk-to-your-computer.html">Lesson 1.1</a>.</span></div>
+      <div><b>No wiring</b><span>We use the board's own <b>L</b> light (pin 13).</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Condition</strong> – a yes/no question in code, like <code>temperature &gt; 25</code></li>
+      <li><strong>true / false</strong> – the answer to a condition: yes or no</li>
+      <li><strong>if</strong> – do this only when the condition is true</li>
+      <li><strong>else</strong> – otherwise, do this</li>
+      <li><strong>LED_BUILTIN</strong> – the small L light on the board</li>
+      <li><strong>HIGH / LOW</strong> – on / off</li>
+    </ul>
+  </section>
+
+  <section class="part" id="if">
+    <span class="part-num">Part 1</span>
+    <h2>if and else</h2>
+    <p class="lead">The code inside <code>{ }</code> after <code>if</code> runs <mark>only when the condition is true</mark>. The code after <code>else</code> runs when it is false.</p>
+<pre data-hl>
+if (temperature > 25) {
+  Serial.println("Hot. Drink water.");   // only when it is true
+} else {
+  Serial.println("Not hot.");            // only when it is false
+}
+</pre>
+    <p>The board checks the questions from the top. With <code>else if</code> you can ask more questions. <mark>The first true one wins</mark>, and the rest are skipped.</p>
+
+    <div class="lab">
+      <h3>Try it: change the temperature</h3>
+      <p>Move the slider. Green lines run. Faded lines are skipped. The tags show the answer to each question.</p>
+      <div class="temp-row">
+        <label for="tSlider"><b>temperature =</b></label>
+        <input type="range" id="tSlider" min="-5" max="45" value="30">
+        <span class="temp-val" id="tVal">30</span>
+      </div>
+      <div class="player-grid">
+        <pre class="player-code iflines" id="tCode"></pre>
+        <div class="player-side">
+          <div class="player-mon"><div class="bar"><span>Serial Monitor</span><span class="player-led" id="tLed" title="L light">L</span></div><pre id="tOut" aria-live="polite"></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="compare">
+    <span class="part-num">Part 2</span>
+    <h2>Comparing values</h2>
+    <p class="lead">A condition compares two values. The answer is always <b>true</b> or <b>false</b>.</p>
+    <div class="compare">
+      <div><code>&gt;</code><span>bigger than</span></div>
+      <div><code>&lt;</code><span>smaller than</span></div>
+      <div><code>&gt;=</code><span>bigger than or equal</span></div>
+      <div><code>&lt;=</code><span>smaller than or equal</span></div>
+      <div><code>==</code><span>equal to</span></div>
+      <div><code>!=</code><span>not equal to</span></div>
+    </div>
+    <div class="note danger"><strong>= is not ==</strong>
+      <p><code>=</code> puts a value in a box. <code>==</code> asks "are they equal?". <code>if (score = 10)</code> is a mistake: it puts 10 in the box and is always true. Write <code>if (score == 10)</code>.</p></div>
+    <h3>Two questions at once</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Write</th><th>Means</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>&amp;&amp;</code></td><td>and: both must be true</td><td><code>if (t &gt; 15 &amp;&amp; t &lt; 25)</code> → between 15 and 25</td></tr>
+          <tr><td><code>||</code></td><td>or: at least one must be true</td><td><code>if (t &lt; 0 || t &gt; 40)</code> → dangerous</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="part" id="project">
+    <span class="part-num">Part 3</span>
+    <h2>Project: weather advice</h2>
+    <p class="lead">The board gives advice for a temperature, and switches on the <b>L</b> light when it is hot. Later, in Part 3 of the course, a real sensor will give the temperature.</p>
+    <div class="note"><strong>Wiring: none</strong>The L light is built into the board, on pin 13.</div>
+<pre data-hl>
+// Lesson 1.3 - weather advice
+int temperature = 30;          // try other numbers!
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);  // the L light is an output
+
+  Serial.print("Temperature: ");
+  Serial.println(temperature);
+
+  if (temperature > 35) {
+    Serial.println("Very hot! Stay inside.");
+    digitalWrite(LED_BUILTIN, HIGH);   // light on
+  } else if (temperature > 25) {
+    Serial.println("Hot. Drink water.");
+    digitalWrite(LED_BUILTIN, HIGH);
+  } else if (temperature > 15) {
+    Serial.println("Nice weather.");
+    digitalWrite(LED_BUILTIN, LOW);    // light off
+  } else {
+    Serial.println("Cold. Take a jacket.");
+    digitalWrite(LED_BUILTIN, LOW);
+  }
+}
+
+void loop() {
+}
+</pre>
+    <div class="pair">
+      <div class="card"><h4>In Tinkercad</h4><ol class="steps"><li>Arduino Uno R3 → <span class="ui">Code</span> → <span class="ui">Text</span>, paste.</li><li><span class="ui">Start Simulation</span> and open the <span class="ui">Serial Monitor</span>. Watch the L light next to pin 13.</li></ol></div>
+      <div class="card"><h4>In Arduino IDE 2</h4><ol class="steps"><li>New sketch, paste, <b>Upload</b>.</li><li>Open the <b>Serial Monitor</b> (9600 baud). Look at the L light on the board.</li></ol></div>
+    </div>
+    <h3>Challenge</h3>
+    <ol class="steps">
+      <li>Change <code>temperature</code> to 10, 20 and 40. Upload each time. Does the advice match the slider lab?</li>
+      <li>Add a new step: below 0 print <b>"Freezing! Stay warm."</b>. Where must the new <code>else if</code> go?</li>
+    </ol>
+  </section>
+
+  <section class="part" id="evenodd">
+    <span class="part-num">Part 4</span>
+    <h2>Project: even or odd blinker</h2>
+    <p class="lead">Mix this lesson with Lesson 1.2. The counter goes up every second. When the number is <b>even</b>, the light is on. Even numbers have <mark>remainder 0 when you divide by 2</mark>.</p>
+<pre data-hl>
+// Lesson 1.3 - even or odd blinker
+int count = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  Serial.print(count);
+  if (count % 2 == 0) {
+    Serial.println(" is even: light ON");
+    digitalWrite(LED_BUILTIN, HIGH);
+  } else {
+    Serial.println(" is odd: light OFF");
+    digitalWrite(LED_BUILTIN, LOW);
+  }
+  count = count + 1;
+  delay(1000);
+}
+</pre>
+    <div class="lab" data-player="evenodd">
+      <h3>Try it: run it line by line</h3>
+      <script type="application/json">
+      {
+        "code": ["void loop() {", "  Serial.print(count);", "  if (count % 2 == 0) {", "    Serial.println(\" is even: light ON\");", "    digitalWrite(LED_BUILTIN, HIGH);", "  } else {", "    Serial.println(\" is odd: light OFF\");", "    digitalWrite(LED_BUILTIN, LOW);", "  }", "  count = count + 1;", "  delay(1000);", "}"],
+        "steps": [
+          {"line": 2, "vars": {"count": 0}, "out": "0", "led": false, "note": "Print the count: <b>0</b>."},
+          {"line": 3, "note": "0 % 2 = 0. Is 0 == 0? <b>true</b>, so the if part runs."},
+          {"line": 4, "out": " is even: light ON\n", "note": "Print the rest of the line."},
+          {"line": 5, "led": true, "note": "Light <b>on</b>. The else part is skipped."},
+          {"line": 10, "vars": {"count": 1}, "note": "count becomes <b>1</b>."},
+          {"line": 11, "note": "Wait 1 second, then loop() starts again."},
+          {"line": 2, "out": "1", "note": "Print <b>1</b>."},
+          {"line": 3, "note": "1 % 2 = 1. Is 1 == 0? <b>false</b>, so jump to else."},
+          {"line": 7, "out": " is odd: light OFF\n", "note": "The else part runs."},
+          {"line": 8, "led": false, "note": "Light <b>off</b>."},
+          {"line": 10, "vars": {"count": 2}, "note": "count becomes <b>2</b>."},
+          {"line": 11, "note": "Wait, and again ..."},
+          {"line": 2, "out": "2", "note": "Print <b>2</b>."},
+          {"line": 3, "note": "2 % 2 = 0 → <b>true</b>."},
+          {"line": 4, "out": " is even: light ON\n", "note": "Even again."},
+          {"line": 5, "led": true, "note": "Light <b>on</b>. The light blinks: on, off, on, off ..."}
+        ]
+      }
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-1-3"></span></p>
+    <ul class="checklist" data-key="arduino-1-3">
+      <li><label><input type="checkbox"><span><span class="q">The if part always runs.</span><span class="fix">Did you write <code>=</code> instead of <code>==</code>? Is there a <code>;</code> right after <code>if (...)</code>? Remove it: <code>if (x &gt; 5) {</code> with no semicolon.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">"expected '(' before …"</span><span class="fix">The condition needs round brackets: <code>if (temperature &gt; 25)</code>.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">"'else' without a previous 'if'"</span><span class="fix">Check the <code>{ }</code>. <code>else</code> must come right after the <code>}</code> of the if part.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The wrong advice is printed.</span><span class="fix">Order matters: the first true condition wins. Put the biggest number (35) first, then 25, then 15.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The L light does not change.</span><span class="fix">Add <code>pinMode(LED_BUILTIN, OUTPUT);</code> in setup(). Use <code>HIGH</code> and <code>LOW</code> in capital letters.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. <code>int t = 20;</code> Is <code>t &gt; 25</code> true or false?</summary><div class="answer"><b>false</b>. 20 is not bigger than 25.</div></details>
+    <details><summary>2. What is the difference between <code>=</code> and <code>==</code>?</summary><div class="answer"><code>=</code> puts a value into a box. <code>==</code> asks if two values are equal.</div></details>
+    <details><summary>3. With the weather code, what is printed for temperature 25?</summary><div class="answer"><b>Nice weather.</b> 25 &gt; 25 is false (25 is not bigger than 25), but 25 &gt; 15 is true.</div></details>
+    <details><summary>4. How do you check if a number <code>n</code> is odd?</summary><div class="answer"><code>if (n % 2 == 1)</code> or <code>if (n % 2 != 0)</code>.</div></details>
+    <details><summary>5. Write a condition for "t is between 18 and 24".</summary><div class="answer"><code>if (t &gt;= 18 &amp;&amp; t &lt;= 24)</code></div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td><code>if (cond) { … }</code></td><td>Run only when cond is true</td></tr>
+          <tr><td><code>else { … }</code></td><td>Run when it is false</td></tr>
+          <tr><td><code>else if (cond2) { … }</code></td><td>Ask another question. The first true one wins</td></tr>
+          <tr><td><code>&gt; &lt; &gt;= &lt;= == !=</code></td><td>Compare</td></tr>
+          <tr><td><code>&amp;&amp;</code> / <code>||</code></td><td>and / or</td></tr>
+          <tr><td><code>pinMode(LED_BUILTIN, OUTPUT);</code></td><td>Get the L light ready (in setup)</td></tr>
+          <tr><td><code>digitalWrite(LED_BUILTIN, HIGH);</code></td><td>L light on (<code>LOW</code> = off)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="1-2-variables-and-maths.html"><small>&larr; Previous lesson</small>1.2 Variables and maths</a>
+    <a class="next" href="1-4-loops.html"><small>Next lesson &rarr;</small>1.4 Loops</a>
+  </nav>
+  <footer>Arduino · Part 1 · Lesson 1.3</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var code = [
+    "if (temperature > 35) {",
+    "  Serial.println(\"Very hot! Stay inside.\");",
+    "  digitalWrite(LED_BUILTIN, HIGH);",
+    "} else if (temperature > 25) {",
+    "  Serial.println(\"Hot. Drink water.\");",
+    "  digitalWrite(LED_BUILTIN, HIGH);",
+    "} else if (temperature > 15) {",
+    "  Serial.println(\"Nice weather.\");",
+    "  digitalWrite(LED_BUILTIN, LOW);",
+    "} else {",
+    "  Serial.println(\"Cold. Take a jacket.\");",
+    "  digitalWrite(LED_BUILTIN, LOW);",
+    "}"
+  ];
+  var branches = [
+    { cond: 0, body: [1, 2], limit: 35, msg: "Very hot! Stay inside.", led: true },
+    { cond: 3, body: [4, 5], limit: 25, msg: "Hot. Drink water.", led: true },
+    { cond: 6, body: [7, 8], limit: 15, msg: "Nice weather.", led: false },
+    { cond: 9, body: [10, 11], limit: null, msg: "Cold. Take a jacket.", led: false }
+  ];
+  var el = document.getElementById("tCode"), s = document.getElementById("tSlider");
+  function render() {
+    var t = +s.value, done = false, html = [];
+    document.getElementById("tVal").textContent = t + " °C";
+    var cls = code.map(function () { return "skip"; }), tags = code.map(function () { return ""; }), win = null;
+    branches.forEach(function (b) {
+      if (done) return;
+      if (b.limit === null) { win = b; cls[b.cond] = "run"; }
+      else {
+        var ok = t > b.limit;
+        cls[b.cond] = "";
+        tags[b.cond] = '<span class="tag ' + (ok ? "t" : "f") + '">' + t + " > " + b.limit + (ok ? " true" : " false") + "</span>";
+        if (ok) win = b;
+      }
+      if (win === b) { done = true; b.body.forEach(function (k) { cls[k] = "run"; }); }
+    });
+    cls[code.length - 1] = "";
+    el.innerHTML = code.map(function (l, i) {
+      return '<span class="ln ' + cls[i] + '"><i>' + (i + 1) + "</i>" + window.highlightArduino(l) + tags[i] + "</span>";
+    }).join("");
+    document.getElementById("tOut").textContent = win.msg;
+    document.getElementById("tLed").classList.toggle("on", win.led);
+  }
+  s.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

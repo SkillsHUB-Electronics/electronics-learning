@@ -14,12 +14,12 @@ https://skillshub-electronics.github.io/electronics-learning/ (repo `SkillsHUB-E
 |---|---|
 | `index.html` | Dashboard: one card per course. A course that is not built yet is a `div.track.soon` card ("Coming soon"). |
 | `assets/style.css` | Shared design: light theme, Lexend, grid-paper background, colour tokens on `:root`. |
-| `assets/common.js` | Shared behaviour: one part per screen, step-throughs (`.stepper`/`.frame`), click-to-explore pictures (`.explore` + `g.hs[data-title][data-text]`), checklists (`ul.checklist[data-key]`), code colouring + Copy (`pre[data-hl]`). |
+| `assets/common.js` | Shared behaviour: one part per screen, step-throughs (`.stepper`/`.frame`), click-to-explore pictures (`.explore` + `g.hs[data-title][data-text]`), checklists (`ul.checklist[data-key]`), code colouring + Copy (`pre[data-hl]`), **code player** (`div[data-player]` with a `<script type="application/json">` of `code` lines and `steps` {line, out, vars, led, note}; runs code line by line with variables, Serial Monitor and L light; also `window.CodePlayer(div, data)` and `window.highlightArduino(src)`). |
 | `basics/` | Basic electronics. Older pages with their own inline `<style>` (not yet on the shared assets). |
 | `arduino/` | Arduino course. `index.html` lists the parts; lessons are `P-L-topic.html` (e.g. `0-1-install-arduino-ide.html`, label "Lesson 0.1"). |
 | `arm/` | Planned. |
 
-Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1 code basics via Serial Monitor · 2 light and switches (incl. switch-bounce demo) · 3 sensors · 4 sound and motion · 5 displays and inputs · 6 final projects. Derived from the Freenove Arduino starter kit tutorial.
+Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1 code basics via Serial Monitor (done 2026-11-30: 1.1 print, 1.2 variables, 1.3 if/else, 1.4 loops, 1.5 Serial input + guessing game, 1.6 functions + SOS) · 2 light and switches (incl. switch-bounce demo) · 3 sensors · 4 sound and motion · 5 displays and inputs · 6 final projects. Derived from the Freenove Arduino starter kit tutorial.
 
 ## Lesson rules (from the user)
 - **One part per screen.** Every `section.part[id]` becomes a screen with Back/Next, a progress bar, its own `#id` link and a "Show all parts" button (all done by `common.js` when the page has `nav .toc`). Sections with `data-os="win"` / `data-os="mac"` follow the Windows/Mac choice (`.os-pick` buttons).

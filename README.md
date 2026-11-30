@@ -23,7 +23,7 @@ You do not need a GitHub account or any download to use the lessons.
 | Folder | Course | Status |
 |---|---|---|
 | `basics/` | Basic electronics: quantities, units, resistors, capacitor lab | Lessons 1–2 + capacitor lab |
-| `arduino/` | Arduino: from installing the IDE to final projects | Part 0 done · Parts 1–6 planned |
+| `arduino/` | Arduino: from installing the IDE to final projects | Parts 0–1 done · Parts 2–6 planned |
 | `arm/` | ARM microcontrollers | Coming soon |
 
 Arduino plan: Part 0 getting ready · 1 code basics (Serial Monitor) · 2 light and switches · 3 sensors · 4 sound and motion · 5 displays and inputs · 6 final projects.

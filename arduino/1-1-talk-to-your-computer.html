@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Talk to Your Computer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .bugs { margin: 0; background: #17212F; color: #E6EDF3; border-radius: 12px; padding: 10px 0; font-family: Consolas, "Courier New", monospace; font-size: 0.98rem; line-height: 1.7; overflow-x: auto; }
+  .bugs button { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-left: 4px solid transparent; padding: 0 14px 0 0; cursor: pointer; white-space: pre; }
+  .bugs button:hover { background: rgba(255, 255, 255, 0.06); }
+  .bugs button i { display: inline-block; width: 2.6em; padding-right: 0.8em; text-align: right; color: #5C6B80; font-style: normal; }
+  .bugs button.found { background: rgba(91, 227, 125, 0.16); border-left-color: #5BE37D; }
+  .bugs button.fine { background: rgba(255, 255, 255, 0.05); }
+  .bugs .k { color: #FF9E64; } .bugs .f { color: #7DCFFF; } .bugs .s { color: #9ECE6A; } .bugs .n { color: #E0AF68; } .bugs .c { color: #8B98A9; font-style: italic; }
+  .errmsg { font-family: Consolas, monospace; background: #FBE6E6; color: #8A1F1F; border-radius: 8px; padding: 6px 10px; display: block; margin-top: 6px; white-space: pre-wrap; }
+  .bug-out { margin-top: 12px; min-height: 4em; }
+  .baud { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .baud .bar select { font: inherit; font-size: 0.9rem; border: 1.5px solid var(--ink); border-radius: 8px; padding: 2px 6px; background: #fff; }
+  .baud pre { margin: 0; min-height: 90px; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 1rem; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 1</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 1.1</span>
+      <h1>Talk to your computer</h1>
+      <p>Your board can send text to your computer. You read it in the <mark>Serial Monitor</mark>. In this lesson you make the board print your own name card, and you learn to fix the most common mistakes.</p>
+      <ul class="meta"><li>About 35 minutes</li><li>Tinkercad or a real board</li><li>No wiring</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="50" width="110" height="80" rx="8" fill="#00878F"/>
+        <rect x="8" y="64" width="22" height="20" fill="#B8C2CF"/>
+        <rect x="50" y="56" width="66" height="8" fill="#1B2A41"/>
+        <rect x="56" y="96" width="50" height="14" fill="#1B2A41"/>
+        <path d="M130 90 C 160 90, 160 110, 186 110" stroke="#1B2A41" stroke-width="4" fill="none"/>
+        <g fill="#D9621E"><circle cx="146" cy="92" r="4"/><circle cx="160" cy="100" r="4"/><circle cx="174" cy="108" r="4"/></g>
+        <rect x="186" y="30" width="140" height="150" rx="8" fill="#17212F"/>
+        <text x="196" y="50" font-size="10" fill="#8B98A9">Serial Monitor</text>
+        <g font-family="Consolas, monospace" font-size="11" fill="#9ECE6A">
+          <text x="196" y="74">==============</text>
+          <text x="196" y="92">  Name: Sara</text>
+          <text x="196" y="110">  Class: 7B</text>
+          <text x="196" y="128">  Favourite: 7</text>
+          <text x="196" y="146">==============</text>
+        </g>
+        <text x="96" y="196" font-size="14" font-weight="700" fill="#1B2A41" text-anchor="middle">Board → text → you</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#flow">1. setup() and loop()</a></li>
+      <li><a href="#print">2. print and println</a></li>
+      <li><a href="#project">3. Project: name card</a></li>
+      <li><a href="#bugs">4. Bug hunt</a></li>
+      <li><a href="#baud">5. Speed must match</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>Tinkercad</b><span>An Arduino Uno R3 in a circuit. See <a href="0-2-tinkercad-first-simulation.html">Lesson 0.2</a>.</span></div>
+      <div><b>Or: Arduino IDE 2 + board</b><span>Board plugged in with USB. See <a href="0-1-install-arduino-ide.html">Lesson 0.1</a>.</span></div>
+      <div><b>No wiring</b><span>Only the board. Nothing to plug in.</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Code</strong> – instructions for the board, written in a language it understands</li>
+      <li><strong>Statement</strong> – one instruction. It ends with <code>;</code></li>
+      <li><strong>Function</strong> – a named group of statements, like <code>setup()</code></li>
+      <li><strong>Text (string)</strong> – letters inside <code>" "</code>, printed exactly as written</li>
+      <li><strong>Comment</strong> – a note for people after <code>//</code>. The board ignores it</li>
+      <li><strong>Error</strong> – a mistake that stops the code from being uploaded</li>
+      <li><strong>Baud rate</strong> – the speed of the Serial connection, like <code>9600</code></li>
+    </ul>
+  </section>
+
+  <section class="part" id="flow">
+    <span class="part-num">Part 1</span>
+    <h2>setup() runs once, loop() runs forever</h2>
+    <p class="lead">Every sketch has two parts. <mark>setup() runs one time</mark> when the board starts. Then <mark>loop() runs again and again</mark>, until you switch the board off.</p>
+
+    <div class="lab" data-player="flow">
+      <h3>Try it: watch the board run the code</h3>
+      <p>The yellow bar shows the line the board is running now. Watch where it goes after the last line of <code>loop()</code>.</p>
+      <script type="application/json">
+      {
+        "code": ["void setup() {", "  Serial.begin(9600);", "  Serial.println(\"Hello!\");", "}", "", "void loop() {", "  Serial.println(\"Again...\");", "  delay(1000);", "}"],
+        "steps": [
+          {"line": 1, "note": "The board switches on. It always starts with <code>setup()</code>."},
+          {"line": 2, "note": "<code>Serial.begin(9600);</code> opens the connection to the computer, at speed 9600."},
+          {"line": 3, "out": "Hello!\n", "note": "<code>println</code> sends <b>Hello!</b> to the Serial Monitor."},
+          {"line": 4, "note": "The end of <code>setup()</code>. It will <b>never</b> run again."},
+          {"line": 6, "note": "Now <code>loop()</code> starts."},
+          {"line": 7, "out": "Again...\n", "note": "It prints <b>Again...</b>"},
+          {"line": 8, "note": "<code>delay(1000);</code> waits 1000 milliseconds = 1 second."},
+          {"line": 9, "note": "The end of <code>loop()</code>. Watch: it jumps <b>back to the top of loop()</b>, not to setup()."},
+          {"line": 7, "out": "Again...\n", "note": "Second time round: <b>Again...</b>"},
+          {"line": 8, "note": "Wait 1 second."},
+          {"line": 9, "note": "Back to the top of <code>loop()</code> again."},
+          {"line": 7, "out": "Again...\n", "note": "Third time. This goes on <b>forever</b>. Hello! was printed only once."}
+        ]
+      }
+      </script>
+    </div>
+    <div class="note"><strong>Curly brackets { }</strong>Everything between <code>{</code> and <code>}</code> belongs to that function. Every <code>{</code> needs a matching <code>}</code>.</div>
+  </section>
+
+  <section class="part" id="print">
+    <span class="part-num">Part 2</span>
+    <h2>print and println</h2>
+    <p class="lead"><code>Serial.print</code> stays on the same line. <code>Serial.println</code> (say "print line") <mark>goes to a new line after the text</mark>.</p>
+
+    <div class="lab" data-player="print">
+      <h3>Try it: guess first, then run</h3>
+      <p>Before you press the button, guess what each line prints. Look closely at the last two lines.</p>
+      <script type="application/json">
+      {
+        "code": ["void setup() {", "  Serial.begin(9600);", "  Serial.print(\"Red \");", "  Serial.print(\"Green \");", "  Serial.println(\"Blue\");", "  Serial.println(\"Yellow\");", "  Serial.println(5 + 3);", "  Serial.println(\"5 + 3\");", "}", "", "void loop() {", "}"],
+        "steps": [
+          {"line": 2, "note": "Open the Serial connection."},
+          {"line": 3, "out": "Red ", "note": "<code>print</code>: <b>Red</b> and a space. The cursor stays on this line."},
+          {"line": 4, "out": "Green ", "note": "<b>Green</b> goes on the <b>same line</b>."},
+          {"line": 5, "out": "Blue\n", "note": "<code>println</code>: <b>Blue</b>, then a new line."},
+          {"line": 6, "out": "Yellow\n", "note": "<b>Yellow</b> starts on the new line, then another new line."},
+          {"line": 7, "out": "8\n", "note": "No quotes: the board <b>calculates</b> 5 + 3 and prints <b>8</b>."},
+          {"line": 8, "out": "5 + 3\n", "note": "With quotes it is <b>text</b>, printed exactly as written: <b>5 + 3</b>."},
+          {"line": 9, "note": "End of setup(). <code>loop()</code> is empty, so nothing more happens."}
+        ]
+      }
+      </script>
+    </div>
+    <div class="note"><strong>Remember</strong><p><code>"in quotes"</code> = text, printed exactly. <code>no quotes</code> = numbers or maths, the board works it out.</p></div>
+  </section>
+
+  <section class="part" id="project">
+    <span class="part-num">Part 3</span>
+    <h2>Project: your name card</h2>
+    <p class="lead">Make the board print a name card about you. Change the text to your own name, class and favourite number.</p>
+    <div class="note"><strong>Wiring: none</strong>This project only uses the board and the USB cable (or the board in Tinkercad).</div>
+
+<pre data-hl>
+// Lesson 1.1 - my name card
+void setup() {
+  Serial.begin(9600);                 // start the Serial connection
+  Serial.println("==================");
+  Serial.println("  Name: Sara");       // change to your name
+  Serial.println("  Class: 7B");        // change to your class
+  Serial.print("  Favourite number: ");
+  Serial.println(7);                    // a number: no quotes
+  Serial.println("==================");
+}
+
+void loop() {
+  // nothing here: the card is printed only once
+}
+</pre>
+
+    <div class="pair">
+      <div class="card">
+        <h4>In Tinkercad</h4>
+        <ol class="steps">
+          <li>Open a circuit with an <b>Arduino Uno R3</b>.</li>
+          <li><span class="ui">Code</span> → <span class="ui">Text</span>. Delete the old code and paste yours.</li>
+          <li>Click <span class="ui">Start Simulation</span>.</li>
+          <li>Click <span class="ui">Serial Monitor</span> at the bottom of the Code panel.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4>In Arduino IDE 2</h4>
+        <ol class="steps">
+          <li><span class="ui">File</span> → <span class="ui">New Sketch</span>. Paste the code.</li>
+          <li>Pick <b>Arduino Uno</b> and its port. Click <b>Upload</b> (→).</li>
+          <li>Click the <b>Serial Monitor</b> icon (top right).</li>
+          <li>Check that the speed drop-down says <b>9600 baud</b>.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Missed it?</strong>The card is printed only once, in <code>setup()</code>. On a real board press the <b>RESET</b> button to print it again. In Tinkercad, stop and start the simulation.</div>
+    <h3>Challenge</h3>
+    <p>Move all the <code>Serial.println</code> lines of the card from <code>setup()</code> into <code>loop()</code> (keep <code>Serial.begin</code> in setup). Add <code>delay(2000);</code> at the end of loop. What happens now?</p>
+  </section>
+
+  <section class="part" id="bugs">
+    <span class="part-num">Part 4</span>
+    <h2>Bug hunt: find the mistakes</h2>
+    <p class="lead">A mistake in code is called a <mark>bug</mark>. When you click Verify or Upload, the IDE shows an error message in orange. It tells you <b>what</b> is wrong and on <b>which line</b>.</p>
+
+    <div class="lab">
+      <h3>Try it: this sketch has 3 bugs. Click each line that has one.</h3>
+      <div class="bugs" id="bugCode"></div>
+      <div class="bug-out" id="bugOut" aria-live="polite"><b>Bugs found: 0 of 3.</b> Click a line you think is wrong.</div>
+      <div class="lab-row"><button type="button" class="btn" id="bugReset">⟲ Start again</button></div>
+    </div>
+    <div class="note warn"><strong>Read the first error first</strong>One mistake can cause many error lines. Fix the <b>first</b> one, click Verify again, and repeat.</div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>The IDE says …</th><th>It usually means …</th></tr></thead>
+        <tbody>
+          <tr><td><code>expected ';' before …</code></td><td>A <code>;</code> is missing at the end of the line <b>before</b>.</td></tr>
+          <tr><td><code>'…' was not declared in this scope</code></td><td>A word is spelled wrong, or has the wrong capital letters.</td></tr>
+          <tr><td><code>missing terminating " character</code></td><td>Text has an opening <code>"</code> but no closing <code>"</code>.</td></tr>
+          <tr><td><code>expected '}' at end of input</code></td><td>A <code>}</code> is missing at the end.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="part" id="baud">
+    <span class="part-num">Part 5</span>
+    <h2>The speed must match</h2>
+    <p class="lead">The number in <code>Serial.begin(9600)</code> is the speed. The Serial Monitor must use <mark>the same speed</mark>, or you see strange symbols.</p>
+    <div class="lab">
+      <h3>Try it: change the Serial Monitor speed</h3>
+      <p>The board runs <code>Serial.begin(9600);</code> and prints <b>Hello!</b> Choose a speed in the Serial Monitor.</p>
+      <div class="baud">
+        <div class="player-mon">
+          <div class="bar"><span>Serial Monitor</span>
+            <label>Speed <select id="baudSel" aria-label="Serial Monitor speed"><option>300 baud</option><option>4800 baud</option><option selected>9600 baud</option><option>115200 baud</option></select></label>
+          </div>
+          <pre id="baudOut" aria-live="polite"></pre>
+        </div>
+      </div>
+    </div>
+    <p>In Arduino IDE 2 the speed drop-down is on the right side of the Serial Monitor. Tinkercad always matches the speed for you.</p>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-1-1"></span></p>
+    <ul class="checklist" data-key="arduino-1-1">
+      <li><label><input type="checkbox"><span><span class="q">An orange error appears.</span><span class="fix">Read the first error line and its line number. Check <code>;</code> at the end of each statement, matching <code>" "</code>, <code>( )</code> and <code>{ }</code>, and capital letters (<code>Serial</code>).</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The Serial Monitor is empty.</span><span class="fix">Is <code>Serial.begin(9600);</code> in <code>setup()</code>? Did the upload finish ("Done uploading")? Press RESET to print the card again.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">I see strange symbols like ⸮⸮.</span><span class="fix">Set the Serial Monitor speed to <b>9600 baud</b>, the same as <code>Serial.begin</code>.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">All the text is on one long line.</span><span class="fix">Use <code>println</code> (with "ln") when you want a new line.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The text prints again and again.</span><span class="fix">Your print lines are in <code>loop()</code>. Move them to <code>setup()</code> to print once.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Upload fails.</span><span class="fix">Check the board and port in the board selector. Close other programs that use the port. See the checklist in <a href="0-1-install-arduino-ide.html#help">Lesson 0.1</a>.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. Which runs only once: <code>setup()</code> or <code>loop()</code>?</summary><div class="answer"><code>setup()</code>. It runs once when the board starts. <code>loop()</code> repeats forever.</div></details>
+    <details><summary>2. What does this print? <code>Serial.print("Hi "); Serial.println("there");</code></summary><div class="answer"><b>Hi there</b> on one line, then a new line.</div></details>
+    <details><summary>3. What is the difference between <code>Serial.println(2 + 2);</code> and <code>Serial.println("2 + 2");</code>?</summary><div class="answer">The first prints <b>4</b> (the board calculates). The second prints the text <b>2 + 2</b>.</div></details>
+    <details><summary>4. The IDE says <code>expected ';' before 'Serial'</code>. Where is the mistake?</summary><div class="answer">A <code>;</code> is missing at the end of the line <b>before</b> the line that starts with <code>Serial</code>.</div></details>
+    <details><summary>5. You see ⸮⸮⸮ in the Serial Monitor. What do you change?</summary><div class="answer">Set the Serial Monitor speed to the same number as in <code>Serial.begin()</code>, for example 9600 baud.</div></details>
+    <details><summary>6. Is <code>// say hello</code> sent to the board?</summary><div class="answer">No. It is a comment, a note for people. The board ignores it.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td><code>setup()</code></td><td>Runs once at the start</td></tr>
+          <tr><td><code>loop()</code></td><td>Runs again and again</td></tr>
+          <tr><td><code>Serial.begin(9600);</code></td><td>Start the Serial connection (in setup)</td></tr>
+          <tr><td><code>Serial.print(…);</code></td><td>Print, stay on the same line</td></tr>
+          <tr><td><code>Serial.println(…);</code></td><td>Print, then go to a new line</td></tr>
+          <tr><td><code>"text"</code> / <code>5 + 3</code></td><td>Text is printed as written / maths is calculated</td></tr>
+          <tr><td><code>// note</code></td><td>Comment: ignored by the board</td></tr>
+          <tr><td><code>;</code></td><td>Ends every statement</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="0-3-board-and-breadboard.html"><small>&larr; Previous lesson</small>0.3 Meet your board and breadboard</a>
+    <a class="next" href="1-2-variables-and-maths.html"><small>Next lesson &rarr;</small>1.2 Variables and maths</a>
+  </nav>
+  <footer>Arduino · Part 1 · Lesson 1.1</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  /* bug hunt */
+  var lines = [
+    { t: "void setup() {" },
+    { t: "  Serial.begin(9600)", bug: "A <b>;</b> is missing at the end of this line.", err: "error: expected ';' before 'serial'", fix: "  Serial.begin(9600);" },
+    { t: "  serial.println(\"My robot\");", bug: "<b>serial</b> must start with a capital letter: <b>Serial</b>.", err: "error: 'serial' was not declared in this scope; did you mean 'Serial'?", fix: "  Serial.println(\"My robot\");" },
+    { t: "  Serial.println(\"is ready);", bug: "The text has an opening <b>\"</b> but no closing <b>\"</b>.", err: "error: missing terminating \" character", fix: "  Serial.println(\"is ready\");" },
+    { t: "}" },
+    { t: "" },
+    { t: "void loop() {" },
+    { t: "}" }
+  ];
+  var box = document.getElementById("bugCode"), out = document.getElementById("bugOut"), found = 0;
+  function build() {
+    box.innerHTML = "";
+    found = 0;
+    lines.forEach(function (l, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = "<i>" + (i + 1) + "</i>" + (window.highlightArduino(l.t) || " ");
+      b.setAttribute("aria-label", "Line " + (i + 1) + ": " + (l.t.trim() || "empty line"));
+      b.addEventListener("click", function () { pick(b, l, i); });
+      box.appendChild(b);
+    });
+    out.innerHTML = "<b>Bugs found: 0 of 3.</b> Click a line you think is wrong.";
+  }
+  function pick(b, l, i) {
+    if (!l.bug) {
+      b.classList.add("fine");
+      out.innerHTML = "<b>Bugs found: " + found + " of 3.</b> Line " + (i + 1) + " is fine. Keep looking!";
+      return;
+    }
+    if (!b.classList.contains("found")) {
+      found++;
+      b.classList.add("found");
+      b.innerHTML = "<i>" + (i + 1) + "</i>" + window.highlightArduino(l.fix);
+    }
+    out.innerHTML = "<b>Bugs found: " + found + " of 3.</b> Line " + (i + 1) + ": " + l.bug +
+      '<span class="errmsg">' + l.err.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>" +
+      (found === 3 ? "<p><b>All 3 fixed!</b> The green lines show the corrected code.</p>" : "");
+  }
+  build();
+  document.getElementById("bugReset").addEventListener("click", build);
+
+  /* baud rate */
+  var sel = document.getElementById("baudSel"), bo = document.getElementById("baudOut");
+  var junk = { "300 baud": "⸮⸮⸮x⸮⸮⸮⸮x⸮⸮⸮", "4800 baud": "⸮H⸮l⸮⸮o⸮⸮", "115200 baud": "⸮⸮⸮⸮⸮⸮⸮⸮⸮⸮⸮⸮⸮⸮⸮⸮" };
+  function baud() {
+    var v = sel.value;
+    bo.textContent = v === "9600 baud" ? "Hello!\nHello!\nHello!\n\n(Speeds match: clear text.)" : junk[v] + "\n" + junk[v] + "\n\n(Speeds do not match: strange symbols.)";
+  }
+  sel.addEventListener("change", baud);
+  baud();
+})();
+</script>
+</body>
+</html>

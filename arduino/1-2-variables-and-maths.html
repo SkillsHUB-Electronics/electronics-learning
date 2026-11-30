@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Variables and Maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+  .calc label { display: block; font-weight: 600; font-size: 0.95rem; }
+  .calc input, .calc select { font: inherit; width: 100%; padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; }
+  .calc-out { margin-top: 12px; font-family: Consolas, monospace; font-size: 1.1rem; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .calc-out b { color: var(--farad); }
+  .calc-why { margin-top: 8px; min-height: 3em; }
+  .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0; }
+  .types div { border: 2px solid var(--ohm); background: var(--ohm-bg); border-radius: 14px; padding: 10px 14px; }
+  .types code { font-size: 1.05rem; }
+  .types p { margin: 4px 0 0; font-size: 0.97rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 1</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 1.2</span>
+      <h1>Variables and maths</h1>
+      <p>A <mark>variable</mark> is a box with a name that holds a value. The value can change while the program runs. You use variables to count, to remember and to calculate.</p>
+      <ul class="meta"><li>About 40 minutes</li><li>Tinkercad or a real board</li><li>No wiring</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M40 90 l30 -16 h70 l-30 16 z" fill="#D9C2F0"/>
+          <rect x="40" y="90" width="70" height="70" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="3"/>
+          <path d="M110 90 l30 -16 v70 l-30 16 z" fill="#C9AEEA" stroke="#7A4BC2" stroke-width="3"/>
+          <text x="75" y="135" font-size="28" font-weight="800" fill="#1B2A41" text-anchor="middle">5</text>
+          <rect x="40" y="166" width="100" height="22" rx="6" fill="#7A4BC2"/>
+          <text x="90" y="182" font-size="13" fill="#fff" text-anchor="middle" font-family="Consolas, monospace">score</text>
+        </g>
+        <g>
+          <path d="M190 90 l30 -16 h70 l-30 16 z" fill="#D9C2F0"/>
+          <rect x="190" y="90" width="70" height="70" fill="#F0EAFA" stroke="#7A4BC2" stroke-width="3"/>
+          <path d="M260 90 l30 -16 v70 l-30 16 z" fill="#C9AEEA" stroke="#7A4BC2" stroke-width="3"/>
+          <text x="225" y="135" font-size="24" font-weight="800" fill="#1B2A41" text-anchor="middle">3.5</text>
+          <rect x="190" y="166" width="100" height="22" rx="6" fill="#7A4BC2"/>
+          <text x="240" y="182" font-size="13" fill="#fff" text-anchor="middle" font-family="Consolas, monospace">price</text>
+        </g>
+        <text x="170" y="44" font-size="15" font-weight="700" fill="#1B2A41" text-anchor="middle">A name + a value</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#boxes">1. Variables are boxes</a></li>
+      <li><a href="#maths">2. Maths and a surprise</a></li>
+      <li><a href="#project">3. Project: seconds counter</a></li>
+      <li><a href="#days">4. Project: age in days</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>Tinkercad or Arduino IDE 2</b><span>Same as <a href="1-1-talk-to-your-computer.html">Lesson 1.1</a>.</span></div>
+      <div><b>No wiring</b><span>Only the board.</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Variable</strong> – a named box that holds a value</li>
+      <li><strong>Value</strong> – what is inside the box, for example 5</li>
+      <li><strong>Type</strong> – what kind of value fits in the box: <code>int</code>, <code>float</code>, <code>long</code></li>
+      <li><strong>int</strong> – a whole number (no decimal point)</li>
+      <li><strong>float</strong> – a number with a decimal point, like 3.5</li>
+      <li><strong>Assign</strong> – put a value into a box with <code>=</code></li>
+      <li><strong>Remainder</strong> – what is left over after dividing</li>
+    </ul>
+  </section>
+
+  <section class="part" id="boxes">
+    <span class="part-num">Part 1</span>
+    <h2>Variables are boxes</h2>
+    <p class="lead">To make a box, write its <b>type</b>, its <b>name</b> and a starting <b>value</b>. The <code>=</code> sign means <mark>"put into the box"</mark>, not "is equal to".</p>
+<pre data-hl>
+int score = 0;   // make a box called score, put 0 in it
+score = 5;       // throw away the old value, put 5 in
+score = score + 3;  // take what is in the box, add 3, put it back
+</pre>
+
+    <div class="lab" data-player="boxes">
+      <h3>Try it: watch the box change</h3>
+      <p>Look at the <b>Variables</b> table. A yellow row means the value just changed.</p>
+      <script type="application/json">
+      {
+        "code": ["int score = 0;", "", "void setup() {", "  Serial.begin(9600);", "  Serial.println(score);", "  score = score + 5;", "  Serial.println(score);", "  score = score * 2;", "  Serial.println(score);", "  score = score - 1;", "  Serial.print(\"Final score: \");", "  Serial.println(score);", "}", "", "void loop() {", "}"],
+        "steps": [
+          {"line": 1, "vars": {"score": 0}, "note": "A box called <b>score</b> is made. It holds <b>0</b>. It is outside setup(), so the whole sketch can use it."},
+          {"line": 4, "vars": {"score": 0}, "note": "Start the Serial connection."},
+          {"line": 5, "out": "0\n", "note": "Print what is in the box: <b>0</b>. No quotes, so it prints the <b>value</b>, not the word score."},
+          {"line": 6, "vars": {"score": 5}, "note": "Take the value (0), add 5, put the answer (<b>5</b>) back in the box."},
+          {"line": 7, "out": "5\n", "note": "Prints <b>5</b>."},
+          {"line": 8, "vars": {"score": 10}, "note": "5 × 2 = <b>10</b>. In code, multiply is <code>*</code>."},
+          {"line": 9, "out": "10\n", "note": "Prints <b>10</b>."},
+          {"line": 10, "vars": {"score": 9}, "note": "10 − 1 = <b>9</b>."},
+          {"line": 11, "out": "Final score: ", "note": "Text in quotes, and <code>print</code> stays on the same line ..."},
+          {"line": 12, "out": "9\n", "note": "... so the value 9 appears right after it: <b>Final score: 9</b>."}
+        ]
+      }
+      </script>
+    </div>
+
+    <h3>Three kinds of boxes</h3>
+    <div class="types">
+      <div><code>int</code><p>Whole numbers from −32768 to 32767. Use it for counting.</p></div>
+      <div><code>long</code><p>Whole numbers up to about 2 billion. Use it for big numbers and time.</p></div>
+      <div><code>float</code><p>Numbers with a decimal point, like 3.5 or 21.7. Use it for measurements.</p></div>
+    </div>
+    <div class="note"><strong>Good names</strong>Use names that say what is inside: <code>score</code>, <code>seconds</code>, <code>temperature</code>. No spaces, and do not start with a number. Capital letters matter: <code>Score</code> and <code>score</code> are two different boxes.</div>
+  </section>
+
+  <section class="part" id="maths">
+    <span class="part-num">Part 2</span>
+    <h2>Maths, and one big surprise</h2>
+    <p class="lead">The board can do maths with <code>+</code> <code>-</code> <code>*</code> <code>/</code> and <code>%</code>. But <mark>whole numbers divide without decimals</mark>: 7 / 2 gives 3, not 3.5.</p>
+
+    <div class="lab">
+      <h3>Try it: the code calculator</h3>
+      <p>Pick two numbers and a sign. See what the board would print, and why.</p>
+      <div class="calc">
+        <div><label for="cA">First number</label><input id="cA" type="number" value="7" step="any"></div>
+        <div><label for="cOp">Sign</label>
+          <select id="cOp"><option value="+">+ add</option><option value="-">- subtract</option><option value="*">* multiply</option><option value="/" selected>/ divide</option><option value="%">% remainder</option></select></div>
+        <div><label for="cB">Second number</label><input id="cB" type="number" value="2" step="any"></div>
+        <div><label for="cT">Box type</label>
+          <select id="cT"><option value="int" selected>int (whole numbers)</option><option value="float">float (decimals)</option></select></div>
+      </div>
+      <div class="calc-out" id="cOut" aria-live="polite"></div>
+      <div class="calc-why" id="cWhy"></div>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Sign</th><th>Meaning</th><th>Example</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>+</code></td><td>add</td><td><code>7 + 2</code></td><td>9</td></tr>
+          <tr><td><code>-</code></td><td>subtract</td><td><code>7 - 2</code></td><td>5</td></tr>
+          <tr><td><code>*</code></td><td>multiply</td><td><code>7 * 2</code></td><td>14</td></tr>
+          <tr><td><code>/</code></td><td>divide</td><td><code>7 / 2</code> and <code>7.0 / 2</code></td><td>3 and 3.50</td></tr>
+          <tr><td><code>%</code></td><td>remainder (what is left over)</td><td><code>7 % 2</code></td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn"><strong>Want decimals?</strong>Use a <code>float</code> box and write at least one number with a decimal point: <code>float half = 7.0 / 2;</code> → 3.50. <code>Serial.println</code> shows 2 decimals for a float.</div>
+  </section>
+
+  <section class="part" id="project">
+    <span class="part-num">Part 3</span>
+    <h2>Project: a seconds counter</h2>
+    <p class="lead">The board counts the seconds since it started, and prints a new line every second. This uses a variable that <mark>grows by 1 each time loop() runs</mark>.</p>
+    <div class="note"><strong>Wiring: none</strong>Only the board.</div>
+<pre data-hl>
+// Lesson 1.2 - seconds counter
+int seconds = 0;              // the box starts at 0
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("Counting...");
+}
+
+void loop() {
+  Serial.print("Time: ");
+  Serial.print(seconds);
+  Serial.println(" s");
+  seconds = seconds + 1;      // add 1 to the box
+  delay(1000);                // wait 1 second
+}
+</pre>
+    <div class="pair">
+      <div class="card"><h4>In Tinkercad</h4><ol class="steps"><li>Arduino Uno R3 → <span class="ui">Code</span> → <span class="ui">Text</span>, paste the code.</li><li><span class="ui">Start Simulation</span>, then open the <span class="ui">Serial Monitor</span>.</li></ol></div>
+      <div class="card"><h4>In Arduino IDE 2</h4><ol class="steps"><li>New sketch, paste, <b>Upload</b>.</li><li>Open the <b>Serial Monitor</b> at <b>9600 baud</b>.</li></ol></div>
+    </div>
+    <p>You should see <code>Time: 0 s</code>, <code>Time: 1 s</code>, <code>Time: 2 s</code> … one line per second.</p>
+    <h3>Challenge</h3>
+    <ol class="steps">
+      <li>Show minutes too: <code>Serial.print(seconds / 60);</code> gives whole minutes, and <code>seconds % 60</code> gives the seconds left over. Print them as <b>1 min 5 s</b>.</li>
+      <li>Count in twos: change <code>seconds + 1</code> to <code>seconds + 2</code> and <code>delay(1000)</code> to <code>delay(2000)</code>.</li>
+    </ol>
+  </section>
+
+  <section class="part" id="days">
+    <span class="part-num">Part 4</span>
+    <h2>Project: your age in days and hours</h2>
+    <p class="lead">Let the board do the maths. Put your age in a box, and the board works out days and hours. You will meet <mark>the size limit of int</mark>.</p>
+<pre data-hl>
+// Lesson 1.2 - age in days and hours
+int age = 13;                 // change to your age
+int days = age * 365;
+long hours = days * 24L;      // L = do the maths as a long number
+
+void setup() {
+  Serial.begin(9600);
+  Serial.print("Age in years: ");
+  Serial.println(age);
+  Serial.print("Age in days:  about ");
+  Serial.println(days);
+  Serial.print("Age in hours: about ");
+  Serial.println(hours);
+}
+
+void loop() {
+}
+</pre>
+    <p>For age 13 it prints about <b>4745</b> days and <b>113880</b> hours.</p>
+    <div class="note warn"><strong>Why long and 24L?</strong>An <code>int</code> box only goes up to <b>32767</b>. 113880 is too big. Try it: change <code>long hours = days * 24L;</code> to <code>int hours = days * 24;</code> and run again. You get a wrong, strange number. The <code>long</code> box and the <code>L</code> after 24 make room for big numbers.</div>
+    <h3>Challenge</h3>
+    <p>Add <b>minutes</b>: <code>long minutes = hours * 60;</code> and print it.</p>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-1-2"></span></p>
+    <ul class="checklist" data-key="arduino-1-2">
+      <li><label><input type="checkbox"><span><span class="q">"'seconds' was not declared in this scope".</span><span class="fix">Make the box before you use it: <code>int seconds = 0;</code> at the top. Check the spelling and capital letters are the same everywhere.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">It prints the word instead of the number.</span><span class="fix">Remove the quotes: <code>Serial.println(seconds);</code> prints the value, <code>Serial.println("seconds");</code> prints the word.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The counter always shows 0.</span><span class="fix">Did you write <code>seconds = seconds + 1;</code>? Is the box made <b>outside</b> loop()? A box made inside loop() starts again at 0 every time.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">7 / 2 gives 3.</span><span class="fix">That is normal for whole numbers. Use <code>float</code> and <code>7.0 / 2</code> for 3.50.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">A big result is negative or strange.</span><span class="fix">The number is bigger than 32767. Use a <code>long</code> box and add <code>L</code> to a number in the maths (<code>24L</code>).</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Still stuck?</span><span class="fix">Check the checklist in <a href="1-1-talk-to-your-computer.html#help">Lesson 1.1</a> for Serial problems.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. <code>int x = 4; x = x + 6;</code> What is in <code>x</code> now?</summary><div class="answer"><b>10</b>.</div></details>
+    <details><summary>2. What does <code>Serial.println(9 / 4);</code> print?</summary><div class="answer"><b>2</b>. Whole numbers divide without decimals.</div></details>
+    <details><summary>3. What does <code>Serial.println(9 % 4);</code> print?</summary><div class="answer"><b>1</b>. 9 = 2 × 4 + 1, so 1 is left over.</div></details>
+    <details><summary>4. Which type for a temperature like 21.5 degrees?</summary><div class="answer"><code>float</code>, because it has a decimal point.</div></details>
+    <details><summary>5. Why is <code>int big = 40000;</code> a problem?</summary><div class="answer">An <code>int</code> only goes up to 32767. Use <code>long big = 40000;</code></div></details>
+    <details><summary>6. In code, what does <code>=</code> mean?</summary><div class="answer">"Put this value into the box." It is not a question about equality.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td><code>int n = 0;</code></td><td>Make a whole-number box called n, start at 0</td></tr>
+          <tr><td><code>float t = 21.5;</code></td><td>Box for decimals</td></tr>
+          <tr><td><code>long big = 100000;</code></td><td>Box for big whole numbers</td></tr>
+          <tr><td><code>n = n + 1;</code></td><td>Add 1 to what is in the box</td></tr>
+          <tr><td><code>+ - * /</code></td><td>Add, subtract, multiply, divide</td></tr>
+          <tr><td><code>%</code></td><td>Remainder</td></tr>
+          <tr><td><code>7 / 2</code> → 3</td><td>Whole numbers: no decimals. Use <code>7.0 / 2</code> → 3.50</td></tr>
+          <tr><td><code>Serial.println(n);</code></td><td>Print the value in the box (no quotes)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="1-1-talk-to-your-computer.html"><small>&larr; Previous lesson</small>1.1 Talk to your computer</a>
+    <a class="next" href="1-3-making-decisions.html"><small>Next lesson &rarr;</small>1.3 Making decisions</a>
+  </nav>
+  <footer>Arduino · Part 1 · Lesson 1.2</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var a = document.getElementById("cA"), b = document.getElementById("cB"), op = document.getElementById("cOp"), ty = document.getElementById("cT");
+  var out = document.getElementById("cOut"), why = document.getElementById("cWhy");
+  function calc() {
+    var t = ty.value, x = parseFloat(a.value), y = parseFloat(b.value), o = op.value, r, note = "";
+    if (isNaN(x) || isNaN(y)) { out.textContent = "Type two numbers."; why.textContent = ""; return; }
+    if (t === "int") {
+      var xi = Math.trunc(x), yi = Math.trunc(y);
+      if (xi !== x || yi !== y) note = "An <code>int</code> box cannot hold decimals, so the numbers become " + xi + " and " + yi + ". ";
+      x = xi; y = yi;
+    }
+    var lit = function (v) { return t === "float" && Number.isInteger(v) ? v + ".0" : String(v); };
+    var code = t + " answer = " + lit(x) + " " + o + " " + lit(y) + ";";
+    if ((o === "/" || o === "%") && y === 0) {
+      out.innerHTML = code + "<br>Serial.println(answer); → <b>?</b>";
+      why.innerHTML = "Dividing by 0 has no answer. Never divide by 0 in your code.";
+      return;
+    }
+    if (o === "%" && t === "float") {
+      out.innerHTML = code + "<br>→ <b>error</b>";
+      why.innerHTML = "<code>%</code> only works with whole numbers (<code>int</code>).";
+      return;
+    }
+    if (o === "+") r = x + y; else if (o === "-") r = x - y; else if (o === "*") r = x * y;
+    else if (o === "/") r = t === "int" ? Math.trunc(x / y) : x / y;
+    else r = x % y;
+    var shown = t === "float" ? r.toFixed(2) : String(r);
+    if (t === "int" && (r > 32767 || r < -32768)) {
+      note += "The answer " + r + " does not fit in an <code>int</code> (−32768 to 32767). The board would print a wrong number. Use <code>long</code>.";
+      shown = String(((r + 32768) % 65536 + 65536) % 65536 - 32768) + " (wrong!)";
+    } else if (o === "/" && t === "int" && x % y !== 0) {
+      note += "Surprise! " + x + " / " + y + " is really " + (x / y) + ", but whole numbers drop the decimals.";
+    } else if (o === "%") {
+      note += x + " = " + Math.trunc(x / y) + " × " + y + " + <b>" + r + "</b>. The remainder is what is left over.";
+    } else if (t === "float") {
+      note += "<code>Serial.println</code> shows a float with 2 decimals.";
+    }
+    out.innerHTML = code + "<br>Serial.println(answer); → <b>" + shown + "</b>";
+    why.innerHTML = note;
+  }
+  [a, b, op, ty].forEach(function (e) { e.addEventListener("input", calc); e.addEventListener("change", calc); });
+  calc();
+})();
+</script>
+</body>
+</html>

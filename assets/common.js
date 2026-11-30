@@ -96,9 +96,8 @@
   /* ---------- code colouring + copy ---------- */
   var KW = /^(void|int|long|float|bool|char|byte|const|unsigned|if|else|for|while|return|true|false|HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|LED_BUILTIN)$/;
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-  document.querySelectorAll("pre[data-hl]").forEach(function (pre) {
-    var src = pre.textContent.replace(/^\n/, "");
-    var re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|\b(\d+)\b|\b([A-Za-z_]\w*)\b(\s*\()?/g;
+  function highlight(src) {
+    var re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b(\s*\()?/g;
     var html = "", last = 0, m;
     while ((m = re.exec(src))) {
       html += esc(src.slice(last, m.index));
@@ -110,8 +109,83 @@
       else html += m[4];
       last = re.lastIndex;
     }
-    html += esc(src.slice(last));
-    pre.innerHTML = html;
+    return html + esc(src.slice(last));
+  }
+  window.highlightArduino = highlight;
+
+  /* ---------- code player (div.player with a <script type="application/json"> inside) ----------
+     JSON: { "code": ["line 1", ...], "steps": [ { "line": 1, "out": "text", "vars": {"x": 1}, "led": true, "note": "html" } ] }
+     "line" is 1-based (0 = no line). "out" is appended to the Serial Monitor (use \n for a new line).
+     "vars" replaces the variable table. "led" sets the L light (omit to keep it). Pages can also call window.CodePlayer(div, data). */
+  function CodePlayer(box, data) {
+    box.classList.add("player");
+    box.insertAdjacentHTML("beforeend",
+      '<div class="player-grid"><pre class="player-code"></pre><div class="player-side">' +
+      '<div class="player-vars"><b>Variables</b><table><tbody></tbody></table></div>' +
+      '<div class="player-mon"><div class="bar"><span>Serial Monitor</span><span class="player-led" title="L light">L</span></div><pre aria-live="polite"></pre></div>' +
+      '</div></div><p class="player-note" aria-live="polite"></p>' +
+      '<div class="lab-row"><button type="button" class="btn p-reset">⟲ Start again</button>' +
+      '<button type="button" class="btn p-back">&larr; Back</button>' +
+      '<button type="button" class="btn primary p-next">Run next line &rarr;</button>' +
+      '<button type="button" class="btn p-auto">▶ Play</button><span class="p-count"></span></div>');
+    var codeEl = box.querySelector(".player-code"), mon = box.querySelector(".player-mon pre");
+    var varsBox = box.querySelector(".player-vars"), tbody = varsBox.querySelector("tbody");
+    var note = box.querySelector(".player-note"), led = box.querySelector(".player-led");
+    var hasVars = data.steps.some(function (s) { return s.vars && Object.keys(s.vars).length; });
+    if (!hasVars) varsBox.style.display = "none";
+    if (!data.steps.some(function (s) { return "led" in s; })) led.style.display = "none";
+    codeEl.innerHTML = data.code.map(function (l, i) {
+      return '<span class="ln" data-n="' + (i + 1) + '"><i>' + (i + 1) + "</i>" + (highlight(l) || " ") + "</span>";
+    }).join("");
+    var i = -1, timer = null;
+    function render() {
+      var out = "", vars = {}, prev = {}, on = false, st = data.steps[i] || {};
+      for (var k = 0; k <= i; k++) {
+        var s = data.steps[k];
+        if (s.out) out += s.out;
+        if (s.vars) { prev = vars; vars = s.vars; }
+        if ("led" in s) on = s.led;
+      }
+      if (!st.vars) prev = vars;
+      codeEl.querySelectorAll(".ln").forEach(function (ln) { ln.classList.toggle("now", +ln.getAttribute("data-n") === st.line); });
+      var now = codeEl.querySelector(".ln.now");
+      if (now) codeEl.scrollTop = Math.max(0, now.offsetTop - codeEl.clientHeight / 2);
+      mon.textContent = out;
+      mon.scrollTop = mon.scrollHeight;
+      tbody.innerHTML = Object.keys(vars).map(function (n) {
+        var changed = prev[n] !== vars[n] ? ' class="chg"' : "";
+        return "<tr" + changed + "><td>" + esc(n) + "</td><td>" + esc(String(vars[n])) + "</td></tr>";
+      }).join("") || '<tr><td colspan="2" class="none">none yet</td></tr>';
+      led.classList.toggle("on", on);
+      note.innerHTML = i < 0 ? (data.intro || "Press <b>Run next line</b> to run the code one line at a time.") : (st.note || "");
+      box.querySelector(".p-count").textContent = (i + 1) + " / " + data.steps.length;
+      box.querySelector(".p-back").disabled = i < 0;
+      box.querySelector(".p-next").disabled = i >= data.steps.length - 1;
+    }
+    function stop() { clearInterval(timer); timer = null; box.querySelector(".p-auto").textContent = "▶ Play"; }
+    box.querySelector(".p-next").addEventListener("click", function () { stop(); if (i < data.steps.length - 1) { i++; render(); } });
+    box.querySelector(".p-back").addEventListener("click", function () { stop(); if (i >= 0) { i--; render(); } });
+    box.querySelector(".p-reset").addEventListener("click", function () { stop(); i = -1; render(); });
+    box.querySelector(".p-auto").addEventListener("click", function () {
+      if (timer) { stop(); return; }
+      if (i >= data.steps.length - 1) i = -1;
+      this.textContent = "❚❚ Pause";
+      timer = setInterval(function () {
+        if (i >= data.steps.length - 1) { stop(); return; }
+        i++; render();
+      }, data.speed || 900);
+    });
+    render();
+  }
+  window.CodePlayer = CodePlayer;
+  document.querySelectorAll("div[data-player]").forEach(function (box) {
+    var js = box.querySelector('script[type="application/json"]');
+    if (js) CodePlayer(box, JSON.parse(js.textContent));
+  });
+
+  document.querySelectorAll("pre[data-hl]").forEach(function (pre) {
+    var src = pre.textContent.replace(/^\n/, "");
+    pre.innerHTML = highlight(src);
     var box = document.createElement("div");
     box.className = "codebox";
     pre.parentNode.insertBefore(box, pre);

@@ -5,6 +5,12 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- **Arduino Part 1 "Code basics"**, six lessons, all with Serial Monitor output and no wiring:
+  1.1 Talk to your computer (name card, bug hunt, baud rate demo) · 1.2 Variables and maths (code calculator, seconds counter, age in days)
+  · 1.3 Making decisions (temperature slider, weather advice, even/odd blinker) · 1.4 Loops (loop builder, times table, rocket countdown)
+  · 1.5 Type to your board (dice, playable guessing game) · 1.6 Your own functions (SOS light, functions that return).
+- Code player in `assets/common.js`: runs code one line at a time with a variables table, Serial Monitor and L light.
+- `tools/overlap-scan.js` now also finds badges, tags or buttons that cover text.
 - `LICENSE`: CC BY-NC 4.0 (free for non-commercial teaching, with credit). Noted in README and on the dashboard footer.
 - Claude Code skills in `.claude/skills/`: `new-lesson`, `check-site`, `publish-site`.
 - `templates/lesson-template.html`: skeleton for new lessons with every required section.
@@ -26,6 +32,7 @@ All notable changes to the Electronics Learning site. Newest first.
 - The Arduino download drawing now matches the live page (drop-down + DOWNLOAD button, macOS 12 or newer).
 
 ### Fixed
+- Copy buttons no longer cover the first code line on phones.
 - Basic electronics lesson 1: no sideways scroll on phones (multimeter table), and the "n / nano" labels no longer touch.
 - "Show answer" buttons no longer overlap long practice questions (on phones they sit below the question).
 - Part labels in the Tinkercad parts list and the editor drawing no longer overlap.

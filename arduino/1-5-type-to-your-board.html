@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Type to Your Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sendrow { display: flex; gap: 8px; padding: 8px 10px; border-top: 1.5px solid #D3DFEC; background: #F7F8FA; flex-wrap: wrap; }
+  .sendrow input { flex: 1 1 140px; min-width: 0; font: inherit; padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; }
+  .game pre { height: 230px; }
+  .dice { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .die { width: 84px; height: 84px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 10px; }
+  .die i { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); place-self: center; visibility: hidden; }
+  .die i.on { visibility: visible; }
+  .die.roll { animation: shake .4s; }
+  @keyframes shake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+  @media (prefers-reduced-motion: reduce) { .die.roll { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 1</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 1.5</span>
+      <h1>Type to your board</h1>
+      <p>Until now the board only talked to you. Now you <mark>type a number in the Serial Monitor</mark> and the board answers. At the end you build a number guessing game.</p>
+      <ul class="meta"><li>About 45 minutes</li><li>Tinkercad or a real board</li><li>No wiring</li></ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="30" width="300" height="160" rx="10" fill="#17212F"/>
+        <g font-family="Consolas, monospace" font-size="12" fill="#9ECE6A">
+          <text x="34" y="58">Guess a number from 1 to 100.</text>
+          <text x="34" y="80" fill="#7DCFFF">&gt; 50</text>
+          <text x="34" y="100">Too big!</text>
+          <text x="34" y="122" fill="#7DCFFF">&gt; 25</text>
+          <text x="34" y="142">Too small!</text>
+          <text x="34" y="164" fill="#7DCFFF">&gt; 37</text>
+          <text x="104" y="164" fill="#FFE45C">Correct! 3 tries.</text>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#read">1. Reading what you type</a></li>
+      <li><a href="#dice">2. Random numbers</a></li>
+      <li><a href="#game">3. Project: guessing game</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>Tinkercad or Arduino IDE 2</b><span>Same as <a href="1-1-talk-to-your-computer.html">Lesson 1.1</a>.</span></div>
+      <div><b>No wiring</b><span>Only the board.</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Input</strong> – information that goes <b>into</b> the board</li>
+      <li><strong>Buffer</strong> – a waiting room for the letters you typed, until the board reads them</li>
+      <li><strong>Serial.available()</strong> – how many letters are waiting</li>
+      <li><strong>Serial.parseInt()</strong> – read the typed number</li>
+      <li><strong>Random</strong> – picked by chance, like rolling a dice</li>
+    </ul>
+  </section>
+
+  <section class="part" id="read">
+    <span class="part-num">Part 1</span>
+    <h2>Reading what you type</h2>
+    <p class="lead">What you type goes into a <mark>waiting room (buffer)</mark>. The board checks the waiting room with <code>Serial.available()</code>, then reads the number with <code>Serial.parseInt()</code>.</p>
+<pre data-hl>
+void loop() {
+  if (Serial.available() > 0) {       // is something waiting?
+    int n = Serial.parseInt();        // read the number
+    while (Serial.available() > 0) {  // empty the waiting room
+      Serial.read();                  // (removes the Enter key)
+    }
+    Serial.print("You typed ");
+    Serial.println(n);
+  }
+}
+</pre>
+
+    <div class="lab" data-player="read">
+      <h3>Try it: you type 42 and press Enter</h3>
+      <p>The <b>waiting</b> row shows the letters in the waiting room. <code>\n</code> is the Enter key.</p>
+      <script type="application/json">
+      {
+        "code": ["void loop() {", "  if (Serial.available() > 0) {", "    int n = Serial.parseInt();", "    while (Serial.available() > 0) {", "      Serial.read();", "    }", "    Serial.print(\"You typed \");", "    Serial.println(n);", "  }", "}"],
+        "steps": [
+          {"line": 2, "vars": {"waiting": "(empty)"}, "note": "Nobody typed yet. <code>Serial.available()</code> is 0, so the if part is skipped. loop() runs again and again, very fast."},
+          {"line": 2, "vars": {"waiting": "4 2 \\n"}, "note": "You type <b>42</b> and press Enter. Three letters wait: <b>4</b>, <b>2</b> and Enter. available() is 3, and 3 &gt; 0 is true."},
+          {"line": 3, "vars": {"waiting": "\\n", "n": 42}, "note": "<code>parseInt()</code> reads the digits 4 and 2 and makes the number <b>42</b>. It stops at the Enter key."},
+          {"line": 4, "note": "Something is still waiting: the Enter key."},
+          {"line": 5, "vars": {"waiting": "(empty)", "n": 42}, "note": "<code>Serial.read()</code> takes it out. Now the waiting room is empty."},
+          {"line": 7, "out": "You typed ", "note": "Print the answer ..."},
+          {"line": 8, "out": "42\n", "note": "... <b>You typed 42</b>."},
+          {"line": 2, "vars": {"waiting": "(empty)"}, "note": "Back to waiting. Without the empty-the-room step, the Enter key would be read as a second number: 0."}
+        ]
+      }
+      </script>
+    </div>
+    <div class="pair">
+      <div class="card"><h4>Typing in Tinkercad</h4><p>Open the <b>Serial Monitor</b> while the simulation runs. Type in the box at the bottom and click <span class="ui">Send</span>.</p></div>
+      <div class="card"><h4>Typing in Arduino IDE 2</h4><p>In the Serial Monitor, type in the <b>Message</b> box at the top and press <kbd>Enter</kbd>. Leave the line ending on <b>New Line</b>.</p></div>
+    </div>
+  </section>
+
+  <section class="part" id="dice">
+    <span class="part-num">Part 2</span>
+    <h2>Random numbers</h2>
+    <p class="lead"><code>random(1, 7)</code> picks a whole number by chance from 1 to 6. <mark>The second number is never picked</mark>: it means "up to, but not including".</p>
+    <div class="lab">
+      <h3>Try it: <code>random(1, 7)</code> as a dice</h3>
+      <div class="dice">
+        <div class="die" id="die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div><button type="button" class="btn primary" id="roll">Roll: random(1, 7)</button>
+          <p id="rollOut" aria-live="polite" style="margin:8px 0 0">Press the button.</p></div>
+      </div>
+    </div>
+<pre data-hl>
+// Lesson 1.5 - dice: type any number to roll
+void setup() {
+  Serial.begin(9600);
+  randomSeed(analogRead(A0));   // mix the dice, so each start is different
+  Serial.println("Type any number to roll the dice.");
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    while (Serial.available() > 0) {
+      Serial.read();               // we do not need what was typed
+    }
+    int dice = random(1, 7);       // 1 to 6
+    Serial.print("You rolled a ");
+    Serial.println(dice);
+  }
+}
+</pre>
+    <div class="note"><strong>Why randomSeed?</strong>The board has no real dice. Without <code>randomSeed</code> it rolls the <b>same list</b> of numbers every time it starts. <code>analogRead(A0)</code> reads a small, changing electrical noise on a free pin, which mixes the list. In Tinkercad there is no noise, so the numbers may repeat: that is fine for testing.</div>
+  </section>
+
+  <section class="part" id="game">
+    <span class="part-num">Part 3</span>
+    <h2>Project: number guessing game</h2>
+    <p class="lead">The board thinks of a secret number from 1 to 100. You guess. It says <b>too big</b>, <b>too small</b> or <b>correct</b>, and counts your tries. This uses everything from Part 1: variables, if/else and input.</p>
+    <div class="note"><strong>Wiring: none</strong>Only the board.</div>
+<pre data-hl>
+// Lesson 1.5 - number guessing game
+int secret;          // the secret number
+int tries = 0;       // how many guesses so far
+
+void setup() {
+  Serial.begin(9600);
+  randomSeed(analogRead(A0));
+  secret = random(1, 101);       // 1 to 100
+  Serial.println("I am thinking of a number from 1 to 100.");
+  Serial.println("Type your guess.");
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    int guess = Serial.parseInt();
+    while (Serial.available() > 0) {
+      Serial.read();               // empty the waiting room
+    }
+    if (guess >= 1 && guess <= 100) {
+      tries = tries + 1;
+      Serial.print(guess);
+      if (guess > secret) {
+        Serial.println(" is too big!");
+      } else if (guess < secret) {
+        Serial.println(" is too small!");
+      } else {
+        Serial.print(" is correct! You needed ");
+        Serial.print(tries);
+        Serial.println(" tries.");
+        Serial.println("New game: I am thinking of a new number.");
+        secret = random(1, 101);
+        tries = 0;
+      }
+    } else {
+      Serial.println("Please type a number from 1 to 100.");
+    }
+  }
+}
+</pre>
+    <div class="lab game">
+      <h3>Try it: play the game here first</h3>
+      <p>This works like the code above. Can you win in 7 tries or fewer? Tip: always guess the middle.</p>
+      <div class="player-mon">
+        <div class="bar"><span>Serial Monitor</span><span id="gTries">tries: 0</span></div>
+        <pre id="gOut" aria-live="polite"></pre>
+        <form class="sendrow" id="gForm"><input id="gIn" inputmode="numeric" autocomplete="off" placeholder="Type a guess" aria-label="Your guess"><button class="btn primary" type="submit">Send</button></form>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="card"><h4>In Tinkercad</h4><ol class="steps"><li>Arduino Uno R3 → <span class="ui">Code</span> → <span class="ui">Text</span>, paste.</li><li><span class="ui">Start Simulation</span> → <span class="ui">Serial Monitor</span>. Type a guess at the bottom and click <span class="ui">Send</span>.</li></ol></div>
+      <div class="card"><h4>In Arduino IDE 2</h4><ol class="steps"><li>New sketch, paste, <b>Upload</b>.</li><li>Serial Monitor at 9600 baud. Type in the Message box and press <kbd>Enter</kbd>.</li></ol></div>
+    </div>
+    <h3>Challenge</h3>
+    <ol class="steps">
+      <li>Make it easier: numbers from 1 to 20.</li>
+      <li>After 10 wrong tries, print <b>"Game over! The number was …"</b> and start a new game.</li>
+    </ol>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-1-5"></span></p>
+    <ul class="checklist" data-key="arduino-1-5">
+      <li><label><input type="checkbox"><span><span class="q">Nothing happens when I type.</span><span class="fix">Did you press Enter (IDE) or click Send (Tinkercad)? Is the code checking <code>Serial.available()</code> inside <code>loop()</code>?</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">After each guess it also prints "0" or "Please type a number".</span><span class="fix">The Enter key was read as a second number. Add the "empty the waiting room" while loop after <code>parseInt()</code>.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The answer comes after about 1 second.</span><span class="fix">That is normal with line ending <b>No Line Ending</b>: parseInt waits 1 second for more digits. Choose <b>New Line</b> in the IDE.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The secret number is the same every time.</span><span class="fix">Add <code>randomSeed(analogRead(A0));</code> in setup(), before <code>random()</code>. In Tinkercad this may still repeat.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The dice shows 7, or never shows 6.</span><span class="fix"><code>random(1, 7)</code> gives 1 to 6. The second number is never picked.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. What does <code>Serial.available()</code> tell you?</summary><div class="answer">How many typed letters are waiting to be read. 0 means nothing was typed.</div></details>
+    <details><summary>2. Which numbers can <code>random(10, 20)</code> give?</summary><div class="answer">10 to 19. The second number is not included.</div></details>
+    <details><summary>3. How do you get a random number from 1 to 100?</summary><div class="answer"><code>random(1, 101)</code></div></details>
+    <details><summary>4. Why do we empty the waiting room after <code>parseInt()</code>?</summary><div class="answer">To remove the Enter key. Otherwise it is read later as an extra number (0).</div></details>
+    <details><summary>5. What is the best first guess for 1 to 100, and why?</summary><div class="answer">50, the middle. Each answer then removes half of the numbers, so you need at most 7 guesses.</div></details>
+
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat">
+        <tbody>
+          <tr><td><code>Serial.available() &gt; 0</code></td><td>Something was typed</td></tr>
+          <tr><td><code>int n = Serial.parseInt();</code></td><td>Read a typed number</td></tr>
+          <tr><td><code>while (Serial.available() &gt; 0) Serial.read();</code></td><td>Empty the waiting room</td></tr>
+          <tr><td><code>randomSeed(analogRead(A0));</code></td><td>Mix the random numbers (once, in setup)</td></tr>
+          <tr><td><code>random(1, 7)</code></td><td>Random whole number 1 … 6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="1-4-loops.html"><small>&larr; Previous lesson</small>1.4 Loops</a>
+    <a class="next" href="1-6-your-own-functions.html"><small>Next lesson &rarr;</small>1.6 Your own functions</a>
+  </nav>
+  <footer>Arduino · Part 1 · Lesson 1.5</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  /* dice */
+  var pips = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  var die = document.getElementById("die"), counts = [0, 0, 0, 0, 0, 0, 0];
+  function show(n) { die.querySelectorAll("i").forEach(function (p, k) { p.classList.toggle("on", pips[n].indexOf(k) >= 0); }); }
+  show(1);
+  document.getElementById("roll").addEventListener("click", function () {
+    var n = 1 + Math.floor(Math.random() * 6);
+    counts[n]++;
+    die.classList.remove("roll"); void die.offsetWidth; die.classList.add("roll");
+    show(n);
+    document.getElementById("rollOut").innerHTML = "You rolled a <b>" + n + "</b>. Rolls so far: " +
+      [1, 2, 3, 4, 5, 6].map(function (k) { return k + ":" + counts[k]; }).join("  ") + ". Never a 7!";
+  });
+
+  /* guessing game, same logic as the sketch */
+  var out = document.getElementById("gOut"), inp = document.getElementById("gIn"), secret, tries;
+  function print(s) { out.textContent += s; out.scrollTop = out.scrollHeight; }
+  function newGame(first) {
+    secret = 1 + Math.floor(Math.random() * 100); tries = 0;
+    if (first) print("I am thinking of a number from 1 to 100.\nType your guess.\n");
+    document.getElementById("gTries").textContent = "tries: 0";
+  }
+  document.getElementById("gForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var txt = inp.value.trim(); inp.value = "";
+    if (!txt) return;
+    var m = txt.match(/-?\d+/), guess = m ? parseInt(m[0], 10) : 0;   // parseInt() gives 0 when there is no number
+    if (guess >= 1 && guess <= 100) {
+      tries++;
+      document.getElementById("gTries").textContent = "tries: " + tries;
+      if (guess > secret) print(guess + " is too big!\n");
+      else if (guess < secret) print(guess + " is too small!\n");
+      else {
+        print(guess + " is correct! You needed " + tries + " tries.\nNew game: I am thinking of a new number.\n");
+        newGame(false);
+      }
+    } else print("Please type a number from 1 to 100.\n");
+    inp.focus();
+  });
+  newGame(true);
+})();
+</script>
+</body>
+</html>
