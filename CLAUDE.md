@@ -32,11 +32,21 @@ Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1
 - Respect `prefers-reduced-motion`. Wrap every `localStorage` access in try/catch.
 - Paths are relative (`../assets/style.css`), so the site works both on GitHub Pages and opened from disk.
 
+## Skills and tools (use them)
+| What | Where | Use when |
+|---|---|---|
+| `new-lesson` skill | `.claude/skills/new-lesson/` | Making a new lesson or course (starts from `templates/lesson-template.html`). |
+| `check-site` skill | `.claude/skills/check-site/` | After any change: static check + local server + overlap scan + clicking through. |
+| `publish-site` skill | `.claude/skills/publish-site/` | Change is done: CHANGELOG, commit, push, wait for Pages, verify live. |
+| `tools/check_site.py` | `python tools/check_site.py` | Missing files/anchors, web addresses not linked, TODO left, menu vs parts mismatch. |
+| `tools/overlap-scan.js` | run in the browser on the local site | Overlapping SVG labels, text spilling out of boxes, sideways scroll, "Show answer" covering text (900 px + 375 px). |
+| `templates/lesson-template.html` | copy into a course folder | Skeleton of a lesson with every required section. |
+
 ## Workflow
 1. Edit files here (this folder is the only copy that is published; `..\module\` and the HTML files in `..\` are older originals).
 2. Check in the browser through a local server, not `file://` (the browser pane cannot run page tools on files):
    `python -m http.server 8766 --bind 127.0.0.1` in this folder, then open `http://localhost:8766/`.
-   Check: console errors, every link, Next/Back, interactive parts, and phone width (375 px) for overlap and sideways scroll.
+   Run `python tools/check_site.py` and `tools/overlap-scan.js` (see the `check-site` skill), then click through: console errors, Next/Back, interactive parts.
 3. Add a line to `CHANGELOG.md` (newest on top) and update the course `index.html` / dashboard card and `README.md` if a lesson or course was added.
 4. Commit and push to `main`. GitHub Pages rebuilds in about a minute; open the live link to confirm.
 

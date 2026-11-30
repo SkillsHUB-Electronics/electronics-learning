@@ -41,6 +41,9 @@ index.html        dashboard
 assets/           shared style.css, common.js, icon.svg
 basics/           Basic electronics course
 arduino/          Arduino course
+templates/        lesson-template.html (start of every new lesson)
+tools/            check_site.py (link/text checks), overlap-scan.js (layout checks in the browser)
+.claude/skills/   Claude Code skills: new-lesson, check-site, publish-site
 CHANGELOG.md      what changed, newest first
 CLAUDE.md         conventions for editing (also used by Claude Code)
 ```
@@ -48,9 +51,11 @@ CLAUDE.md         conventions for editing (also used by Claude Code)
 ## Editing and adding lessons
 1. Preview locally: run `python -m http.server 8766` in this folder and open http://localhost:8766/
    (opening the files directly also works).
-2. New lesson: copy an existing lesson in the same course folder, keep its structure
+2. Check: `python tools/check_site.py` (and the browser overlap scan, see `tools/overlap-scan.js`).
+3. New lesson: copy `templates/lesson-template.html` into the course folder, replace every TODO, keep its structure
    (Start here, numbered parts, If it does not work, Practice), and add a card to the course `index.html`.
-3. New course: make a folder (for example `arm/`) with an `index.html`, then turn its "Coming soon" card on the dashboard into a link.
-4. Add a line to `CHANGELOG.md`, commit and push. The site updates in about a minute.
+4. New course: make a folder (for example `arm/`) with an `index.html`, then turn its "Coming soon" card on the dashboard into a link.
+5. Add a line to `CHANGELOG.md`, commit and push. The site updates in about a minute.
 
+With Claude Code, the skills in `.claude/skills/` do these steps for you (`new-lesson`, `check-site`, `publish-site`).
 See `CLAUDE.md` for the full rules (simple English, clickable links, no overlapping text, phone checks).
