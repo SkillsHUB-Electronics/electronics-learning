@@ -1,0 +1,46 @@
+# CLAUDE.md - Electronics Learning (student website)
+
+Static website of hands-on electronics lessons for beginners (about Grade 7). Published with GitHub Pages:
+https://skillshub-electronics.github.io/electronics-learning/ (repo `SkillsHUB-Electronics/electronics-learning`, branch `main`, folder `/`).
+
+## Working with the user
+- The user writes **Indonesian**: reply in Indonesian. All page text, code, comments and docs are in **English**.
+- Page text: short sentences, simple words, explain every new term once (word bank). Very hands-on; only the theory the project needs.
+- For bigger new features, suggest options first and let the user choose.
+- The site will grow beyond Arduino (basic electronics, Arduino, ARM later). Never name or structure things as Arduino-only.
+
+## Layout
+| Path | What |
+|---|---|
+| `index.html` | Dashboard: one card per course. A course that is not built yet is a `div.track.soon` card ("Coming soon"). |
+| `assets/style.css` | Shared design: light theme, Lexend, grid-paper background, colour tokens on `:root`. |
+| `assets/common.js` | Shared behaviour: one part per screen, step-throughs (`.stepper`/`.frame`), click-to-explore pictures (`.explore` + `g.hs[data-title][data-text]`), checklists (`ul.checklist[data-key]`), code colouring + Copy (`pre[data-hl]`). |
+| `basics/` | Basic electronics. Older pages with their own inline `<style>` (not yet on the shared assets). |
+| `arduino/` | Arduino course. `index.html` lists the parts; lessons are `P-L-topic.html` (e.g. `0-1-install-arduino-ide.html`, label "Lesson 0.1"). |
+| `arm/` | Planned. |
+
+Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1 code basics via Serial Monitor · 2 light and switches (incl. switch-bounce demo) · 3 sensors · 4 sound and motion · 5 displays and inputs · 6 final projects. Derived from the Freenove Arduino starter kit tutorial.
+
+## Lesson rules (from the user)
+- **One part per screen.** Every `section.part[id]` becomes a screen with Back/Next, a progress bar, its own `#id` link and a "Show all parts" button (all done by `common.js` when the page has `nav .toc`). Sections with `data-os="win"` / `data-os="mac"` follow the Windows/Mac choice (`.os-pick` buttons).
+- **Every web address is a clickable link**: `<a class="ext" href="…" target="_blank" rel="noopener">`. Never plain text that students must copy. Use `.bigbtn` for the main "Open …" button.
+- **No overlapping text**, also at phone width (375 px). Long text must never run under a button.
+- Every project lesson: schematic + wiring diagram + Tinkercad steps (students may only have Tinkercad); Arduino IDE **2**; programming taught through projects with Serial Monitor output; interactive animations on the page (no video files); an "If it does not work" checklist.
+- Page structure: top bar (← All courses / course) → hero → part menu (`nav .toc`) → Start here (word bank) → numbered Parts → If it does not work → Practice (`<details>`) + cheat sheet → pager → footer.
+- Pictures: inline SVG only. Mock screens are drawings, marked "Your screen may look a little different". Check button names against the live site (Arduino download page, Tinkercad) when possible.
+- No logos or branding of other companies in drawings. Under-13 students join Tinkercad with a class code, not a personal account.
+- Respect `prefers-reduced-motion`. Wrap every `localStorage` access in try/catch.
+- Paths are relative (`../assets/style.css`), so the site works both on GitHub Pages and opened from disk.
+
+## Workflow
+1. Edit files here (this folder is the only copy that is published; `..\module\` and the HTML files in `..\` are older originals).
+2. Check in the browser through a local server, not `file://` (the browser pane cannot run page tools on files):
+   `python -m http.server 8766 --bind 127.0.0.1` in this folder, then open `http://localhost:8766/`.
+   Check: console errors, every link, Next/Back, interactive parts, and phone width (375 px) for overlap and sideways scroll.
+3. Add a line to `CHANGELOG.md` (newest on top) and update the course `index.html` / dashboard card and `README.md` if a lesson or course was added.
+4. Commit and push to `main`. GitHub Pages rebuilds in about a minute; open the live link to confirm.
+
+## Gotchas
+- Large heredocs through the Bash tool can fail: write big files with the Write tool.
+- After changing `assets/common.js` or `style.css`, the browser may show the cached old file: reload with a cache-busting query (`?v=2`).
+- The breadboard in `arduino/0-3-…` is drawn by page JS (30 columns); the Uno pin headers are drawn by page JS too.
