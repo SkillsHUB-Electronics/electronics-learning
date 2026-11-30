@@ -50,6 +50,7 @@ All notable changes to the Electronics Learning site. Newest first.
 - The Arduino download drawing now matches the live page (drop-down + DOWNLOAD button, macOS 12 or newer).
 
 ### Fixed
+- LED symbols in all Part 2 schematics now have the two outward arrows (light going out).
 - Lesson 2.1 top picture: the GND wire now goes back to the board's GND pin, the pins are labelled (GND, ~9), the LED + and − legs are marked, and the caption is no longer cut off.
 - The "✓ Done" ticks on the Arduino course page did not show, because the page did not load `assets/common.js`.
 - Copy buttons no longer cover the first code line on phones.
