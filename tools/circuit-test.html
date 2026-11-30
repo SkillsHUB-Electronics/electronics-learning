@@ -3,15 +3,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>body{font-family:Lexend,sans-serif;margin:10px;background:#eee} svg{display:block;width:100%;max-width:980px;background:#fff;margin-bottom:10px}</style></head>
 <body>
-<svg id="w" viewBox="0 0 800 330"></svg>
-<svg id="p" viewBox="0 0 800 470"></svg>
+<svg id="pot" viewBox="0 0 800 360"></svg>
+<svg id="ldr" viewBox="0 0 800 360"></svg>
+<svg id="tmp" viewBox="0 0 800 360"></svg>
 <script src="../assets/circuit.js"></script>
 <script>
-Circuit.wiring(document.getElementById("w"), {
-  uno: { x: 20, y: 70 }, bb: { x: 330, y: 50, cols: 30 },
-  parts: [ { type: "res", from: "3c", to: "7c", ohm: 220, label: "R1" }, { type: "led", anode: "7e", cathode: "8e", color: "#E2412E", label: "LED1", up: false } ],
-  wires: [ { from: "D9", to: "3a", color: "#D9621E", lane: 1, n: 1 }, { from: "8a", to: "T-8", color: "#1B2A41", n: 2 }, { from: "GND", to: "T-28", color: "#1B2A41", lane: 0, n: 3 } ]
-});
-Circuit.pinmap(document.getElementById("p"), { y: 80, pins: [ { pin: "GND", text: "− rail (LED short leg)", color: "#1B2A41" }, { pin: "D9", text: "R1 220 Ω → LED long leg", color: "#D9621E" } ] });
-</script>
-</body></html>
+Circuit.wiring(document.getElementById("pot"), { uno: { x: 20, y: 60 }, bb: { x: 330, y: 50 },
+  parts: [ { type: "pot", legs: ["3h", "4h", "5h"], label: "knob 10k", pins: ["5V", "out", "GND"] } ],
+  wires: [ { from: "3j", to: "B+3", color: "#C62F2F", n: 1 }, { from: "5j", to: "B-5", color: "#1B2A41", n: 2 },
+           { from: "A0", to: "4j", color: "#7A4BC2", lane: 0, n: 3 }, { from: "GND2", to: "B-11", color: "#1B2A41", lane: 1, n: 4 }, { from: "5V", to: "B+25", color: "#C62F2F", lane: 2, n: 5 } ] });
+Circuit.wiring(document.getElementById("ldr"), { uno: { x: 20, y: 60 }, bb: { x: 330, y: 50 },
+  parts: [ { type: "ldr", from: "3i", to: "5i", label: "LDR" }, { type: "res", from: "5h", to: "9h", ohm: 10000, label: "R1" } ],
+  wires: [ { from: "3j", to: "B+3", color: "#C62F2F" }, { from: "9j", to: "B-9", color: "#1B2A41" },
+           { from: "A0", to: "5j", color: "#7A4BC2", lane: 0 }, { from: "GND2", to: "B-13", color: "#1B2A41", lane: 1 }, { from: "5V", to: "B+25", color: "#C62F2F", lane: 2 } ] });
+Circuit.wiring(document.getElementById("tmp"), { uno: { x: 20, y: 60 }, bb: { x: 330, y: 50 },
+  parts: [ { type: "tmp36", legs: ["3h", "4h", "5h"], label: "TMP36", pins: ["+", "out", "−"] } ],
+  wires: [ { from: "3j", to: "B+3", color: "#C62F2F" }, { from: "5j", to: "B-5", color: "#1B2A41" },
+           { from: "A0", to: "4j", color: "#7A4BC2", lane: 0 }, { from: "GND2", to: "B-13", color: "#1B2A41", lane: 1 }, { from: "5V", to: "B+25", color: "#C62F2F", lane: 2 } ] });
+</script></body></html>

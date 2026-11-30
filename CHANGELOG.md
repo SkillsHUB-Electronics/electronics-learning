@@ -5,6 +5,9 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- **Arduino Part 3** started: Lesson 3.1 "Turn a knob" (knob lab, volts, Serial Plotter, map(), knob level meter test project).
+- Simulator: analog sensors on A0–A5 (sliders while running, scripted values for checks). Task boxes: sensor sliders (knob, light, temperature) and a Serial Plotter view.
+- circuit.js: potentiometer, light sensor (LDR) and TMP36 drawings; wires from the bottom header (5V, GND, A0–A5).
 - **Arduino Part 2 complete:** 2.2 Many LEDs: traffic light (night-mode test project), 2.3 Dimming with PWM (PWM lab, sunrise lamp),
   2.4 Push button (pull-up lab, on/off switch), 2.5 Switch bouncing (oscilloscope demo, debounce with delay and with millis(), reliable switch).
   Every lesson has schematic + wiring diagram + wire list, Tinkercad steps, a task per part and a test project.

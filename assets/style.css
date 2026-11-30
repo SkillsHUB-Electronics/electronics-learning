@@ -350,3 +350,11 @@ body.paged .toc { margin-bottom: 14px; }
 figure.wide { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 figure.wide svg { min-width: 680px; }
 figure.wide figcaption { position: sticky; left: 0; }
+
+/* sensors and Serial Plotter in task boxes */
+.vsensor { display: flex; flex-direction: column; gap: 2px; min-width: 220px; flex: 1 1 220px; }
+.vsensor small { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+.vsensor input { accent-color: var(--amp); width: 100%; }
+.vsensor .sv { font-family: Consolas, monospace; font-size: 0.85rem; font-weight: 700; }
+.seg.mini button { padding: 1px 8px; font-size: 0.85rem; }
+.t-plot { display: block; width: 100%; height: auto; background: #fff; }

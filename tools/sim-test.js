@@ -61,3 +61,8 @@ tb("button", `void setup(){ Serial.begin(9600); pinMode(2, INPUT_PULLUP); pinMod
 tb("countBounce", `int count=0; int last=HIGH; void setup(){ Serial.begin(9600); pinMode(2, INPUT_PULLUP);} void loop(){ int now = digitalRead(2); if (last == HIGH && now == LOW) { count++; Serial.println(count);} last = now; }`, {buttons:[2], presses:[{pin:2, at:100, dur:300, bounce:true}], untilMs:600});
 tb("countDebounce", `int count=0; int last=HIGH; void setup(){ Serial.begin(9600); pinMode(2, INPUT_PULLUP);} void loop(){ int now = digitalRead(2); if (last == HIGH && now == LOW) { count++; Serial.println(count); delay(50);} last = now; }`, {buttons:[2], presses:[{pin:2, at:100, dur:300, bounce:true},{pin:2, at:800, dur:300, bounce:true}], untilMs:1400});
 tb("floating", `void setup(){ Serial.begin(9600); pinMode(2, INPUT);} void loop(){ Serial.print(digitalRead(2)); delay(10);}`, {loops:8});
+// Part 3: sensors
+tb("pot", `void setup(){ Serial.begin(9600);} void loop(){ int v = analogRead(A0); Serial.println(v); delay(100);}`, {loops:3, analog:{A0:[[0,0],[150,512],[250,1023]]}});
+tb("potMap", `void setup(){ pinMode(9, OUTPUT);} void loop(){ analogWrite(9, map(analogRead(A0), 0, 1023, 0, 255)); delay(10);}`, {loops:2, analog:{A0:512}}, r => "level9=" + r.levelAt(9, r.time));
+tb("tmp36", `void setup(){ Serial.begin(9600);} void loop(){ int raw = analogRead(A1); float v = raw * 5.0 / 1023; float c = (v - 0.5) * 100; Serial.println(c); delay(500);}`, {loops:1, analog:{A1:153}});
+tb("pin0", `void setup(){ Serial.begin(9600);} void loop(){ Serial.println(analogRead(0)); delay(100);}`, {loops:1, analog:{A0:777}});

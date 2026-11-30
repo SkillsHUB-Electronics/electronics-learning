@@ -69,8 +69,8 @@
       '<button type="button" class="btn t-hint">💡 Hint</button>' +
       '<button type="button" class="btn t-reset">⟲ Start again</button></div>' +
       '<div class="task-msg" aria-live="polite"></div>' + (def.parts ? '<div class="board-parts" aria-label="Parts connected to the board"></div>' : "") +
-      '<div class="player-mon"><div class="bar"><span>Serial Monitor</span><span class="player-led" title="L light">L</span></div>' +
-      '<pre class="t-out"></pre>' +
+      '<div class="player-mon"><div class="bar"><span>' + (def.plotter ? '<span class="seg mini" role="group" aria-label="Show"><button type="button" class="t-v-mon" aria-pressed="true">Serial Monitor</button><button type="button" class="t-v-plot" aria-pressed="false">Serial Plotter</button></span>' : 'Serial Monitor') + '</span><span class="player-led" title="L light">L</span></div>' +
+      '<pre class="t-out"></pre>' + (def.plotter ? '<canvas class="t-plot" width="720" height="240" hidden aria-label="Serial Plotter graph of the numbers printed"></canvas>' : '') +
       (def.input ? '<form class="sendrow"><input class="t-in" autocomplete="off" placeholder="Type here while it runs" aria-label="Type to the board"><button class="btn" type="submit">Send</button></form>' : "") +
       "</div>";
     el.querySelector("h3").textContent = def.title;
@@ -91,7 +91,7 @@
         runBtn = el.querySelector(".t-run"), live = null, hintN = 0, hl = el.querySelector(".hl");
     ta.value = store(codeKey) || def.starter || "";
     /* parts on the board: LEDs show their brightness, buttons can be held down while the code runs */
-    var partsBox = el.querySelector(".board-parts"), ledEls = {}, btnPins = [];
+    var partsBox = el.querySelector(".board-parts"), ledEls = {}, btnPins = [], sensorVals = {};
     (def.parts || []).forEach(function (p) {
       if (p.type === "led") {
         var s = document.createElement("span");
@@ -114,6 +114,32 @@
         b.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "Enter") up(); });
         partsBox.appendChild(b);
         btnPins.push(p.pin);
+      } else if (p.type === "sensor") {
+        /* kind: "pot" (0…1023 directly), "light" (0 dark … 100 bright %), "temp" (°C, TMP36) */
+        var w = document.createElement("label");
+        w.className = "vsensor";
+        var kind = p.kind || "pot";
+        var rng = kind === "temp" ? [-10, 50, p.start != null ? p.start : 22] : kind === "light" ? [0, 100, p.start != null ? p.start : 50] : [0, 1023, p.start != null ? p.start : 512];
+        w.innerHTML = '<small></small><input type="range"><span class="sv"></span>';
+        w.querySelector("small").textContent = (p.label || (kind === "temp" ? "temperature" : kind === "light" ? "light" : "knob")) + " · pin A" + (p.pin - 14);
+        var inp = w.querySelector("input");
+        inp.min = rng[0]; inp.max = rng[1]; inp.value = rng[2];
+        inp.setAttribute("aria-label", w.querySelector("small").textContent);
+        var sv = w.querySelector(".sv");
+        var toAnalog = function (x) {
+          if (kind === "temp") return Math.round((0.5 + x / 100) / 5 * 1023);            // TMP36: 10 mV per °C, 0.5 V at 0 °C
+          if (kind === "light") return Math.round(40 + x / 100 * 900);                   // LDR divider: darker = lower
+          return +x;
+        };
+        var show = function () {
+          var x = +inp.value, a = toAnalog(x);
+          sv.textContent = (kind === "temp" ? x + " °C" : kind === "light" ? x + " % light" : "") + " → analogRead = " + a;
+          sensorVals[p.pin] = a;
+          if (live) live.setAnalog(p.pin, a);
+        };
+        inp.addEventListener("input", show);
+        partsBox.appendChild(w);
+        show();
       }
     });
     function setLed(pin, level) {
@@ -121,6 +147,57 @@
       if (s) s.style.setProperty("--b", (level / 255).toFixed(2));
     }
     function resetParts() { Object.keys(ledEls).forEach(function (p) { setLed(+p, 0); }); }
+    /* Serial Plotter: every printed line with numbers adds one point per number (several numbers = several lines) */
+    var plot = el.querySelector(".t-plot"), plotBuf = "", plotData = [], PCOL = ["#2563C9", "#D9621E", "#1E8C5A", "#7A4BC2"];
+    function plotReset() { plotBuf = ""; plotData = []; plotDraw(); }
+    function plotFeed(txt) {
+      if (!plot) return;
+      plotBuf += txt;
+      var parts = plotBuf.split("\n");
+      plotBuf = parts.pop();
+      parts.forEach(function (line) {
+        var nums = (line.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+        if (!nums.length) return;
+        plotData.push(nums);
+        if (plotData.length > 300) plotData.shift();
+      });
+      if (!plot.hidden) plotDraw();
+    }
+    function plotDraw() {
+      if (!plot || plot.hidden) return;
+      var c = plot.getContext("2d"), W = plot.width, H = plot.height, pad = 34;
+      c.clearRect(0, 0, W, H); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+      var all = []; plotData.forEach(function (r) { all = all.concat(r); });
+      var lo = Math.min(0, Math.min.apply(null, all.length ? all : [0])), hi = Math.max.apply(null, all.length ? all : [1]);
+      if (hi === lo) hi = lo + 1;
+      c.strokeStyle = "#D3DFEC"; c.fillStyle = "#4A5A72"; c.font = "11px Lexend, sans-serif"; c.lineWidth = 1;
+      for (var k = 0; k <= 4; k++) {
+        var yv = lo + (hi - lo) * k / 4, yy = H - 10 - (H - 20) * k / 4;
+        c.beginPath(); c.moveTo(pad, yy); c.lineTo(W - 6, yy); c.stroke();
+        c.fillText(String(Math.round(yv * 10) / 10), 2, yy + 4);
+      }
+      var n = plotData.length, series = Math.max.apply(null, plotData.map(function (r) { return r.length; }).concat([0]));
+      for (var sI = 0; sI < series; sI++) {
+        c.strokeStyle = PCOL[sI % PCOL.length]; c.lineWidth = 2; c.beginPath();
+        var started = false;
+        plotData.forEach(function (r, i) {
+          if (r[sI] === undefined) return;
+          var x = pad + (W - pad - 6) * (n < 2 ? 0 : i / (n - 1)), y = H - 10 - (H - 20) * (r[sI] - lo) / (hi - lo);
+          if (!started) { c.moveTo(x, y); started = true; } else c.lineTo(x, y);
+        });
+        c.stroke();
+      }
+      if (!n) { c.fillStyle = "#8C99AB"; c.fillText("Print numbers with Serial.println(...) to see a graph.", pad + 10, H / 2); }
+    }
+    if (plot) {
+      var bMon = el.querySelector(".t-v-mon"), bPlot = el.querySelector(".t-v-plot");
+      var view = function (p) {
+        bMon.setAttribute("aria-pressed", p ? "false" : "true"); bPlot.setAttribute("aria-pressed", p ? "true" : "false");
+        plot.hidden = !p; el.querySelector(".t-out").hidden = p; plotDraw();
+      };
+      bMon.addEventListener("click", function () { view(false); });
+      bPlot.addEventListener("click", function () { view(true); });
+    }
     resetParts();
     function gutter(errLine) {
       var n = ta.value.split("\n").length, s = "";
@@ -173,15 +250,16 @@
     runBtn.addEventListener("click", function () {
       if (live) { stopLive(); msg.className = "task-msg"; msg.textContent = "Stopped."; return; }
       var c = S.compile(ta.value);
-      out.textContent = ""; led.classList.remove("on"); marks(null); resetParts();
+      out.textContent = ""; led.classList.remove("on"); marks(null); resetParts(); plotReset();
       if (!c.ok) { showError(c.error); return; }
       gutter();
       msg.className = "task-msg"; msg.textContent = "Running… press Stop to end." + (def.input ? " Type in the box below the Serial Monitor." : "") + (btnPins.length ? " Hold a button down to press it." : "");
       runBtn.textContent = "■ Stop"; runBtn.className = "btn stop t-run";
       live = S.runLive(c.prog, {
         buttons: btnPins,
+        sensors: Object.keys(sensorVals).map(function (k) { return { pin: +k, value: sensorVals[k] }; }),
         onPin: setLed,
-        onOut: function (s) { out.textContent += s; if (out.textContent.length > 20000) out.textContent = out.textContent.slice(-15000); out.scrollTop = out.scrollHeight; },
+        onOut: function (s) { plotFeed(s); out.textContent += s; if (out.textContent.length > 20000) out.textContent = out.textContent.slice(-15000); out.scrollTop = out.scrollHeight; },
         onLed: function (on) { led.classList.toggle("on", on); },
         onNote: function (n) { out.textContent += "[" + n + "]\n"; },
         onEnd: function (err, why) {
@@ -209,10 +287,11 @@
       function fastOpts(o) {
         o = o || {};
         return { loops: o.loops || run.loops || 3, inputs: o.inputs || run.inputs, inputAtStart: run.inputAtStart, maxMs: run.maxMs,
-          buttons: btnPins, presses: o.presses || run.presses, untilMs: o.untilMs || run.untilMs };
+          buttons: btnPins, presses: o.presses || run.presses, untilMs: o.untilMs || run.untilMs, analog: o.analog || run.analog };
       }
       var res = S.runFast(c.prog, fastOpts());
       out.textContent = res.out;
+      plotReset(); plotFeed(res.out + "\n");
       resetParts();
       Object.keys(ledEls).forEach(function (p) { setLed(+p, res.levelAt(+p, res.time)); });
       if (res.warnings.indexOf("serial") >= 0) out.textContent += "[Nothing is shown: Serial.begin(9600); is missing in setup().]\n";

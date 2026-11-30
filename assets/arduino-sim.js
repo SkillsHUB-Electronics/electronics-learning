@@ -402,10 +402,27 @@
     this.buttons = {};
     (this.opts.buttons || []).forEach(function (p) { this.buttons[p] = false; }, this);
     this.presses = this.opts.presses || null;
+    /* sensors on A0–A5: live this.analog[14..19] = 0…1023 (sliders); checks: opts.analog = { A0: number | function(ms) | [[ms, value], ...] } */
+    this.analog = {};
+    this.analogScript = {};
+    var asrc = this.opts.analog || {};
+    Object.keys(asrc).forEach(function (k) { var n = /^A(\d)$/.exec(k) ? 14 + +k.slice(1) : +k; this.analogScript[n] = asrc[k]; }, this);
+    (this.opts.sensors || []).forEach(function (sp) { this.analog[sp.pin] = sp.value; }, this);
     this.rng = mulberry(this.opts.seed || 12345);
     this.globals = { vars: {}, parent: null };
   }
   Machine.prototype = {
+    analogAt: function (pin) {
+      var sc = this.analogScript[pin], t = this.time;
+      if (sc !== undefined) {
+        if (typeof sc === "function") return sc(t);
+        if (typeof sc === "number") return sc;
+        var v = sc[0][1];
+        for (var i = 0; i < sc.length; i++) if (sc[i][0] <= t) v = sc[i][1];
+        return v;
+      }
+      return Object.prototype.hasOwnProperty.call(this.analog, pin) ? this.analog[pin] : null;
+    },
     buttonAt: function (pin) {
       if (this.presses) {
         var list = this.presses.filter(function (p) { return p.pin === pin; });
@@ -703,7 +720,13 @@
           if (!this.warned["float" + rp]) { this.warned["float" + rp] = true; this.warnings.push("float" + rp); if (this.opts.onNote) this.opts.onNote("Pin " + rp + " is floating when the button is not pressed: use INPUT_PULLUP."); }
           return V("int", pressed ? 0 : (Math.random() < 0.5 ? 1 : 0));
         }
-        case "analogRead": need(1); return V("int", 300 + Math.floor(Math.random() * 400));
+        case "analogRead": {
+          need(1);
+          var apn = args[0].v < 6 ? args[0].v + 14 : args[0].v;          // analogRead(0) = analogRead(A0)
+          var av = this.analogAt(apn);
+          if (av === null) av = 300 + Math.floor(Math.random() * 400);   // nothing connected: noise
+          return V("int", Math.max(0, Math.min(1023, Math.round(av))));
+        }
         case "analogWrite": {
           need(2);
           var ap = args[0].v, lv = Math.max(0, Math.min(255, args[1].v));
@@ -819,7 +842,7 @@
   /* Fast run for checking: virtual time, inputs typed one after another. */
   function runFast(prog, o) {
     o = o || {};
-    var m = new Machine(prog, { seed: o.seed, buttons: o.buttons, presses: o.presses });
+    var m = new Machine(prog, { seed: o.seed, buttons: o.buttons, presses: o.presses, analog: o.analog, sensors: o.sensors });
     var gen = m.run(), loops = 0, maxLoops = o.loops || 5, maxSteps = o.maxSteps || 300000 + (o.untilMs || 0) * 200, maxMs = o.maxMs || Math.max(120000, (o.untilMs || 0) + 1000);
     var until = o.untilMs || 0;
     var inputs = (o.inputs || []).slice(), lastIn = -1e9, res = { error: null, timedOut: false, stuck: false };
@@ -851,7 +874,7 @@
   /* Real-time run: delays are real (up to a speed factor), output streamed. */
   function runLive(prog, o) {
     o = o || {};
-    var m = new Machine(prog, { onOut: o.onOut, onLed: o.onLed, onNote: o.onNote, onPin: o.onPin, buttons: o.buttons, seed: Date.now() & 0xffff });
+    var m = new Machine(prog, { onOut: o.onOut, onLed: o.onLed, onNote: o.onNote, onPin: o.onPin, buttons: o.buttons, sensors: o.sensors, seed: Date.now() & 0xffff });
     var gen = m.run(), stopped = false, timer = null, quietLoops = 0, started = Date.now(), maxSec = o.maxSeconds || 120;
     function finish(err, why) { stopped = true; clearTimeout(timer); if (o.onEnd) o.onEnd(err ? errOf(err) : null, why); }
     function step() {
@@ -875,6 +898,7 @@
       stop: function () { if (!stopped) finish(null, "stopped"); },
       send: function (txt) { m.inBuf += txt; },
       setButton: function (pin, pressed) { m.buttons[pin] = !!pressed; },
+      setAnalog: function (pin, value) { m.analog[pin] = value; },
       machine: m
     };
   }

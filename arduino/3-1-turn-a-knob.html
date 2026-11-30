@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Turn a Knob</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .knob-lab { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; align-items: center; }
+  .knob-lab input[type=range] { width: 100%; accent-color: var(--volt); }
+  .kv { font-family: Consolas, monospace; font-size: 1.1rem; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .kv b { color: var(--volt); }
+  @media (max-width: 760px) { .knob-lab { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 3</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 3.1</span>
+      <h1>Turn a knob</h1>
+      <p>A <mark>potentiometer</mark> is a knob. The board measures how far you turn it with <code>analogRead</code>, and gets a number from 0 to 1023. Then you use that number to control an LED.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg">
+        <rect width="440" height="230" fill="#fff"/>
+        <rect x="20" y="30" width="100" height="180" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="70" y="104" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="114" y="54">5V</text><text x="114" y="124">A0</text><text x="114" y="199">GND</text></g>
+        <g stroke="#1B2A41" stroke-width="3" fill="none"><path d="M120 50 H300 V80"/><path d="M300 160 V195 H120"/><path d="M120 120 H270"/></g>
+        <rect x="288" y="80" width="24" height="80" fill="#fff" stroke="#1B2A41" stroke-width="3"/>
+        <path d="M270 120 H284" stroke="#1B2A41" stroke-width="3"/><path d="M286 120 l-10 -6 v12 z" fill="#1B2A41"/>
+        <text x="324" y="112" font-size="12" font-weight="700" fill="#1B2A41">R1</text>
+        <text x="324" y="128" font-size="11" fill="#4A5A72">10 kΩ knob</text>
+        <text x="324" y="144" font-size="11" fill="#4A5A72">(potentiometer)</text>
+        <text x="200" y="112" font-size="10" fill="#7A4BC2" text-anchor="middle">wiper → A0</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#knob">1. The knob circuit</a></li>
+      <li><a href="#volts">2. From number to volts</a></li>
+      <li><a href="#plot">3. Serial Plotter</a></li>
+      <li><a href="#map">4. The knob dims the LED</a></li>
+      <li><a href="#test">Test project</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>1 potentiometer, 10 kΩ</b><span>A knob with 3 legs. In Tinkercad: "Potentiometer".</span></div>
+      <div><b>LED + 220 Ω</b><span>On pin 9, from <a href="2-1-first-led-circuit.html">Lesson 2.1</a> (for Part 4).</span></div>
+      <div><b>Breadboard + jumper wires</b><span>About 6 wires.</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>Sensor</strong> – a part that measures something and turns it into a voltage</li>
+      <li><strong>Potentiometer</strong> – a knob: a resistor with a middle leg (the wiper) that moves when you turn it</li>
+      <li><strong>Analog input</strong> – pins A0–A5. They measure a voltage, not just ON/OFF</li>
+      <li><strong>analogRead</strong> – reads a voltage from 0 V to 5 V as a number from 0 to 1023</li>
+      <li><strong>Serial Plotter</strong> – draws the numbers you print as a moving graph</li>
+      <li><strong>map()</strong> – changes a number from one range to another, for example 0–1023 to 0–255</li>
+    </ul>
+  </section>
+
+  <section class="part" id="knob">
+    <span class="part-num">Part 1</span>
+    <h2>The knob circuit</h2>
+    <p class="lead">The two outer legs go to <mark>5V and GND</mark>. The middle leg (the wiper) goes to <mark>A0</mark>. Turning the knob moves the voltage on A0 between 0 V and 5 V.</p>
+    <div class="lab">
+      <h3>Try it: turn the knob</h3>
+      <div class="knob-lab">
+        <svg class="diagram" viewBox="0 0 220 200" role="img" aria-label="A knob with a pointer">
+          <rect width="220" height="200" fill="#fff"/>
+          <rect x="60" y="40" width="100" height="100" rx="12" fill="#2563C9" stroke="#1B2A41" stroke-width="3"/>
+          <circle cx="110" cy="90" r="36" fill="#E9EDF2" stroke="#1B2A41" stroke-width="3"/>
+          <line id="kPtr" x1="110" y1="90" x2="110" y2="58" stroke="#1B2A41" stroke-width="6" stroke-linecap="round"/>
+          <g stroke="#8C99AB" stroke-width="5"><line x1="80" y1="140" x2="80" y2="180"/><line x1="110" y1="140" x2="110" y2="180"/><line x1="140" y1="140" x2="140" y2="180"/></g>
+          <g font-size="11" font-weight="700" text-anchor="middle"><text x="80" y="196" fill="#2563C9">GND</text><text x="110" y="196" fill="#7A4BC2">A0</text><text x="140" y="196" fill="#C62F2F">5V</text></g>
+        </svg>
+        <div>
+          <label for="kSel"><b>Turn the knob:</b></label>
+          <input type="range" id="kSel" min="0" max="100" value="50">
+          <div class="kv" id="kOut" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>1. Schematic</h3>
+    <figure style="max-width:560px">
+      <svg viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic: 5V to one end of the 10 kilo-ohm potentiometer, GND to the other end, the wiper to A0">
+        <rect width="440" height="230" fill="#fff"/>
+        <rect x="20" y="30" width="100" height="180" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="70" y="104" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="114" y="54">5V</text><text x="114" y="124">A0</text><text x="114" y="199">GND</text></g>
+        <g stroke="#1B2A41" stroke-width="3" fill="none"><path d="M120 50 H300 V80"/><path d="M300 160 V195 H120"/><path d="M120 120 H270"/></g>
+        <rect x="288" y="80" width="24" height="80" fill="#fff" stroke="#1B2A41" stroke-width="3"/>
+        <path d="M270 120 H284" stroke="#1B2A41" stroke-width="3"/><path d="M286 120 l-10 -6 v12 z" fill="#1B2A41"/>
+        <text x="324" y="112" font-size="12" font-weight="700" fill="#1B2A41">R1</text>
+        <text x="324" y="128" font-size="11" fill="#4A5A72">10 kΩ knob</text>
+        <text x="200" y="112" font-size="10" fill="#7A4BC2" text-anchor="middle">wiper → A0</text>
+      </svg>
+      <figcaption>Schematic. The arrow is the wiper: it slides along the resistor when you turn the knob.</figcaption>
+    </figure>
+    <h3>2. Wiring on the breadboard</h3>
+    <figure class="wide">
+      <svg id="wiring31" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring: potentiometer legs in 3h, 4h and 5h; 3j to the plus rail, 5j to the minus rail; A0 to 4j; board GND to the minus rail; board 5V to the plus rail"></svg>
+      <figcaption>Wiring diagram, like in Tinkercad. On a phone, swipe sideways to see all of it.</figcaption>
+    </figure>
+    <h3>3. Pin map</h3>
+    <figure class="wide">
+      <svg id="pins31" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pin map: 5V, GND and A0 on the bottom header"></svg>
+      <figcaption>Pin map: 5V, GND and A0 are on the <b>bottom</b> row of the board. On a phone, swipe sideways.</figcaption>
+    </figure>
+    <div class="scroll"><table><thead><tr><th>Wire</th><th>Colour</th><th>From</th><th>To</th></tr></thead><tbody>
+      <tr><td>1</td><td>red</td><td>column 3, row j (knob left leg)</td><td>bottom + rail</td></tr>
+      <tr><td>2</td><td>black</td><td>column 5, row j (knob right leg)</td><td>bottom − rail</td></tr>
+      <tr><td>3</td><td>purple</td><td>board A0</td><td>column 4, row j (knob middle leg)</td></tr>
+      <tr><td>4</td><td>black</td><td>board GND</td><td>bottom − rail</td></tr>
+      <tr><td>5</td><td>red</td><td>board 5V</td><td>bottom + rail</td></tr>
+    </tbody></table></div>
+<pre data-hl>
+// Lesson 3.1 - read the knob
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int value = analogRead(A0);   // 0 ... 1023
+  Serial.println(value);
+  delay(100);
+}
+</pre>
+    <div id="turn-knob"></div>
+  </section>
+
+  <section class="part" id="volts">
+    <span class="part-num">Part 2</span>
+    <h2>From number to volts</h2>
+    <p class="lead">0 means 0 V and 1023 means 5 V. To get the voltage, <mark>multiply by 5.0 and divide by 1023</mark>. Use a <code>float</code> box for the decimals.</p>
+<pre data-hl>
+int value = analogRead(A0);
+float volts = value * 5.0 / 1023;   // 5.0 with a point: decimal maths
+Serial.print(value);
+Serial.print(" = ");
+Serial.print(volts);
+Serial.println(" V");
+</pre>
+    <p>For example, a reading of <b>512</b> prints <code>512 = 2.50 V</code>: the knob is in the middle.</p>
+    <div id="turn-volts"></div>
+  </section>
+
+  <section class="part" id="plot">
+    <span class="part-num">Part 3</span>
+    <h2>See it as a graph: the Serial Plotter</h2>
+    <p class="lead">When you print only numbers, one per line, the <mark>Serial Plotter</mark> draws them as a moving line. Turn the knob and watch the line go up and down.</p>
+    <div class="pair">
+      <div class="card"><h4>In Arduino IDE 2</h4><p>Click the <b>Serial Plotter</b> icon (top right, next to the Serial Monitor). Set the speed to 9600 baud.</p></div>
+      <div class="card"><h4>In Tinkercad</h4><p>Open the <span class="ui">Serial Monitor</span> and click the small <b>graph</b> button at its bottom right.</p></div>
+    </div>
+    <div class="note"><strong>Two lines at once</strong>Print two numbers on one line with a space between them: <code>Serial.print(a); Serial.print(" "); Serial.println(b);</code>. The plotter draws two lines.</div>
+    <div id="turn-plot"></div>
+  </section>
+
+  <section class="part" id="map">
+    <span class="part-num">Part 4</span>
+    <h2>The knob dims the LED</h2>
+    <p class="lead">analogRead gives 0–1023, but analogWrite needs 0–255. <code>map()</code> <mark>changes the range</mark>: <code>map(value, 0, 1023, 0, 255)</code>.</p>
+    <p>Keep the knob, and add the LED from Lesson 2.1 on pin 9 (top half of the breadboard).</p>
+    <figure class="wide">
+      <svg id="wiring31b" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring: the knob circuit in the bottom half, plus pin 9 to 12a, resistor 12c to 16c, LED long leg 16e, short leg 17e, black wire 17a to the top minus rail, and a GND wire to the top minus rail"></svg>
+      <figcaption>Wiring: knob (bottom half) + LED on pin 9 (top half). Both rails need GND: the top rail gets its own black wire from the top GND pin.</figcaption>
+    </figure>
+<pre data-hl>
+// Lesson 3.1 - the knob dims the LED
+const int ledPin = 9;            // a ~ pin
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  int value = analogRead(A0);               // 0 ... 1023
+  int level = map(value, 0, 1023, 0, 255);  // 0 ... 255
+  analogWrite(ledPin, level);
+}
+</pre>
+    <div id="turn-map"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: knob level meter</h2>
+    <p class="lead">Three LEDs show how far the knob is turned, like a volume bar. Use the three LEDs from Lesson 2.2 (pins 8, 9, 10) and the knob on A0.</p>
+    <figure class="wide">
+      <svg id="wiring31c" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring: the three LED groups from Lesson 2.2 in the top half (pin 8, 9 and 10) and the knob in the bottom half on A0"></svg>
+      <figcaption>Wiring for the test project: the three LEDs from Lesson 2.2 (top half) and the knob (bottom half). Pin map: pins 8, 9, 10 → LEDs; A0 → knob; 5V and GND → rails.</figcaption>
+    </figure>
+    <div id="test-project"></div>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-3-1"></span></p>
+    <ul class="checklist" data-key="arduino-3-1">
+      <li><label><input type="checkbox"><span><span class="q">The number jumps around randomly.</span><span class="fix">A0 is not connected to the middle leg. Check the purple wire goes to the knob's middle column.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">It always shows 0 or always 1023.</span><span class="fix">5V or GND is missing on one of the outer legs, or the bottom rails are not connected to the board.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">Turning right makes the number smaller.</span><span class="fix">That is fine: swap the 5V and GND legs if you want it the other way.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The LED does not dim smoothly.</span><span class="fix">Use a ~ pin (9) and <code>map(value, 0, 1023, 0, 255)</code>. analogWrite needs 0–255.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The volts are always 0.00 or a whole number.</span><span class="fix">Write <code>5.0</code> with a point, and use a <code>float</code> box.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. What numbers can <code>analogRead</code> give?</summary><div class="answer">0 to 1023 (0 V to 5 V).</div></details>
+    <details><summary>2. A reading is 1023. What is the voltage?</summary><div class="answer">5 V.</div></details>
+    <details><summary>3. What does <code>map(512, 0, 1023, 0, 255)</code> give?</summary><div class="answer">About 127.</div></details>
+    <details><summary>4. Which leg of the knob goes to A0?</summary><div class="answer">The middle leg (the wiper).</div></details>
+    <details><summary>5. How do you show two lines in the Serial Plotter?</summary><div class="answer">Print two numbers on one line with a space between, then a new line.</div></details>
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat"><tbody>
+        <tr><td><code>analogRead(A0)</code></td><td>0 … 1023 for 0 V … 5 V</td></tr>
+        <tr><td><code>value * 5.0 / 1023</code></td><td>Number → volts (use float)</td></tr>
+        <tr><td><code>map(v, 0, 1023, 0, 255)</code></td><td>Change the range</td></tr>
+        <tr><td>Knob wiring</td><td>outer legs 5V and GND, middle leg → A0</td></tr>
+        <tr><td>Serial Plotter</td><td>Print numbers only, one line per reading</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="2-5-switch-bouncing.html"><small>&larr; Previous lesson</small>2.5 Switch bouncing</a>
+    <a class="next" href="index.html"><small>Next &rarr;</small>Back to the Arduino course</a>
+  </nav>
+  <footer>Arduino · Part 3 · Lesson 3.1</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script src="../assets/circuit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KNOB = [ { type: "pot", legs: ["3h", "4h", "5h"], label: "R1 10k knob", pins: ["5V", "A0", "GND"] } ];
+  var KWIRES = [ { from: "3j", to: "B+3", color: "#C62F2F", n: 1, badge: [370, 262] }, { from: "5j", to: "B-5", color: "#1B2A41", n: 2, badge: [428, 262] },
+                 { from: "A0", to: "4j", color: "#7A4BC2", lane: 0, n: 3 }, { from: "GND2", to: "B-11", color: "#1B2A41", lane: 1, n: 4 }, { from: "5V", to: "B+25", color: "#C62F2F", lane: 2, n: 5 } ];
+  Circuit.wiring(document.getElementById("wiring31"), { uno: { x: 20, y: 60 }, bb: { x: 330, y: 50 }, parts: KNOB, wires: KWIRES });
+  Circuit.pinmap(document.getElementById("pins31"), { y: 40, pins: [ { pin: "5V", text: "+ rail → knob left leg", color: "#C62F2F" }, { pin: "GND2", text: "− rail → knob right leg", color: "#1B2A41" }, { pin: "A0", text: "knob middle leg (wiper)", color: "#7A4BC2" } ] });
+  Circuit.wiring(document.getElementById("wiring31b"), { uno: { x: 20, y: 60 }, bb: { x: 330, y: 50 },
+    parts: KNOB.concat([ { type: "res", from: "12c", to: "16c", ohm: 220, label: "R2" }, { type: "led", anode: "16e", cathode: "17e", color: "#E2412E", label: "LED1", up: false } ]),
+    wires: KWIRES.map(function (w) { return { from: w.from, to: w.to, color: w.color, lane: w.lane }; }).concat([ { from: "D9", to: "12a", color: "#D9621E", lane: 0 }, { from: "17a", to: "T-17", color: "#1B2A41" }, { from: "GND", to: "T-28", color: "#1B2A41", lane: 1 } ]) });
+
+  Circuit.wiring(document.getElementById("wiring31c"), { uno: { x: 20, y: 60 }, bb: { x: 330, y: 50 },
+    parts: KNOB.concat([ { type: "res", from: "10c", to: "13c", ohm: 220 }, { type: "led", anode: "13e", cathode: "14e", color: "#2EB872", label: "pin 8", up: false },
+                         { type: "res", from: "17c", to: "20c", ohm: 220 }, { type: "led", anode: "20e", cathode: "21e", color: "#F2C230", label: "pin 9", up: false },
+                         { type: "res", from: "24c", to: "27c", ohm: 220 }, { type: "led", anode: "27e", cathode: "28e", color: "#E2412E", label: "pin 10", up: false } ]),
+    wires: KWIRES.map(function (w) { return { from: w.from, to: w.to, color: w.color, lane: w.lane }; }).concat([
+      { from: "D8", to: "10a", color: "#1E8C5A", lane: 0 }, { from: "D9", to: "17a", color: "#D4A400", lane: 1 }, { from: "D10", to: "24a", color: "#C62F2F", lane: 2 },
+      { from: "14a", to: "T-14", color: "#1B2A41" }, { from: "21a", to: "T-21", color: "#1B2A41" }, { from: "28a", to: "T-28", color: "#1B2A41" },
+      { from: "GND", to: "T-29", color: "#1B2A41", lane: 3 } ]) });
+  /* knob lab */
+  var sel = document.getElementById("kSel");
+  function upd() {
+    var f = +sel.value / 100, v = Math.round(f * 1023), volts = f * 5;
+    document.getElementById("kPtr").setAttribute("transform", "rotate(" + (-135 + f * 270) + " 110 90)");
+    document.getElementById("kOut").innerHTML = "Voltage on A0: <b>" + volts.toFixed(2) + " V</b><br>analogRead(A0) → <b>" + v + "</b><br>" + (f < 0.05 ? "Turned fully to GND." : f > 0.95 ? "Turned fully to 5V." : "Somewhere in between.");
+  }
+  sel.addEventListener("input", upd); upd();
+})();
+</script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  var POT = { type: "sensor", pin: 14, kind: "pot", label: "knob" };
+  var TURN = [[0, 0], [300, 256], [600, 512], [900, 1023]];   // the checker turns the knob in steps
+  function nums(r) { return r.lines.map(function (l) { return parseFloat(l); }).filter(function (x) { return !isNaN(x); }); }
+
+  TaskKit.mount(document.getElementById("turn-knob"), {
+    id: "arduino-3-1-turn-read", kind: "turn",
+    title: "Read the knob",
+    html: "<p>Print the knob reading (A0) every 100 ms, one number per line. Press ▶ Run and move the knob slider.</p>",
+    parts: [POT], plotter: true,
+    example: "0\n0\n0\n256\n256\n512\n...\n1023", exampleTitle: "Your output should look like this (the checker turns the knob from 0 to 1023):",
+    starter: "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 12, analog: { A0: TURN }, untilMs: 1150 },
+    hints: ["int value = analogRead(A0);", "Serial.println(value); delay(100);"],
+    checks: [
+      { label: "Prints only numbers, one per line", test: function (r) { return r.lines.length > 0 && r.lines.every(function (l) { return /^\s*\d+\s*$/.test(l); }) || "Print only the number: Serial.println(value);"; } },
+      { label: "The numbers follow the knob (0 … 1023)", test: function (r) { var n = nums(r); return n[0] === 0 && n.indexOf(512) > 0 && n[n.length - 1] === 1023 || "Your numbers: " + n.slice(0, 12).join(", "); } },
+      { label: "One reading every 100 ms", test: function (r) { return r.lines.length >= 10 && r.lines.length <= 13 || "There are " + r.lines.length + " readings in 1.15 s."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-volts"), {
+    id: "arduino-3-1-turn-volts", kind: "turn",
+    title: "Show the volts",
+    html: "<p>Print the reading and the voltage like <code>512 = 2.50 V</code>, every 500 ms.</p>",
+    parts: [POT],
+    example: "0 = 0.00 V\n512 = 2.50 V\n1023 = 5.00 V", exampleTitle: "When the knob is at 0, the middle and the end, the Serial Monitor shows:",
+    starter: "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int value = analogRead(A0);\n\n  delay(500);\n}\n",
+    run: { loops: 3, analog: { A0: [[0, 0], [400, 512], [900, 1023]] } },
+    hints: ["float volts = value * 5.0 / 1023;", "print value, \" = \", volts, then println(\" V\")."],
+    checks: [
+      { label: "Prints <code>0 = 0.00 V</code>, <code>512 = 2.50 V</code>, <code>1023 = 5.00 V</code>", test: h.outIs("0 = 0.00 V\n512 = 2.50 V\n1023 = 5.00 V") },
+      { label: "Uses a <code>float</code> and <code>5.0</code>", test: h.codeHas(/float\s+\w+[\s\S]*5\.0/) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-plot"), {
+    id: "arduino-3-1-turn-plot", kind: "turn",
+    title: "Two lines in the plotter",
+    html: "<p>Print two numbers on each line: the knob reading, and the reading of the <b>opposite</b> direction (<code>1023 - value</code>). Open the <b>Serial Plotter</b> view: one line goes up while the other goes down.</p>",
+    parts: [POT], plotter: true,
+    example: "0 1023\n256 767\n512 511\n1023 0", exampleTitle: "Your output should look like this:",
+    starter: "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int value = analogRead(A0);\n\n  delay(100);\n}\n",
+    run: { loops: 12, analog: { A0: TURN }, untilMs: 1150 },
+    hints: ["Serial.print(value); Serial.print(\" \"); Serial.println(1023 - value);"],
+    checks: [
+      { label: "Each line has two numbers: value and 1023 − value", test: function (r) { var ok = r.lines.length > 5 && r.lines.every(function (l) { var p = l.trim().split(/\s+/).map(Number); return p.length === 2 && p[0] + p[1] === 1023; }); return ok || "Each line: value, a space, 1023 - value."; } },
+      { label: "The numbers follow the knob", test: function (r) { return r.lines.some(function (l) { return l.trim() === "512 511"; }) || "Turn A0 to 512 should give 512 511."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-map"), {
+    id: "arduino-3-1-turn-map", kind: "turn",
+    title: "Dimmer knob",
+    html: "<p>The knob controls the brightness of the LED on pin 9 with <code>map()</code>. Knob at 0 = LED off, knob at 1023 = LED fully on.</p>",
+    parts: [POT, { type: "led", pin: 9, color: "#E2412E", label: "red LED" }],
+    example: "(nothing in the Serial Monitor)", exampleTitle: "Result: turn the knob, and the LED gets brighter or darker.",
+    starter: "const int ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 5, analog: { A0: TURN }, untilMs: 1100 },
+    hints: ["int level = map(analogRead(A0), 0, 1023, 0, 255);", "analogWrite(ledPin, level);"],
+    checks: [
+      { label: "Knob 0 → LED off (0)", test: function (r) { return r.levelAt(9, 250) === 0 || "At knob 0 the LED level is " + r.levelAt(9, 250) + "."; } },
+      { label: "Knob 512 → LED about half (127)", test: function (r) { var l = r.levelAt(9, 850); return l >= 125 && l <= 129 || "At knob 512 the LED level is " + l + "."; } },
+      { label: "Knob 1023 → LED full (255)", test: function (r) { return r.levelAt(9, r.time) === 255 || "At knob 1023 the LED level is " + r.levelAt(9, r.time) + "."; } },
+      { label: "Uses <code>map</code> and <code>analogWrite</code>", test: function (r) { return (r.calls.map || 0) >= 1 && (r.calls.analogWrite || 0) >= 1; } }
+    ]
+  });
+
+  var LEDS = [{ type: "led", pin: 8, color: "#2EB872", label: "LED 1" }, { type: "led", pin: 9, color: "#F2C230", label: "LED 2" }, { type: "led", pin: 10, color: "#E2412E", label: "LED 3" }];
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-3-1-test", kind: "project",
+    title: "Knob level meter",
+    html: "<p>Read the knob on A0. Switch on <b>0, 1, 2 or 3 LEDs</b> (pins 8, 9, 10) depending on how far it is turned:</p>" +
+      "<div class=\"scroll\"><table><thead><tr><th>Reading</th><th>LEDs on</th><th>Print</th></tr></thead><tbody>" +
+      "<tr><td>0 – 255</td><td>none</td><td><code>Level 0</code></td></tr><tr><td>256 – 511</td><td>pin 8</td><td><code>Level 1</code></td></tr>" +
+      "<tr><td>512 – 767</td><td>pins 8, 9</td><td><code>Level 2</code></td></tr><tr><td>768 – 1023</td><td>pins 8, 9, 10</td><td><code>Level 3</code></td></tr></tbody></table></div>" +
+      "<p>Print the level <b>only when it changes</b>.</p>",
+    parts: [POT].concat(LEDS),
+    example: "Level 0\nLevel 1\nLevel 2\nLevel 3\nLevel 1", exampleTitle: "When the checker turns the knob up, then back down, the Serial Monitor shows exactly this:",
+    exampleNote: "Tip: level = value / 256 gives 0, 1, 2 or 3. Remember the last level in a box to print only changes.",
+    starter: "// Knob level meter\n\nvoid setup() {\n\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 5, analog: { A0: [[0, 100], [400, 300], [800, 600], [1200, 900], [1600, 400]] }, untilMs: 2000 },
+    hints: ["int level = analogRead(A0) / 256;  // 0, 1, 2 or 3", "Switch each LED: digitalWrite(8, level >= 1); digitalWrite(9, level >= 2); digitalWrite(10, level >= 3);", "int lastLevel = -1; at the top. if (level != lastLevel) { print; lastLevel = level; }"],
+    checks: [
+      { label: "Prints Level 0, 1, 2, 3, 1 (only when it changes)", test: function (r) { return h.outIs("Level 0\nLevel 1\nLevel 2\nLevel 3\nLevel 1")(r) || "Got: " + r.lines.slice(0, 8).join(", ") + (r.lines.length > 8 ? " …" : ""); } },
+      { label: "With the knob still, it prints only once", test: function (r) { var rr = r.rerun(function (c) { return c; }, { analog: { A0: 600 }, untilMs: 2000 }); return rr.lines.length === 1 || "With the knob not moving, you printed " + rr.lines.length + " lines. Print only when the level changes."; } },
+      { label: "Level 1: only the LED on pin 8 is on", test: function (r) { return r.levelAt(8, 700) > 0 && r.levelAt(9, 700) === 0 && r.levelAt(10, 700) === 0 || "At reading 300, only pin 8 should be on."; } },
+      { label: "Level 3: all three LEDs are on", test: function (r) { return r.levelAt(8, 1500) > 0 && r.levelAt(9, 1500) > 0 && r.levelAt(10, 1500) > 0; } },
+      { label: "Back to level 1: pins 9 and 10 go off again", test: function (r) { return r.levelAt(9, 1900) === 0 && r.levelAt(10, 1900) === 0 && r.levelAt(8, 1900) > 0; } },
+      { label: "Pins 8, 9, 10 are outputs", test: function (r) { return [8, 9, 10].every(function (p) { return r.modes[p] === 1; }) || "Add pinMode(…, OUTPUT) for pins 8, 9 and 10."; } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

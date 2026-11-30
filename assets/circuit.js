@@ -171,6 +171,28 @@
       [an, ca].forEach(function (q) { el("circle", { cx: q[0], cy: q[1], r: 2.8, fill: "#8C99AB" }, g); });
       el("text", { x: an[0] - 4, y: an[1] + up * -6 + 3, "font-size": 9, "font-weight": 800, fill: "#C62F2F", "text-anchor": "end", "paint-order": "stroke", stroke: "#F4F1EA", "stroke-width": 3 }, g, "+");
       if (p.label) el("text", { x: cx, y: cy + up * 18 + 3, "font-size": 8, "font-weight": 700, fill: "#1B2A41", "text-anchor": "middle", "paint-order": "stroke", stroke: "#F4F1EA", "stroke-width": 3 }, g, p.label);
+    } else if (p.type === "pot" || p.type === "tmp36") {
+      /* three legs in one row, e.g. legs: ["3h", "4h", "5h"]; body drawn above the legs (towards the middle gap) */
+      var L = p.legs.map(H), mx3 = (L[0][0] + L[2][0]) / 2, top3 = L[0][1] - 26;
+      L.forEach(function (q) { el("line", { x1: q[0], y1: q[1], x2: q[0], y2: top3 + 16, stroke: "#8C99AB", "stroke-width": 2.5 }, g); });
+      if (p.type === "pot") {
+        el("rect", { x: mx3 - 17, y: top3 - 14, width: 34, height: 30, rx: 5, fill: "#2563C9", stroke: "#1B2A41", "stroke-width": 1.5 }, g);
+        el("circle", { cx: mx3, cy: top3 + 1, r: 10, fill: "#E9EDF2", stroke: "#1B2A41", "stroke-width": 1.5 }, g);
+        el("line", { x1: mx3, y1: top3 + 1, x2: mx3 + 6, y2: top3 - 7, stroke: "#1B2A41", "stroke-width": 2.5 }, g);
+      } else {
+        el("path", { d: "M" + (mx3 - 15) + " " + (top3 + 14) + " V" + (top3 - 2) + " a15 15 0 0 1 30 0 V" + (top3 + 14) + " Z", fill: "#1B2A41" }, g);
+        el("text", { x: mx3, y: top3 + 10, "font-size": 6, fill: "#B8C2CF", "text-anchor": "middle", "font-weight": 700 }, g, "TMP36");
+      }
+      L.forEach(function (q) { el("circle", { cx: q[0], cy: q[1], r: 2.8, fill: "#8C99AB" }, g); });
+      if (p.label) el("text", { x: mx3 + 22, y: top3 - 6, "font-size": 8, "font-weight": 700, fill: "#1B2A41", "paint-order": "stroke", stroke: "#F4F1EA", "stroke-width": 3 }, g, p.label);
+      if (p.pins) p.pins.forEach(function (t, i) { el("text", { x: L[i][0], y: L[i][1] + 12, "font-size": 6.5, "font-weight": 700, fill: "#5C4A2A", "text-anchor": "middle", "paint-order": "stroke", stroke: "#F4F1EA", "stroke-width": 3 }, g, t); });
+    } else if (p.type === "ldr") {
+      var la = H(p.from), lb = H(p.to), lmx = (la[0] + lb[0]) / 2, lmy = (la[1] + lb[1]) / 2;
+      el("line", { x1: la[0], y1: la[1], x2: lb[0], y2: lb[1], stroke: "#8C99AB", "stroke-width": 2.5 }, g);
+      el("circle", { cx: lmx, cy: lmy, r: 10, fill: "#F2D3A0", stroke: "#8C6D3A", "stroke-width": 1.5 }, g);
+      el("path", { d: "M" + (lmx - 6) + " " + (lmy - 5) + " h12 M" + (lmx - 6) + " " + (lmy - 1.5) + " h12 M" + (lmx - 6) + " " + (lmy + 2) + " h12 M" + (lmx - 6) + " " + (lmy + 5.5) + " h12", stroke: "#C0392B", "stroke-width": 1.4 }, g);
+      [la, lb].forEach(function (q) { el("circle", { cx: q[0], cy: q[1], r: 2.8, fill: "#8C99AB" }, g); });
+      if (p.label) el("text", { x: lmx, y: lmy - 13, "font-size": 8, "font-weight": 700, fill: "#5C4A2A", "text-anchor": "middle", "paint-order": "stroke", stroke: "#F4F1EA", "stroke-width": 3 }, g, p.label);
     } else if (p.type === "button") {
       var ca2 = +/^\d+/.exec(p.a)[0], cb = +/^\d+/.exec(p.b)[0];
       var tl = H(ca2 + "e"), br = H(cb + "f");
