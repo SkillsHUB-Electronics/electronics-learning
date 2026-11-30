@@ -318,6 +318,9 @@ void loop() {
     title: "Wake up, then beep",
     html: "<p>Make the board print <code>I am awake!</code> <b>one time</b> at the start. Then it prints <code>Beep</code> again and again, with a 1-second wait after each Beep.</p>",
     starter: "void setup() {\n  Serial.begin(9600);\n  // print \"I am awake!\" here\n\n}\n\nvoid loop() {\n  // print \"Beep\" here, then wait 1 second\n\n}\n",
+    example: "I am awake!\nBeep\nBeep\nBeep\n...",
+    exampleTitle: "Your output should look like this:",
+    exampleNote: "A new <code>Beep</code> appears every second, forever.",
     run: { loops: 4 },
     hints: ["Things that happen once go in setup(). Things that repeat go in loop().", "Use Serial.println(\"Beep\"); and then delay(1000); inside loop()."],
     checks: [
@@ -331,7 +334,9 @@ void loop() {
   TaskKit.mount(document.getElementById("turn-print"), {
     id: "arduino-1-1-turn-print", kind: "turn",
     title: "Three colours on one line",
-    html: "<p>Make the Serial Monitor show exactly this:</p><pre class=\"want\">Red Green Blue\nYellow\n8</pre><p>Use <code>print</code> for Red and Green. The <b>8</b> must be calculated by the board from <code>5 + 3</code>.</p>",
+    html: "<p>Print three colours on one line, then Yellow, then the answer of <code>5 + 3</code>. Use <code>print</code> for Red and Green. The <b>8</b> must be calculated by the board.</p>",
+    example: "Red Green Blue\nYellow\n8",
+    exampleTitle: "The Serial Monitor must show exactly this:",
     starter: "void setup() {\n  Serial.begin(9600);\n  // your code here\n\n}\n\nvoid loop() {\n}\n",
     run: { loops: 2 },
     hints: ["Serial.print(\"Red \"); keeps the cursor on the same line. Do not forget the space after Red.", "Blue needs println, so Yellow starts on a new line.", "For the 8, write Serial.println(5 + 3); with no quotes."],
@@ -347,6 +352,9 @@ void loop() {
     title: "A name card that repeats",
     html: "<p>Change the name card so it is printed <b>again every 2 seconds</b>. Keep <code>Serial.begin(9600);</code> in setup().</p>",
     starter: "void setup() {\n  Serial.begin(9600);\n  Serial.println(\"==========\");\n  Serial.println(\"  Name: Sara\");\n  Serial.println(\"==========\");\n}\n\nvoid loop() {\n}\n",
+    example: "==========\n  Name: Sara\n==========\n==========\n  Name: Sara\n==========\n...",
+    exampleTitle: "Your output should look like this:",
+    exampleNote: "The card appears again every 2 seconds.",
     run: { loops: 3 },
     hints: ["Move the three println lines from setup() into loop().", "Add delay(2000); at the end of loop()."],
     checks: [
@@ -359,7 +367,9 @@ void loop() {
   TaskKit.mount(document.getElementById("turn-bugs"), {
     id: "arduino-1-1-turn-bugs", kind: "turn",
     title: "Fix the robot",
-    html: "<p>This code has <b>3 bugs</b>. Click <b>Check</b> to see the first error and its line number. Fix it, check again, and repeat. When it works, the Serial Monitor shows:</p><pre class=\"want\">Hello, I am a robot\nBeep boop\nReady!</pre>",
+    html: "<p>This code has <b>3 bugs</b>. Click <b>Check</b> to see the first error and its line number. Fix it, check again, and repeat.</p>",
+    example: "Hello, I am a robot\nBeep boop\nReady!",
+    exampleTitle: "When it works, the Serial Monitor shows exactly this:",
     starter: "void setup() {\n  Serial.begin(9600)\n  Serial.println(\"Hello, I am a robot\");\n  serial.println(\"Beep boop\");\n  Serial.println(\"Ready!);\n}\n\nvoid loop() {\n}\n",
     run: { loops: 2 },
     hints: ["Read the red message: it gives the line number.", "Look for a missing ;, a small s that should be a capital S, and a missing \"."],
@@ -374,6 +384,8 @@ void loop() {
     title: "Go faster",
     html: "<p>Start the Serial connection at speed <b>115200</b> and print <code>Fast!</code>. (In Arduino IDE you must then set the Serial Monitor to 115200 baud too. The checker always matches the speed.)</p>",
     starter: "void setup() {\n  Serial.begin(9600);\n  Serial.println(\"Slow\");\n}\n\nvoid loop() {\n}\n",
+    example: "Fast!",
+    exampleTitle: "The Serial Monitor must show:",
     run: { loops: 2 },
     hints: ["Change the number inside Serial.begin( ).", "Change the text \"Slow\" to \"Fast!\"."],
     checks: [
@@ -387,6 +399,9 @@ void loop() {
     title: "My name card",
     html: "<p>Write a name card about you, from an empty sketch. Use what you learned in all parts of this lesson. Try it in Tinkercad or on your board, then check it here.</p>",
     starter: "// My name card\nvoid setup() {\n\n}\n\nvoid loop() {\n\n}\n",
+    example: "====================\n  Name: Sara\n  Class: 7B\n  School: Al Noor School\n  Favourite number: 7\n====================",
+    exampleTitle: "Your output should look like this (with your own details):",
+    exampleNote: "You may add more lines. The card is printed <b>once</b> and does not repeat.",
     run: { loops: 3 },
     hints: ["Start with Serial.begin(9600); in setup().", "A border line: Serial.println(\"==========\");", "For the number line: Serial.print(\"Favourite number: \"); then Serial.println(7);", "Everything goes in setup(), so it is printed only once."],
     checks: [

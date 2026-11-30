@@ -43,6 +43,7 @@
       '<div class="task-head"><span class="task-kind">' + (isProject ? "Test project" : "Your turn") + '</span>' +
       '<h3></h3><span class="task-state" aria-live="polite"></span></div>' +
       '<div class="task-text"></div>' +
+      (def.example ? '<div class="task-example"><b>' + (def.exampleTitle || "Your output should look like this (example):") + '</b><pre class="want"></pre>' + (def.exampleNote ? '<p class="note-small"></p>' : "") + "</div>" : "") +
       '<div class="task-req"><b>Your code must:</b><ul></ul></div>' +
       '<div class="editor"><pre class="gutter" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code"></textarea></div>' +
       '<div class="lab-row">' +
@@ -57,6 +58,10 @@
       "</div>";
     el.querySelector("h3").textContent = def.title;
     el.querySelector(".task-text").innerHTML = def.html || "";
+    if (def.example) {
+      el.querySelector(".task-example .want").textContent = def.example;
+      if (def.exampleNote) el.querySelector(".task-example .note-small").innerHTML = def.exampleNote;
+    }
     var ul = el.querySelector(".task-req ul");
     def.checks.forEach(function (c) {
       var li = document.createElement("li");

@@ -29,6 +29,11 @@ Follow `CLAUDE.md` in the repo root. It has the full rules; this is the order of
 - No logos or branding of other companies. Wrap `localStorage` in try/catch.
 - Page-only CSS goes in a small `<style>` in the page; shared things go in `assets/style.css` / `assets/common.js` (then check every page).
 
+## 3b. Tasks (from the user)
+- Every part ends with a "Your turn" task, and the lesson has a Test project (`<section class="part" id="test">` before "If it does not work"). Mount them with `TaskKit.mount` (see `assets/tasks.js` and lesson 1.1).
+- Every task shows the **expected output** (`example`, plus `exampleTitle` / `exampleNote`) and a short list of checks with clear labels, specific failure tips and 2–4 hints.
+- Test each task with a correct and a wrong answer before publishing. If the simulator lacks a feature the lesson needs, extend `assets/arduino-sim.js` and add a case to `tools/sim-test.js`.
+
 ## 4. Wire it into the site
 - Course `index.html`: turn the "soon" card into a link (`a.lesson-card`) or add a card.
 - Previous lesson's `.pager a.next` → the new lesson; the new lesson's pager → previous and next.
