@@ -22,6 +22,7 @@ https://skillshub-electronics.github.io/electronics-learning/ (repo `SkillsHUB-E
 Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1 code basics via Serial Monitor (done 2026-11-30: 1.1 print, 1.2 variables, 1.3 if/else, 1.4 loops, 1.5 Serial input + guessing game, 1.6 functions + SOS) · 2 light and switches (incl. switch-bounce demo) · 3 sensors · 4 sound and motion · 5 displays and inputs · 6 final projects. Derived from the Freenove Arduino starter kit tutorial.
 
 ## Lesson rules (from the user)
+- **Tasks (user, 2026-11-30):** every part of a lesson ends with a **"Your turn"** task and every lesson has a **Test project** (section `#test` before "If it does not work"), both auto-checked in the page with `assets/tasks.js`. Students also try the code in Tinkercad or on a board; the page is where they check it. Results stay in the student's browser only (no teacher view yet).
 - **One part per screen.** Every `section.part[id]` becomes a screen with Back/Next, a progress bar, its own `#id` link and a "Show all parts" button (all done by `common.js` when the page has `nav .toc`). Sections with `data-os="win"` / `data-os="mac"` follow the Windows/Mac choice (`.os-pick` buttons).
 - **Every web address is a clickable link**: `<a class="ext" href="…" target="_blank" rel="noopener">`. Never plain text that students must copy. Use `.bigbtn` for the main "Open …" button.
 - **No overlapping text**, also at phone width (375 px). Long text must never run under a button.
@@ -41,6 +42,8 @@ Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1
 | `tools/check_site.py` | `python tools/check_site.py` | Missing files/anchors, web addresses not linked, TODO left, menu vs parts mismatch. |
 | `tools/overlap-scan.js` | run in the browser on the local site | Overlapping SVG labels, text spilling out of boxes, sideways scroll, "Show answer" covering text (900 px + 375 px). |
 | `templates/lesson-template.html` | copy into a course folder | Skeleton of a lesson with every required section. |
+| `assets/arduino-sim.js` | loaded by lessons with tasks | Arduino mini simulator (subset of the language taught; beginner error messages). Test with `node tools/sim-test.js`. |
+| `assets/tasks.js` | `TaskKit.mount(el, def)` | Code tasks: editor + Run (live) + Check (fast, virtual time) + ✓/✗ per requirement + hints. `kind: "project"` marks the lesson done (tick on the course page). See lesson 1.1 for examples. |
 
 ## Workflow
 1. Edit files here (this folder is the only copy that is published; `..\module\` and the HTML files in `..\` are older originals).

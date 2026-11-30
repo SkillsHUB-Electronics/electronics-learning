@@ -282,3 +282,38 @@ body.paged .toc { margin-bottom: 14px; }
 .player-note { min-height: 3em; margin: 12px 0 0; font-size: 1.02rem; }
 .p-count { font-weight: 700; color: var(--ink-soft); }
 @media (max-width: 760px) { .player-grid { grid-template-columns: 1fr; } }
+
+/* code tasks (tasks.js) */
+.taskbox { background: #FFFDF4; border: 2px solid var(--amp); border-radius: 16px; padding: 18px; margin: 22px 0; }
+.taskbox.project { border-width: 3px; border-color: var(--ohm); background: #FBF8FF; }
+.taskbox.done { border-color: var(--farad); }
+.task-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.task-head h3 { margin: 0; font-size: 1.2rem; flex: 1 1 200px; }
+.task-kind { font-size: 0.85rem; font-weight: 700; color: #fff; background: var(--amp); border-radius: 8px; padding: 2px 10px; }
+.taskbox.project .task-kind { background: var(--ohm); }
+.task-state { font-weight: 700; color: var(--farad); }
+.task-text p { margin: 8px 0; }
+.task-req { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 10px 0 12px; }
+.task-req ul { list-style: none; padding: 0; margin: 6px 0 0; }
+.task-req li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; flex-wrap: wrap; }
+.task-req .mark { flex: none; width: 1.4em; font-weight: 800; color: var(--ink-soft); }
+.task-req .lbl { flex: 1 1 180px; min-width: 0; }
+.task-req li.ok .mark { color: var(--farad); }
+.task-req li.no .mark { color: var(--red); }
+.task-req .why { flex-basis: 100%; padding-left: 2.2em; color: var(--red); font-size: 0.95rem; }
+.task-req .why:empty { display: none; }
+.editor { display: flex; background: #17212F; border-radius: 12px; overflow: hidden; }
+.editor .gutter { margin: 0; padding: 12px 8px 12px 10px; color: #5C6B80; text-align: right; font-family: Consolas, "Courier New", monospace; font-size: 0.95rem; line-height: 1.55; user-select: none; overflow: hidden; min-width: 2.6em; background: #121A26; }
+.editor .gutter .err { color: #fff; background: var(--red); border-radius: 4px; padding: 0 4px; font-weight: 700; }
+.editor textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: none; background: transparent; color: #E6EDF3; caret-color: var(--marker); font-family: Consolas, "Courier New", monospace; font-size: 0.95rem; line-height: 1.55; padding: 12px; white-space: pre; overflow: auto; tab-size: 2; }
+.editor:focus-within { box-shadow: 0 0 0 3px var(--volt); }
+.task-msg { margin: 12px 0; min-height: 1.5em; padding: 0; }
+.task-msg.bad { background: #FBE6E6; border-left: 6px solid var(--red); padding: 10px 14px; border-radius: 0 10px 10px 0; }
+.task-msg.good { background: var(--farad-bg); border-left: 6px solid var(--farad); padding: 10px 14px; border-radius: 0 10px 10px 0; }
+.taskbox .player-mon pre { min-height: 110px; max-height: 240px; overflow: auto; }
+.taskbox .sendrow { display: flex; gap: 8px; padding: 8px 10px; border-top: 1.5px solid #D3DFEC; background: #F7F8FA; flex-wrap: wrap; }
+.taskbox .sendrow input { flex: 1 1 140px; min-width: 0; font: inherit; padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; }
+.lesson-card.done { border-color: var(--farad); }
+.lesson-card .done-tag { display: inline-block; margin-left: 6px; font-size: 0.8rem; font-weight: 700; color: #fff; background: var(--farad); border-radius: 8px; padding: 0 8px; }
+
+.want { margin: 6px 0 10px; background: #fff; border: 1.5px dashed var(--ink); border-radius: 10px; padding: 8px 12px; font-family: Consolas, "Courier New", monospace; font-size: 0.98rem; white-space: pre; overflow-x: auto; }

@@ -343,3 +343,17 @@
 
   fromHash(!!location.hash);
 })();
+
+/* ---------- lesson done ticks (set by a passed test project in tasks.js) ---------- */
+(function () {
+  "use strict";
+  document.querySelectorAll("a.lesson-card[href]").forEach(function (a) {
+    var file = a.getAttribute("href").split("/").pop().split("#")[0], done = null;
+    try { done = localStorage.getItem("arduino-module:lesson-done:" + file); } catch (e) { done = null; }
+    if (done === "done") {
+      a.classList.add("done");
+      var b = a.querySelector("b");
+      if (b) b.insertAdjacentHTML("afterend", '<span class="done-tag">✓ Done</span>');
+    }
+  });
+})();

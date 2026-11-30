@@ -69,6 +69,7 @@
       <li><a href="#project">3. Project: name card</a></li>
       <li><a href="#bugs">4. Bug hunt</a></li>
       <li><a href="#baud">5. Speed must match</a></li>
+      <li><a href="#test">Test project</a></li>
       <li><a href="#help">If it does not work</a></li>
       <li><a href="#practice">Practice</a></li>
     </ul>
@@ -123,6 +124,7 @@
       </script>
     </div>
     <div class="note"><strong>Curly brackets { }</strong>Everything between <code>{</code> and <code>}</code> belongs to that function. Every <code>{</code> needs a matching <code>}</code>.</div>
+    <div id="turn-flow"></div>
   </section>
 
   <section class="part" id="print">
@@ -150,6 +152,7 @@
       </script>
     </div>
     <div class="note"><strong>Remember</strong><p><code>"in quotes"</code> = text, printed exactly. <code>no quotes</code> = numbers or maths, the board works it out.</p></div>
+    <div id="turn-print"></div>
   </section>
 
   <section class="part" id="project">
@@ -198,6 +201,7 @@ void loop() {
     <div class="note"><strong>Missed it?</strong>The card is printed only once, in <code>setup()</code>. On a real board press the <b>RESET</b> button to print it again. In Tinkercad, stop and start the simulation.</div>
     <h3>Challenge</h3>
     <p>Move all the <code>Serial.println</code> lines of the card from <code>setup()</code> into <code>loop()</code> (keep <code>Serial.begin</code> in setup). Add <code>delay(2000);</code> at the end of loop. What happens now?</p>
+    <div id="turn-card"></div>
   </section>
 
   <section class="part" id="bugs">
@@ -223,6 +227,7 @@ void loop() {
         </tbody>
       </table>
     </div>
+    <div id="turn-bugs"></div>
   </section>
 
   <section class="part" id="baud">
@@ -242,6 +247,14 @@ void loop() {
       </div>
     </div>
     <p>In Arduino IDE 2 the speed drop-down is on the right side of the Serial Monitor. Tinkercad always matches the speed for you.</p>
+    <div id="turn-baud"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: my name card</h2>
+    <p class="lead">Show what you learned. Build it in Tinkercad or on your board first, then paste your code here and click <b>Check my code</b>. When every line has a ✓, the lesson is done.</p>
+    <div id="test-project"></div>
   </section>
 
   <section class="part" id="help">
@@ -292,6 +305,102 @@ void loop() {
   <footer>Arduino · Part 1 · Lesson 1.1</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  function lines(r) { return r.lines.map(function (l) { return l.trim(); }); }
+
+  TaskKit.mount(document.getElementById("turn-flow"), {
+    id: "arduino-1-1-turn-flow", kind: "turn",
+    title: "Wake up, then beep",
+    html: "<p>Make the board print <code>I am awake!</code> <b>one time</b> at the start. Then it prints <code>Beep</code> again and again, with a 1-second wait after each Beep.</p>",
+    starter: "void setup() {\n  Serial.begin(9600);\n  // print \"I am awake!\" here\n\n}\n\nvoid loop() {\n  // print \"Beep\" here, then wait 1 second\n\n}\n",
+    run: { loops: 4 },
+    hints: ["Things that happen once go in setup(). Things that repeat go in loop().", "Use Serial.println(\"Beep\"); and then delay(1000); inside loop()."],
+    checks: [
+      { label: "The first line is <code>I am awake!</code>", test: function (r) { return lines(r)[0] === "I am awake!" || (r.lines.length ? "Your first line is: " + r.lines[0] : "Nothing was printed."); } },
+      { label: "<code>I am awake!</code> is printed only once", test: function (r) { var n = h.count("I am awake!")(r); return n === 1 || (n > 1 ? "It is printed " + n + " times. Is it inside loop()?" : false); } },
+      { label: "<code>Beep</code> is printed again and again", test: function (r) { return h.count("Beep")(r) >= 3 || "Beep must be inside loop()."; } },
+      { label: "Waits 1 second after each Beep: <code>delay(1000);</code>", test: h.codeHas(/delay\s*\(\s*1000\s*\)/) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-print"), {
+    id: "arduino-1-1-turn-print", kind: "turn",
+    title: "Three colours on one line",
+    html: "<p>Make the Serial Monitor show exactly this:</p><pre class=\"want\">Red Green Blue\nYellow\n8</pre><p>Use <code>print</code> for Red and Green. The <b>8</b> must be calculated by the board from <code>5 + 3</code>.</p>",
+    starter: "void setup() {\n  Serial.begin(9600);\n  // your code here\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Serial.print(\"Red \"); keeps the cursor on the same line. Do not forget the space after Red.", "Blue needs println, so Yellow starts on a new line.", "For the 8, write Serial.println(5 + 3); with no quotes."],
+    checks: [
+      { label: "The output is exactly the 3 lines above", test: function (r) { return h.outIs("Red Green Blue\nYellow\n8")(r) || "Check spaces, capital letters and new lines."; } },
+      { label: "Uses <code>Serial.print</code> at least 2 times", test: h.uses("Serial.print", 2) },
+      { label: "The board calculates <code>5 + 3</code> (no quotes)", test: h.codeHas(/5\s*\+\s*3/) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-card"), {
+    id: "arduino-1-1-turn-card", kind: "turn",
+    title: "A name card that repeats",
+    html: "<p>Change the name card so it is printed <b>again every 2 seconds</b>. Keep <code>Serial.begin(9600);</code> in setup().</p>",
+    starter: "void setup() {\n  Serial.begin(9600);\n  Serial.println(\"==========\");\n  Serial.println(\"  Name: Sara\");\n  Serial.println(\"==========\");\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 3 },
+    hints: ["Move the three println lines from setup() into loop().", "Add delay(2000); at the end of loop()."],
+    checks: [
+      { label: "The card is printed more than once", test: function (r) { return h.count("Name:")(r) >= 2 || "The card lines must be in loop()."; } },
+      { label: "Waits 2 seconds: <code>delay(2000);</code>", test: h.codeHas(/delay\s*\(\s*2000\s*\)/) },
+      { label: "Prints a line with <code>Name:</code>", test: h.has("Name:") }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-bugs"), {
+    id: "arduino-1-1-turn-bugs", kind: "turn",
+    title: "Fix the robot",
+    html: "<p>This code has <b>3 bugs</b>. Click <b>Check</b> to see the first error and its line number. Fix it, check again, and repeat. When it works, the Serial Monitor shows:</p><pre class=\"want\">Hello, I am a robot\nBeep boop\nReady!</pre>",
+    starter: "void setup() {\n  Serial.begin(9600)\n  Serial.println(\"Hello, I am a robot\");\n  serial.println(\"Beep boop\");\n  Serial.println(\"Ready!);\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Read the red message: it gives the line number.", "Look for a missing ;, a small s that should be a capital S, and a missing \"."],
+    checks: [
+      { label: "No errors", test: function () { return true; } },
+      { label: "Prints the 3 lines exactly", test: h.outIs("Hello, I am a robot\nBeep boop\nReady!") }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-baud"), {
+    id: "arduino-1-1-turn-baud", kind: "turn",
+    title: "Go faster",
+    html: "<p>Start the Serial connection at speed <b>115200</b> and print <code>Fast!</code>. (In Arduino IDE you must then set the Serial Monitor to 115200 baud too. The checker always matches the speed.)</p>",
+    starter: "void setup() {\n  Serial.begin(9600);\n  Serial.println(\"Slow\");\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Change the number inside Serial.begin( ).", "Change the text \"Slow\" to \"Fast!\"."],
+    checks: [
+      { label: "Uses <code>Serial.begin(115200);</code>", test: h.codeHas(/Serial\.begin\s*\(\s*115200\s*\)/) },
+      { label: "Prints <code>Fast!</code>", test: function (r) { return lines(r).indexOf("Fast!") >= 0; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-1-1-test", kind: "project",
+    title: "My name card",
+    html: "<p>Write a name card about you, from an empty sketch. Use what you learned in all parts of this lesson. Try it in Tinkercad or on your board, then check it here.</p>",
+    starter: "// My name card\nvoid setup() {\n\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 3 },
+    hints: ["Start with Serial.begin(9600); in setup().", "A border line: Serial.println(\"==========\");", "For the number line: Serial.print(\"Favourite number: \"); then Serial.println(7);", "Everything goes in setup(), so it is printed only once."],
+    checks: [
+      { label: "Prints at least 5 lines", test: function (r) { return r.lines.length >= 5 || "You have " + r.lines.length + " lines."; } },
+      { label: "The first and the last line are borders of at least 10 <code>=</code> signs", test: function (r) { var l = lines(r); return l.length > 1 && /^={10,}$/.test(l[0]) && /^={10,}$/.test(l[l.length - 1]); } },
+      { label: "One line starts with <code>Name:</code>", test: function (r) { return lines(r).some(function (l) { return /^Name:\s*\S/.test(l); }); } },
+      { label: "Uses both <code>Serial.print</code> and <code>Serial.println</code>", test: function (r) { return h.uses("Serial.print")(r) && h.uses("Serial.println")(r); } },
+      { label: "Prints a number without quotes, like <code>Serial.println(7);</code>", test: h.codeHas(/Serial\.print(?:ln)?\s*\(\s*[-(]?\s*\d/) },
+      { label: "Has a comment (<code>//</code>)", test: h.comment() },
+      { label: "The card is printed only once", test: function (r) { var n = h.count("Name:")(r); return n <= 1 || "It is printed " + n + " times. Put it in setup()."; } }
+    ]
+  });
+})();
+</script>
 <script>
 (function () {
   "use strict";

@@ -5,6 +5,10 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- **Code tasks with automatic checking.** `assets/arduino-sim.js` runs Arduino code in the browser (the part of the language the course teaches, with beginner error messages);
+  `assets/tasks.js` adds task boxes with an editor, Run, Check (✓/✗ per requirement) and hints.
+- Lesson 1.1 (sample): a "Your turn" task at the end of every part and a Test project; passing it marks the lesson done (tick on the Arduino course page).
+- `tools/sim-test.js`: quick tests of the simulator with sample sketches and typical mistakes.
 - **Arduino Part 1 "Code basics"**, six lessons, all with Serial Monitor output and no wiring:
   1.1 Talk to your computer (name card, bug hunt, baud rate demo) · 1.2 Variables and maths (code calculator, seconds counter, age in days)
   · 1.3 Making decisions (temperature slider, weather advice, even/odd blinker) · 1.4 Loops (loop builder, times table, rocket countdown)

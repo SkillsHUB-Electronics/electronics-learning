@@ -1,0 +1,198 @@
+/* Code tasks with automatic checking ("Your turn" and "Test project").
+   Needs assets/arduino-sim.js. A page mounts a task with:
+
+     TaskKit.mount(document.getElementById("t1"), {
+       id: "arduino-1-1-turn-print",      // unique, used to save progress
+       kind: "turn" | "project",          // project = the test project that completes the lesson
+       title: "...", html: "<p>task text</p>",
+       starter: "void setup() {\n}\n\nvoid loop() {\n}\n",
+       run: { loops: 3, inputs: ["50\n"] },   // how the checker runs the code (virtual time, fast)
+       input: true,                       // show a Send box for typing while the code runs live
+       hints: ["...", "..."],
+       checks: [ { label: "Prints ...", test: function (r) { return true | false | "hint text"; } } ]
+     });
+
+   r (given to each test): out, lines (output lines), code, clean (no comments), nostr (no comments, no strings),
+   calls { "Serial.println": 2, ... }, funcs [names], ledEvents, ledOn (times the L light went on), warnings, loops.
+   TaskKit.h has helpers: outIs(text), has(text), count(text), uses(name, min), codeHas(regex), comment(). */
+(function () {
+  "use strict";
+  var S = window.ArduinoSim;
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function norm(s) { return s.replace(/\r/g, "").split("\n").map(function (l) { return l.replace(/\s+$/, ""); }).join("\n").replace(/\n+$/, ""); }
+  function page() { return location.pathname.split("/").pop() || "index.html"; }
+
+  var h = {
+    outIs: function (txt) { return function (r) { return norm(r.out) === norm(txt); }; },
+    has: function (txt) { return function (r) { return r.out.indexOf(txt) >= 0; }; },
+    count: function (txt) { return function (r) { return r.out.split(txt).length - 1; }; },
+    uses: function (name, min) { return function (r) { return (r.calls[name] || 0) >= (min || 1); }; },
+    codeHas: function (re) { return function (r) { return re.test(r.nostr); }; },
+    comment: function () { return function (r) { return /\/\/|\/\*/.test(r.code.replace(/"(?:[^"\\\n]|\\.)*"/g, "")); }; }
+  };
+
+  function mount(el, def) {
+    var key = "arduino-module:task:" + def.id, codeKey = key + ":code";
+    var isProject = def.kind === "project";
+    el.classList.add("taskbox");
+    if (isProject) el.classList.add("project");
+    el.innerHTML =
+      '<div class="task-head"><span class="task-kind">' + (isProject ? "Test project" : "Your turn") + '</span>' +
+      '<h3></h3><span class="task-state" aria-live="polite"></span></div>' +
+      '<div class="task-text"></div>' +
+      '<div class="task-req"><b>Your code must:</b><ul></ul></div>' +
+      '<div class="editor"><pre class="gutter" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code"></textarea></div>' +
+      '<div class="lab-row">' +
+      '<button type="button" class="btn go t-run">▶ Run</button>' +
+      '<button type="button" class="btn primary t-check">✓ Check my code</button>' +
+      '<button type="button" class="btn t-hint">💡 Hint</button>' +
+      '<button type="button" class="btn t-reset">⟲ Start again</button></div>' +
+      '<div class="task-msg" aria-live="polite"></div>' +
+      '<div class="player-mon"><div class="bar"><span>Serial Monitor</span><span class="player-led" title="L light">L</span></div>' +
+      '<pre class="t-out"></pre>' +
+      (def.input ? '<form class="sendrow"><input class="t-in" autocomplete="off" placeholder="Type here while it runs" aria-label="Type to the board"><button class="btn" type="submit">Send</button></form>' : "") +
+      "</div>";
+    el.querySelector("h3").textContent = def.title;
+    el.querySelector(".task-text").innerHTML = def.html || "";
+    var ul = el.querySelector(".task-req ul");
+    def.checks.forEach(function (c) {
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="mark">○</span><span class="lbl"></span><span class="why"></span>';
+      li.querySelector(".lbl").innerHTML = c.label;
+      ul.appendChild(li);
+    });
+    var ta = el.querySelector("textarea"), gut = el.querySelector(".gutter"), out = el.querySelector(".t-out"),
+        msg = el.querySelector(".task-msg"), led = el.querySelector(".player-led"), state = el.querySelector(".task-state"),
+        runBtn = el.querySelector(".t-run"), live = null, hintN = 0;
+    ta.value = store(codeKey) || def.starter || "";
+    function gutter(errLine) {
+      var n = ta.value.split("\n").length, s = "";
+      for (var i = 1; i <= n; i++) s += (i === errLine ? '<b class="err">' + i + "</b>" : i) + "\n";
+      gut.innerHTML = s;
+      gut.scrollTop = ta.scrollTop;
+    }
+    function fit() { ta.rows = Math.min(Math.max(ta.value.split("\n").length + 1, 6), 28); }
+    function showDone(done) {
+      state.textContent = done ? "✓ Done" : "";
+      el.classList.toggle("done", !!done);
+    }
+    showDone(store(key) === "done");
+    gutter(); fit();
+    ta.addEventListener("input", function () { store(codeKey, ta.value); gutter(); fit(); });
+    ta.addEventListener("scroll", function () { gut.scrollTop = ta.scrollTop; });
+    ta.addEventListener("keydown", function (e) {
+      if (e.key === "Tab" && !e.shiftKey) {
+        e.preventDefault();
+        ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end");
+        ta.dispatchEvent(new Event("input"));
+      } else if (e.key === "Enter") {
+        var before = ta.value.slice(0, ta.selectionStart), ind = /(^|\n)([ \t]*)[^\n]*$/.exec(before)[2];
+        if (/\{\s*$/.test(before)) ind += "  ";
+        e.preventDefault();
+        ta.setRangeText("\n" + ind, ta.selectionStart, ta.selectionEnd, "end");
+        ta.dispatchEvent(new Event("input"));
+      }
+    });
+    function stopLive() {
+      if (live) { live.stop(); live = null; }
+      runBtn.textContent = "▶ Run"; runBtn.className = "btn go t-run";
+    }
+    function showError(err) {
+      gutter(err.line);
+      msg.className = "task-msg bad";
+      msg.innerHTML = "<b>" + (err.line ? "Line " + err.line + ": " : "") + "</b>" + esc(err.msg);
+    }
+    function marks(results) {
+      ul.querySelectorAll("li").forEach(function (li, i) {
+        var r = results ? results[i] : null;
+        li.className = r === null ? "" : r === true ? "ok" : "no";
+        li.querySelector(".mark").textContent = r === null ? "○" : r === true ? "✓" : "✗";
+        li.querySelector(".why").textContent = typeof r === "string" ? " " + r : "";
+      });
+    }
+    runBtn.addEventListener("click", function () {
+      if (live) { stopLive(); msg.className = "task-msg"; msg.textContent = "Stopped."; return; }
+      var c = S.compile(ta.value);
+      out.textContent = ""; led.classList.remove("on"); marks(null);
+      if (!c.ok) { showError(c.error); return; }
+      gutter();
+      msg.className = "task-msg"; msg.textContent = "Running… press Stop to end." + (def.input ? " Type in the box below the Serial Monitor." : "");
+      runBtn.textContent = "■ Stop"; runBtn.className = "btn stop t-run";
+      live = S.runLive(c.prog, {
+        onOut: function (s) { out.textContent += s; if (out.textContent.length > 20000) out.textContent = out.textContent.slice(-15000); out.scrollTop = out.scrollHeight; },
+        onLed: function (on) { led.classList.toggle("on", on); },
+        onNote: function (n) { out.textContent += "[" + n + "]\n"; },
+        onEnd: function (err, why) {
+          live = null; runBtn.textContent = "▶ Run"; runBtn.className = "btn go t-run";
+          if (err) showError(err);
+          else if (why === "time") { msg.className = "task-msg"; msg.textContent = "Stopped after 2 minutes."; }
+        }
+      });
+    });
+    var form = el.querySelector(".sendrow");
+    if (form) form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var inp = el.querySelector(".t-in");
+      if (live && inp.value !== "") { live.send(inp.value + "\n"); out.textContent += "> " + inp.value + "\n"; }
+      else if (!live) { msg.className = "task-msg"; msg.textContent = "Press ▶ Run first, then type."; }
+      inp.value = ""; inp.focus();
+    });
+    el.querySelector(".t-check").addEventListener("click", function () {
+      stopLive();
+      var c = S.compile(ta.value);
+      out.textContent = ""; led.classList.remove("on");
+      if (!c.ok) { showError(c.error); marks(def.checks.map(function () { return false; })); return; }
+      gutter();
+      var run = def.run || {};
+      var res = S.runFast(c.prog, { loops: run.loops || 3, inputs: run.inputs, inputAtStart: run.inputAtStart, maxMs: run.maxMs });
+      out.textContent = res.out;
+      if (res.warnings.indexOf("serial") >= 0) out.textContent += "[Nothing is shown: Serial.begin(9600); is missing in setup().]\n";
+      var last = res.ledEvents.filter(function (e) { return e.pin === 13; }).pop();
+      led.classList.toggle("on", !!(last && last.v));
+      if (res.error) { showError(res.error); marks(def.checks.map(function () { return false; })); return; }
+      var lines = norm(res.out).split("\n");
+      var r = {
+        out: res.out, lines: res.out ? lines : [], code: ta.value, clean: S.stripComments(ta.value), nostr: S.stripStrings(ta.value),
+        calls: c.prog.calls, funcs: Object.keys(c.prog.funcs), ledEvents: res.ledEvents,
+        ledOn: res.ledEvents.filter(function (e) { return e.pin === 13 && e.v; }).length,
+        warnings: res.warnings, loops: res.loops, stuck: res.stuck
+      };
+      var results = def.checks.map(function (ch) {
+        try { var v = ch.test(r); return v === true ? true : (typeof v === "string" ? v : false); } catch (e) { return false; }
+      });
+      marks(results);
+      var ok = results.every(function (x) { return x === true; });
+      if (res.stuck) {
+        msg.className = "task-msg bad";
+        msg.innerHTML = "<b>Your code never finishes.</b> Is there an endless loop (a while or for that never stops)?";
+      } else if (ok) {
+        msg.className = "task-msg good";
+        msg.innerHTML = isProject ? "<b>🎉 Test project passed!</b> This lesson is marked as done. Great work!" : "<b>✓ Well done!</b> Everything is correct. Try it in Tinkercad or on your board too.";
+        store(key, "done");
+        if (isProject) store("arduino-module:lesson-done:" + page(), "done");
+        showDone(true);
+      } else {
+        var n = results.filter(function (x) { return x !== true; }).length;
+        msg.className = "task-msg bad";
+        msg.innerHTML = "<b>Not yet: " + n + " thing" + (n > 1 ? "s" : "") + " to fix.</b> Look at the ✗ marks above. Compare your output with what the task asks.";
+      }
+    });
+    el.querySelector(".t-hint").addEventListener("click", function () {
+      var hs = def.hints || [];
+      msg.className = "task-msg";
+      msg.innerHTML = hs.length ? "<b>Hint " + (hintN % hs.length + 1) + " of " + hs.length + ":</b> " + hs[hintN % hs.length] : "No hints for this task.";
+      hintN++;
+    });
+    el.querySelector(".t-reset").addEventListener("click", function () {
+      if (ta.value !== (def.starter || "") && !window.confirm("Start again? Your code in this box will be replaced by the starting code.")) return;
+      stopLive();
+      ta.value = def.starter || ""; store(codeKey, ta.value);
+      out.textContent = ""; msg.className = "task-msg"; msg.textContent = ""; marks(null); gutter(); fit();
+    });
+  }
+
+  window.TaskKit = { mount: mount, h: h };
+})();
