@@ -33,7 +33,7 @@
     "arduino/2-3-dimming-with-pwm.html",
     "arduino/2-4-push-button.html",
     "arduino/2-5-switch-bouncing.html",
-    "arduino/3-1-turn-a-knob.html"
+    "arduino/3-1-turn-a-knob.html", "arduino/3-2-light-sensor.html", "arduino/3-3-temperature-sensor.html", "arduino/3-4-make-readings-useful.html"
   ];
   const WIDTHS = [900, 375];
   const root = location.origin + "/";

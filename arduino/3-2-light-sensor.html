@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Light Sensor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ldr-lab { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; align-items: center; }
+  .ldr-lab input[type=range] { width: 100%; accent-color: var(--marker); }
+  .lv { font-family: Consolas, monospace; font-size: 1.05rem; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .lv b { color: var(--volt); }
+  .bar { height: 14px; background: #E9EDF2; border-radius: 7px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: var(--volt); width: 0; }
+  @media (max-width: 760px) { .ldr-lab { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span><a href="../index.html">&larr; All courses</a> <span class="crumb">/</span> <a href="index.html">Arduino</a></span>
+    <span class="crumb">Arduino · Part 3</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="part-num">Lesson 3.2</span>
+      <h1>Light sensor</h1>
+      <p>A <mark>light sensor (LDR)</mark> changes its resistance with light. Together with a fixed resistor it makes a voltage that the board can read. You build a night light that switches on by itself when it gets dark.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg">
+        <rect width="440" height="230" fill="#fff"/>
+        <rect x="20" y="30" width="100" height="180" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="70" y="96" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="114" y="54">5V</text><text x="114" y="124">A0</text><text x="114" y="199">GND</text></g>
+        <g stroke="#1B2A41" stroke-width="3" fill="none"><path d="M120 50 H300 V64"/><path d="M300 104 V140"/><path d="M300 180 V195 H120"/><path d="M120 120 H300"/></g>
+        <circle cx="300" cy="120" r="4" fill="#1B2A41"/>
+        <rect x="288" y="64" width="24" height="40" fill="#FFF4C2" stroke="#1B2A41" stroke-width="3"/>
+        <g stroke="#D9621E" stroke-width="2.5" fill="#D9621E"><path d="M256 62 l18 10" fill="none"/><path d="M280 76 L270 76 L274 69 Z" stroke="none"/><path d="M256 78 l18 10" fill="none"/><path d="M280 92 L270 92 L274 85 Z" stroke="none"/></g>
+        <rect x="288" y="140" width="24" height="40" fill="#fff" stroke="#1B2A41" stroke-width="3"/>
+        <text x="322" y="84" font-size="12" font-weight="700" fill="#1B2A41">LDR</text><text x="322" y="100" font-size="11" fill="#4A5A72">light sensor</text>
+        <text x="322" y="160" font-size="12" font-weight="700" fill="#1B2A41">R1</text><text x="322" y="176" font-size="11" fill="#4A5A72">10 kΩ</text>
+        <text x="210" y="112" font-size="10" fill="#7A4BC2" text-anchor="middle">middle point → A0</text>
+      </svg>
+    </div>
+  </header>
+
+  <nav aria-label="Lesson parts">
+    <ul class="toc">
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#ldr">1. How it works</a></li>
+      <li><a href="#dark">2. Dark or bright?</a></li>
+      <li><a href="#night">3. Night light</a></li>
+      <li><a href="#tinkercad">4. In Tinkercad</a></li>
+      <li><a href="#test">Test project</a></li>
+      <li><a href="#help">If it does not work</a></li>
+      <li><a href="#practice">Practice</a></li>
+    </ul>
+  </nav>
+
+  <section class="part" id="start">
+    <span class="part-num">Start here</span>
+    <h2>What you need</h2>
+    <div class="need">
+      <div><b>1 light sensor (LDR)</b><span>Also called photoresistor. A small disc with a wavy line.</span></div>
+      <div><b>1 resistor, 10 kΩ</b><span>Colour bands: brown, black, orange.</span></div>
+      <div><b>LED + 220 Ω on pin 9</b><span>From <a href="2-1-first-led-circuit.html">Lesson 2.1</a> (Part 3).</span></div>
+    </div>
+    <h3>Word bank</h3>
+    <ul class="words">
+      <li><strong>LDR</strong> – Light Dependent Resistor: more light = less resistance</li>
+      <li><strong>Voltage divider</strong> – two resistors in a line; the point between them has a voltage in between 0 V and 5 V</li>
+      <li><strong>Threshold</strong> – a border value, for example "below 300 is dark"</li>
+      <li><strong>Calibrate</strong> – measure your own room first, then choose the threshold</li>
+    </ul>
+  </section>
+
+  <section class="part" id="ldr">
+    <span class="part-num">Part 1</span>
+    <h2>How the light sensor works</h2>
+    <p class="lead">The board cannot measure resistance, only voltage. So the LDR and a 10 kΩ resistor make a <mark>voltage divider</mark>: more light → less LDR resistance → <mark>higher voltage on A0</mark> → bigger number.</p>
+    <div class="lab">
+      <h3>Try it: change the light</h3>
+      <div class="ldr-lab">
+        <svg class="diagram" viewBox="0 0 220 200" role="img" aria-label="Sun and light sensor">
+          <rect width="220" height="200" fill="#fff" id="ldrSky"/>
+          <circle id="ldrSun" cx="60" cy="56" r="26" fill="#F2C230"/>
+          <circle cx="140" cy="130" r="30" fill="#F2D3A0" stroke="#8C6D3A" stroke-width="3"/>
+          <path d="M120 116 h40 M120 126 h40 M120 136 h40 M120 146 h40" stroke="#C0392B" stroke-width="3"/>
+          <text x="140" y="186" font-size="12" font-weight="700" fill="#1B2A41" text-anchor="middle">LDR</text>
+        </svg>
+        <div>
+          <label for="lSel"><b>Light in the room:</b></label>
+          <input type="range" id="lSel" min="0" max="100" value="60">
+          <div class="lv" id="lOut" aria-live="polite"></div>
+          <div class="bar" aria-hidden="true"><i id="lBar"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>1. Schematic</h3>
+    <figure style="max-width:560px">
+      <svg viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic: 5V to the light sensor LDR, LDR to the middle point, middle point to A0, 10 kilo-ohm resistor from the middle point to GND">
+        <rect width="440" height="230" fill="#fff"/>
+        <rect x="20" y="30" width="100" height="180" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="70" y="96" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="114" y="54">5V</text><text x="114" y="124">A0</text><text x="114" y="199">GND</text></g>
+        <g stroke="#1B2A41" stroke-width="3" fill="none"><path d="M120 50 H300 V64"/><path d="M300 104 V140"/><path d="M300 180 V195 H120"/><path d="M120 120 H300"/></g>
+        <circle cx="300" cy="120" r="4" fill="#1B2A41"/>
+        <rect x="288" y="64" width="24" height="40" fill="#FFF4C2" stroke="#1B2A41" stroke-width="3"/>
+        <g stroke="#D9621E" stroke-width="2.5" fill="#D9621E"><path d="M256 62 l18 10" fill="none"/><path d="M280 76 L270 76 L274 69 Z" stroke="none"/><path d="M256 78 l18 10" fill="none"/><path d="M280 92 L270 92 L274 85 Z" stroke="none"/></g>
+        <rect x="288" y="140" width="24" height="40" fill="#fff" stroke="#1B2A41" stroke-width="3"/>
+        <text x="322" y="84" font-size="12" font-weight="700" fill="#1B2A41">LDR</text><text x="322" y="100" font-size="11" fill="#4A5A72">light sensor</text>
+        <text x="322" y="160" font-size="12" font-weight="700" fill="#1B2A41">R1</text><text x="322" y="176" font-size="11" fill="#4A5A72">10 kΩ</text>
+        <text x="210" y="112" font-size="10" fill="#7A4BC2" text-anchor="middle">middle point → A0</text>
+      </svg>
+      <figcaption>Schematic. The arrows pointing <b>in</b> show light falling on the sensor.</figcaption>
+    </figure>
+    <h3>2. Wiring on the breadboard</h3>
+    <figure class="wide">
+      <svg id="wiring32" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring: LDR from 3i to 5i, 10 kilo-ohm resistor from 5h to 9h; 3j to the plus rail, 9j to the minus rail; A0 to 5j; board GND to the minus rail; board 5V to the plus rail"></svg>
+      <figcaption>Wiring diagram, like in Tinkercad. Column 5 is the middle point: LDR, resistor and the A0 wire all meet there. On a phone, swipe sideways.</figcaption>
+    </figure>
+    <h3>3. Pin map</h3>
+    <figure class="wide">
+      <svg id="pins32" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pin map: 5V, GND and A0"></svg>
+      <figcaption>Pin map: 5V, GND and A0 on the bottom row of the board. On a phone, swipe sideways.</figcaption>
+    </figure>
+    <div class="scroll"><table><thead><tr><th>Wire</th><th>Colour</th><th>From</th><th>To</th></tr></thead><tbody>
+      <tr><td>1</td><td>red</td><td>column 3, row j (LDR leg)</td><td>bottom + rail</td></tr>
+      <tr><td>2</td><td>black</td><td>column 9, row j (10 kΩ leg)</td><td>bottom − rail</td></tr>
+      <tr><td>3</td><td>purple</td><td>board A0</td><td>column 5, row j (middle point)</td></tr>
+      <tr><td>4</td><td>black</td><td>board GND</td><td>bottom − rail</td></tr>
+      <tr><td>5</td><td>red</td><td>board 5V</td><td>bottom + rail</td></tr>
+    </tbody></table></div>
+    <div id="turn-ldr"></div>
+  </section>
+
+  <section class="part" id="dark">
+    <span class="part-num">Part 2</span>
+    <h2>Dark or bright?</h2>
+    <p class="lead">Every room is different, so first <mark>calibrate</mark>: print the readings, cover the sensor with your hand, and note the numbers. Then choose a <mark>threshold</mark> between "dark" and "bright".</p>
+<pre data-hl>
+// Lesson 3.2 - dark or bright
+const int threshold = 300;      // choose this for your room
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int light = analogRead(A0);
+  Serial.print(light);
+  if (light < threshold) {
+    Serial.println("  dark");
+  } else {
+    Serial.println("  bright");
+  }
+  delay(500);
+}
+</pre>
+    <div id="turn-dark"></div>
+  </section>
+
+  <section class="part" id="night">
+    <span class="part-num">Part 3</span>
+    <h2>Night light</h2>
+    <p class="lead">Add the LED on pin 9 (top half of the breadboard). When it is dark, <mark>the LED goes on by itself</mark>.</p>
+    <figure class="wide">
+      <svg id="wiring32b" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring: the light sensor circuit in the bottom half, plus pin 9 to 12a, resistor 12c to 16c, LED 16e and 17e, black wire 17a to the top minus rail, GND to the top minus rail"></svg>
+      <figcaption>Wiring: light sensor (bottom half) + LED on pin 9 (top half). On a phone, swipe sideways.</figcaption>
+    </figure>
+<pre data-hl>
+// Lesson 3.2 - night light
+const int ledPin = 9;
+const int threshold = 300;
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  int light = analogRead(A0);
+  if (light < threshold) {
+    digitalWrite(ledPin, HIGH);   // dark: light on
+  } else {
+    digitalWrite(ledPin, LOW);    // bright: light off
+  }
+}
+</pre>
+    <div id="turn-night"></div>
+  </section>
+
+  <section class="part" id="tinkercad">
+    <span class="part-num">Part 4</span>
+    <h2>In Tinkercad</h2>
+    <ol class="steps">
+      <li>Add a <b>Photoresistor</b> and a <b>Resistor</b> (set it to 10 kΩ) to the breadboard, like the wiring diagram.</li>
+      <li>Wire 5V and GND to the bottom rails, and the middle point to <b>A0</b>.</li>
+      <li>Start the simulation and <b>click the photoresistor</b>: a slider appears. Move it to change the light.</li>
+      <li>Watch the numbers in the Serial Monitor (or its graph).</li>
+    </ol>
+    <div id="turn-tinker"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: smart night light</h2>
+    <p class="lead">A better night light: the darker the room, the brighter the LED. Use the circuit from Part 3 (light sensor on A0, LED on pin 9).</p>
+    <div id="test-project"></div>
+  </section>
+
+  <section class="part" id="help">
+    <span class="part-num">If it does not work</span>
+    <h2>Checklist</h2>
+    <p class="lead">Go down the list. Tick each thing you checked. <span class="check-progress" data-for="arduino-3-2"></span></p>
+    <ul class="checklist" data-key="arduino-3-2">
+      <li><label><input type="checkbox"><span><span class="q">The reading does not change.</span><span class="fix">Check that A0, the LDR and the 10 kΩ resistor all meet in the same column (the middle point).</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">More light makes the number smaller.</span><span class="fix">The LDR and the resistor are swapped. That works too: just turn your if around.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The night light flickers at dusk.</span><span class="fix">The reading is very close to the threshold and jumps across it. Lesson 3.4 shows the fix (hysteresis).</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The LED never goes on.</span><span class="fix">Calibrate: print the readings with your hand over the sensor and choose a threshold between dark and bright.</span></span></label></li>
+      <li><label><input type="checkbox"><span><span class="q">The night light turns itself off.</span><span class="fix">The LED shines on the sensor! Point it away, or put the sensor further from the LED.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="part" id="practice">
+    <span class="part-num">Practice</span>
+    <h2>Check yourself</h2>
+    <details><summary>1. What happens to the LDR's resistance when it gets brighter?</summary><div class="answer">It gets smaller.</div></details>
+    <details><summary>2. Why do we need the 10 kΩ resistor?</summary><div class="answer">To make a voltage divider. The board can only measure voltage, not resistance.</div></details>
+    <details><summary>3. What is a threshold?</summary><div class="answer">A border value. For example: readings below 300 mean "dark".</div></details>
+    <details><summary>4. Why should you calibrate before choosing the threshold?</summary><div class="answer">Every room, sensor and resistor is a bit different, so the numbers are different.</div></details>
+    <h3>Cheat sheet</h3>
+    <div class="scroll">
+      <table class="cheat"><tbody>
+        <tr><td>Circuit</td><td>5V → LDR → middle point → 10 kΩ → GND; middle point → A0</td></tr>
+        <tr><td>More light</td><td>bigger reading (with this wiring)</td></tr>
+        <tr><td>Threshold</td><td><code>if (light &lt; threshold) { dark }</code></td></tr>
+        <tr><td>Inverse map</td><td><code>map(light, 0, 1023, 255, 0)</code> – dark = bright LED</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Next and previous lessons">
+    <a href="3-1-turn-a-knob.html"><small>&larr; Previous lesson</small>3.1 Turn a knob</a>
+    <a class="next" href="3-3-temperature-sensor.html"><small>Next lesson &rarr;</small>3.3 Temperature sensor</a>
+  </nav>
+  <footer>Arduino · Part 3 · Lesson 3.2</footer>
+</div>
+<script src="../assets/common.js"></script>
+<script src="../assets/circuit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LDRP = [ { type: "ldr", from: "3i", to: "5i", label: "LDR" }, { type: "res", from: "5h", to: "9h", ohm: 10000, label: "R1" } ];
+  var LW = [ { from: "3j", to: "B+3", color: "#C62F2F", n: 1, badge: [370, 262] }, { from: "9j", to: "B-9", color: "#1B2A41", n: 2, badge: [468, 262] },
+             { from: "A0", to: "5j", color: "#7A4BC2", lane: 0, n: 3 }, { from: "GND2", to: "B-13", color: "#1B2A41", lane: 1, n: 4 }, { from: "5V", to: "B+25", color: "#C62F2F", lane: 2, n: 5 } ];
+  Circuit.wiring(document.getElementById("wiring32"), { uno: { x: 20, y: 60 }, bb: { x: 330, y: 50 }, parts: LDRP, wires: LW });
+  Circuit.pinmap(document.getElementById("pins32"), { y: 40, pins: [ { pin: "5V", text: "+ rail → LDR", color: "#C62F2F" }, { pin: "GND2", text: "− rail → 10 kΩ", color: "#1B2A41" }, { pin: "A0", text: "middle point (column 5)", color: "#7A4BC2" } ] });
+  Circuit.wiring(document.getElementById("wiring32b"), { uno: { x: 20, y: 60 }, bb: { x: 330, y: 50 },
+    parts: LDRP.concat([ { type: "res", from: "12c", to: "16c", ohm: 220, label: "R2" }, { type: "led", anode: "16e", cathode: "17e", color: "#E2412E", label: "LED1", up: false } ]),
+    wires: LW.map(function (w) { return { from: w.from, to: w.to, color: w.color, lane: w.lane }; }).concat([ { from: "D9", to: "12a", color: "#D9621E", lane: 0 }, { from: "17a", to: "T-17", color: "#1B2A41" }, { from: "GND", to: "T-28", color: "#1B2A41", lane: 1 } ]) });
+
+  /* LDR lab: resistance from about 200 kΩ (dark) to 1 kΩ (bright) */
+  var sel = document.getElementById("lSel");
+  function upd() {
+    var p = +sel.value / 100, R = Math.round(200000 * Math.pow(1000 / 200000, p)), V = 5 * 10000 / (R + 10000), v = Math.round(V / 5 * 1023);
+    document.getElementById("ldrSun").setAttribute("opacity", (0.1 + 0.9 * p).toFixed(2));
+    document.getElementById("ldrSky").setAttribute("fill", "rgb(" + Math.round(30 + 225 * p) + "," + Math.round(42 + 213 * p) + "," + Math.round(65 + 190 * p) + ")");
+    document.getElementById("lOut").innerHTML = "LDR resistance: <b>" + (R >= 1000 ? (R / 1000).toFixed(R >= 10000 ? 0 : 1) + " kΩ" : R + " Ω") + "</b><br>Voltage on A0: <b>" + V.toFixed(2) + " V</b><br>analogRead(A0) → <b>" + v + "</b>";
+    document.getElementById("lBar").style.width = (v / 10.23).toFixed(1) + "%";
+  }
+  sel.addEventListener("input", upd); upd();
+})();
+</script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  var LIGHT = { type: "sensor", pin: 14, kind: "light", label: "light" };
+  var LED9 = { type: "led", pin: 9, color: "#E2412E", label: "night light" };
+  var DAY = [[0, 800], [600, 450], [1200, 200], [1800, 80]];   // evening: it gets darker
+
+  TaskKit.mount(document.getElementById("turn-ldr"), {
+    id: "arduino-3-2-turn-read", kind: "turn",
+    title: "Measure the light",
+    html: "<p>Print the light reading (A0) every 200 ms, as <code>Light: 800</code>. Press ▶ Run and move the light slider.</p>",
+    parts: [LIGHT], plotter: true,
+    example: "Light: 800\nLight: 800\nLight: 800\nLight: 450\n...\nLight: 80", exampleTitle: "Your output should look like this (the checker makes it darker step by step):",
+    starter: "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 12, analog: { A0: DAY }, untilMs: 2300 },
+    hints: ["int light = analogRead(A0);", "Serial.print(\"Light: \"); Serial.println(light); delay(200);"],
+    checks: [
+      { label: "Lines look like <code>Light: 800</code>", test: function (r) { return r.lines.length > 0 && r.lines.every(function (l) { return /^Light: \d+$/.test(l.trim()); }) || "Each line: Light: and the number."; } },
+      { label: "The numbers follow the light (800 → 80)", test: function (r) { var n = r.lines.map(function (l) { return +l.replace(/\D/g, ""); }); return n[0] === 800 && n.indexOf(200) > 0 && n[n.length - 1] === 80 || "Your numbers: " + n.slice(0, 12).join(", "); } },
+      { label: "One reading every 200 ms", test: function (r) { return r.lines.length >= 10 && r.lines.length <= 13 || "There are " + r.lines.length + " readings in 2.3 s."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-dark"), {
+    id: "arduino-3-2-turn-dark", kind: "turn",
+    title: "Three kinds of light",
+    html: "<p>Print one word every 500 ms: <code>dark</code> below 300, <code>dim</code> from 300 to 699, and <code>bright</code> from 700. Use <code>if / else if / else</code>.</p>",
+    parts: [LIGHT],
+    example: "bright\ndim\ndark", exampleTitle: "With readings 800, 450 and 200 the Serial Monitor shows:", exampleNote: "The checker also tries the borders: 299, 300, 699 and 700.",
+    starter: "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int light = analogRead(A0);\n\n  delay(500);\n}\n",
+    run: { loops: 6, analog: { A0: [[0, 800], [500, 450], [1000, 200], [1500, 299], [2000, 300], [2500, 699]] } },
+    hints: ["if (light < 300) { dark } else if (light < 700) { dim } else { bright }"],
+    checks: [
+      { label: "800 → bright, 450 → dim, 200 → dark", test: function (r) { return r.lines.slice(0, 3).map(function (l) { return l.trim(); }).join(",") === "bright,dim,dark" || "Your first words: " + r.lines.slice(0, 3).join(", "); } },
+      { label: "Borders: 299 → dark, 300 → dim, 699 → dim", test: function (r) { return r.lines.slice(3, 6).map(function (l) { return l.trim(); }).join(",") === "dark,dim,dim" || "At 299, 300, 699 you print: " + r.lines.slice(3, 6).join(", "); } },
+      { label: "700 → bright", test: function (r) { var rr = r.rerun(function (c) { return c; }, { analog: { A0: 700 }, loops: 1 }); return rr.lines[0] === "bright" || "At 700 you print: " + (rr.lines[0] || "nothing"); } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-night"), {
+    id: "arduino-3-2-turn-night", kind: "turn",
+    title: "Night light with messages",
+    html: "<p>Make the night light (LED on pin 9, on below 300) and print <code>Lights ON</code> or <code>Lights OFF</code> <b>only when it changes</b>.</p>",
+    parts: [LIGHT, LED9],
+    example: "Lights OFF\nLights ON\nLights OFF", exampleTitle: "When the checker makes it dark and then bright again, the Serial Monitor shows exactly this:",
+    starter: "const int ledPin = 9;\nconst int threshold = 300;\nbool isOn = false;\nbool first = true;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  int light = analogRead(A0);\n  bool dark = light < threshold;\n\n}\n",
+    run: { loops: 5, analog: { A0: [[0, 700], [600, 150], [1300, 650]] }, untilMs: 1800 },
+    hints: ["if (dark != isOn || first) { ... } — something changed.", "Inside: isOn = dark; first = false; digitalWrite(ledPin, isOn); then print Lights ON or Lights OFF."],
+    checks: [
+      { label: "Prints Lights OFF, Lights ON, Lights OFF", test: h.outIs("Lights OFF\nLights ON\nLights OFF") },
+      { label: "The LED is on only while it is dark", test: function (r) { return r.levelAt(9, 400) === 0 && r.levelAt(9, 1000) > 0 && r.levelAt(9, 1700) === 0 || "Check the LED: off at 700, on at 150, off at 650."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-tinker"), {
+    id: "arduino-3-2-turn-percent", kind: "turn",
+    title: "Light in percent",
+    html: "<p>Show the light as a percentage: 0 → <code>Light: 0 %</code>, 1023 → <code>Light: 100 %</code>. Use <code>map()</code>. Print every 500 ms.</p>",
+    parts: [LIGHT],
+    example: "Light: 0 %\nLight: 50 %\nLight: 100 %", exampleTitle: "With readings 0, 512 and 1023 the Serial Monitor shows:",
+    starter: "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n\n  delay(500);\n}\n",
+    run: { loops: 3, analog: { A0: [[0, 0], [400, 512], [900, 1023]] } },
+    hints: ["int percent = map(analogRead(A0), 0, 1023, 0, 100);", "Serial.print(\"Light: \"); Serial.print(percent); Serial.println(\" %\");"],
+    checks: [
+      { label: "Prints 0 %, 50 %, 100 %", test: h.outIs("Light: 0 %\nLight: 50 %\nLight: 100 %") },
+      { label: "Uses <code>map</code>", test: h.uses("map") }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-3-2-test", kind: "project",
+    title: "Smart night light",
+    html: "<p>The darker the room, the brighter the LED on pin 9: use <code>map(light, 0, 1023, 255, 0)</code> (look: 255 and 0 are swapped). But when it is <b>bright (700 or more)</b>, the LED is completely <b>off</b>. Print the light reading and the LED level every 500 ms, like <code>Light 200 LED 206</code>.</p>",
+    parts: [LIGHT, LED9], plotter: true,
+    example: "Light 800 LED 0\nLight 400 LED 156\nLight 100 LED 231", exampleTitle: "With readings 800, 400 and 100 the Serial Monitor shows exactly this:",
+    starter: "// Smart night light\nconst int ledPin = 9;\n\nvoid setup() {\n\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 3, analog: { A0: [[0, 800], [400, 400], [900, 100]] } },
+    hints: ["int light = analogRead(A0); int level = map(light, 0, 1023, 255, 0);", "if (light >= 700) { level = 0; }", "analogWrite(ledPin, level); then print and delay(500)."],
+    checks: [
+      { label: "Prints <code>Light 800 LED 0</code>, <code>Light 400 LED 156</code>, <code>Light 100 LED 231</code>", test: h.outIs("Light 800 LED 0\nLight 400 LED 156\nLight 100 LED 231") },
+      { label: "The LED brightness matches (0, 156, 231)", test: function (r) { return r.levelAt(9, 200) === 0 && r.levelAt(9, 700) === 156 && r.levelAt(9, r.time) === 231 || "Use analogWrite(ledPin, level);"; } },
+      { label: "Very bright (900) → LED off", test: function (r) { var rr = r.rerun(function (c) { return c; }, { analog: { A0: 900 }, loops: 1 }); return rr.levelAt(9, rr.time) === 0 || "At 900 the LED must be off."; } },
+      { label: "Pin 9 is an OUTPUT", test: function (r) { return r.modes[9] === 1 || "Add pinMode(ledPin, OUTPUT);"; } }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

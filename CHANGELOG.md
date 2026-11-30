@@ -5,6 +5,11 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- **Arduino Part 3 complete:** 3.2 Light sensor (LDR lab, voltage divider, dark/dim/bright, smart night light test project),
+  3.3 Temperature sensor (thermometer lab, reading to °C, heat warning, Fahrenheit, Freenove thermistor code, comfort thermometer test project),
+  3.4 Make readings useful (noise lab, average with a for loop, raw vs average in the Serial Plotter, hysteresis lab and night light without flicker,
+  smoothing, mini weather station test project with a light sensor on A0 and a TMP36 on A1).
+- Simulator: each `analogRead` takes 0.1 ms; sensor sliders can add noise (`noise` on a sensor part) so averaging shows a real effect.
 - **Arduino Part 3** started: Lesson 3.1 "Turn a knob" (knob lab, volts, Serial Plotter, map(), knob level meter test project).
 - Simulator: analog sensors on A0–A5 (sliders while running, scripted values for checks). Task boxes: sensor sliders (knob, light, temperature) and a Serial Plotter view.
 - circuit.js: potentiometer, light sensor (LDR) and TMP36 drawings; wires from the bottom header (5V, GND, A0–A5).

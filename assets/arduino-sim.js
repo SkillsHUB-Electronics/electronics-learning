@@ -383,7 +383,7 @@
     LED_BUILTIN: V("int", 13), A0: V("int", 14), A1: V("int", 15), A2: V("int", 16), A3: V("int", 17), A4: V("int", 18), A5: V("int", 19),
     "true": V("bool", 1), "false": V("bool", 0), PI: V("float", Math.PI), DEC: V("int", 10), HEX: V("int", 16), OCT: V("int", 8), BIN: V("int", 2) };
   var BUILTINS = ["delay", "delayMicroseconds", "millis", "micros", "pinMode", "digitalWrite", "digitalRead", "analogRead", "analogWrite",
-    "random", "randomSeed", "abs", "min", "max", "constrain", "map", "sq", "sqrt", "pow", "tone", "noTone"];
+    "random", "randomSeed", "abs", "min", "max", "constrain", "map", "sq", "sqrt", "pow", "log", "exp", "round", "tone", "noTone"];
   var SERIAL = ["begin", "print", "println", "available", "read", "peek", "parseInt", "parseFloat", "flush", "end", "write"];
 
   function Signal(kind, val) { this.kind = kind; this.val = val; }
@@ -409,6 +409,7 @@
     Object.keys(asrc).forEach(function (k) { var n = /^A(\d)$/.exec(k) ? 14 + +k.slice(1) : +k; this.analogScript[n] = asrc[k]; }, this);
     (this.opts.sensors || []).forEach(function (sp) { this.analog[sp.pin] = sp.value; }, this);
     this.rng = mulberry(this.opts.seed || 12345);
+    this.nrng = mulberry(777);
     this.globals = { vars: {}, parent: null };
   }
   Machine.prototype = {
@@ -421,7 +422,10 @@
         for (var i = 0; i < sc.length; i++) if (sc[i][0] <= t) v = sc[i][1];
         return v;
       }
-      return Object.prototype.hasOwnProperty.call(this.analog, pin) ? this.analog[pin] : null;
+      if (!Object.prototype.hasOwnProperty.call(this.analog, pin)) return null;
+      var amp = (this.opts.noise || {})[pin];                           // live sliders: optional electrical noise of +/- amp
+      if (!amp) return this.analog[pin];
+      return Math.max(0, Math.min(1023, this.analog[pin] + Math.round((this.nrng() * 2 - 1) * amp)));
     },
     buttonAt: function (pin) {
       if (this.presses) {
@@ -723,6 +727,7 @@
         case "analogRead": {
           need(1);
           var apn = args[0].v < 6 ? args[0].v + 14 : args[0].v;          // analogRead(0) = analogRead(A0)
+          this.time += 0.1;                                          // one reading takes about 0.1 ms
           var av = this.analogAt(apn);
           if (av === null) av = 300 + Math.floor(Math.random() * 400);   // nothing connected: noise
           return V("int", Math.max(0, Math.min(1023, Math.round(av))));
@@ -754,10 +759,13 @@
         case "min": need(2); return this.arith("+", args[0].v < args[1].v ? args[0] : args[1], V("int", 0), L);
         case "max": need(2); return this.arith("+", args[0].v > args[1].v ? args[0] : args[1], V("int", 0), L);
         case "constrain": need(3); return { t: promote(args[0].t), v: Math.min(Math.max(args[0].v, args[1].v), args[2].v) };
-        case "map": need(5); return V("long", Math.trunc((args[0].v - args[1].v) * (args[4].v - args[3].v) / (args[2].v - args[1].v) + args[3].v));
+        case "map": need(5); if (args[2].v === args[1].v) throw new SimError(L, "map: the two \"from\" numbers must be different."); return V("long", Math.trunc((args[0].v - args[1].v) * (args[4].v - args[3].v) / (args[2].v - args[1].v)) + args[3].v);   // whole-number maths, like the real map()
         case "sq": need(1); return this.arith("*", args[0], args[0], L);
         case "sqrt": need(1); return V("float", Math.sqrt(args[0].v));
         case "pow": need(2); return V("float", Math.pow(args[0].v, args[1].v));
+        case "log": need(1); if (args[0].v <= 0) throw new SimError(L, "log() needs a number bigger than 0."); return V("float", Math.log(args[0].v));
+        case "exp": need(1); return V("float", Math.exp(args[0].v));
+        case "round": need(1); return V("long", Math.round(args[0].v));
         case "tone": case "noTone": return undefined;
       }
     }
@@ -874,7 +882,7 @@
   /* Real-time run: delays are real (up to a speed factor), output streamed. */
   function runLive(prog, o) {
     o = o || {};
-    var m = new Machine(prog, { onOut: o.onOut, onLed: o.onLed, onNote: o.onNote, onPin: o.onPin, buttons: o.buttons, sensors: o.sensors, seed: Date.now() & 0xffff });
+    var m = new Machine(prog, { onOut: o.onOut, onLed: o.onLed, onNote: o.onNote, onPin: o.onPin, buttons: o.buttons, sensors: o.sensors, noise: o.noise, seed: Date.now() & 0xffff });
     var gen = m.run(), stopped = false, timer = null, quietLoops = 0, started = Date.now(), maxSec = o.maxSeconds || 120;
     function finish(err, why) { stopped = true; clearTimeout(timer); if (o.onEnd) o.onEnd(err ? errOf(err) : null, why); }
     function step() {

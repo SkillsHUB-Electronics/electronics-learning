@@ -258,6 +258,7 @@
       live = S.runLive(c.prog, {
         buttons: btnPins,
         sensors: Object.keys(sensorVals).map(function (k) { return { pin: +k, value: sensorVals[k] }; }),
+        noise: (def.parts || []).reduce(function (o, p) { if (p.type === "sensor" && p.noise) o[p.pin] = p.noise; return o; }, {}),
         onPin: setLed,
         onOut: function (s) { plotFeed(s); out.textContent += s; if (out.textContent.length > 20000) out.textContent = out.textContent.slice(-15000); out.scrollTop = out.scrollHeight; },
         onLed: function (on) { led.classList.toggle("on", on); },
