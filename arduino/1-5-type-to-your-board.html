@@ -59,6 +59,7 @@
       <li><a href="#read">1. Reading what you type</a></li>
       <li><a href="#dice">2. Random numbers</a></li>
       <li><a href="#game">3. Project: guessing game</a></li>
+      <li><a href="#test">Test project</a></li>
       <li><a href="#help">If it does not work</a></li>
       <li><a href="#practice">Practice</a></li>
     </ul>
@@ -121,6 +122,7 @@ void loop() {
       <div class="card"><h4>Typing in Tinkercad</h4><p>Open the <b>Serial Monitor</b> while the simulation runs. Type in the box at the bottom and click <span class="ui">Send</span>.</p></div>
       <div class="card"><h4>Typing in Arduino IDE 2</h4><p>In the Serial Monitor, type in the <b>Message</b> box at the top and press <kbd>Enter</kbd>. Leave the line ending on <b>New Line</b>.</p></div>
     </div>
+    <div id="turn-read"></div>
   </section>
 
   <section class="part" id="dice">
@@ -155,6 +157,7 @@ void loop() {
 }
 </pre>
     <div class="note"><strong>Why randomSeed?</strong>The board has no real dice. Without <code>randomSeed</code> it rolls the <b>same list</b> of numbers every time it starts. <code>analogRead(A0)</code> reads a small, changing electrical noise on a free pin, which mixes the list. In Tinkercad there is no noise, so the numbers may repeat: that is fine for testing.</div>
+    <div id="turn-dice"></div>
   </section>
 
   <section class="part" id="game">
@@ -220,6 +223,14 @@ void loop() {
       <li>Make it easier: numbers from 1 to 20.</li>
       <li>After 10 wrong tries, print <b>"Game over! The number was …"</b> and start a new game.</li>
     </ol>
+    <div id="turn-game"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: Times table on request</h2>
+    <p class="lead">Show what you learned in this lesson. Build it in Tinkercad or on your board first, then put your code here and click <b>Check my code</b>. When every line has a ✓, the lesson is done.</p>
+    <div id="test-project"></div>
   </section>
 
   <section class="part" id="help">
@@ -265,6 +276,84 @@ void loop() {
   <footer>Arduino · Part 1 · Lesson 1.5</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  function lines(r) { return r.lines.map(function (l) { return l.trim(); }); }
+  function noZero(r) { return !/:\s*0\s*$/m.test(r.out) || "A line shows 0: the Enter key was read as a number. Empty the waiting room after parseInt()."; }
+
+  TaskKit.mount(document.getElementById("turn-read"), {
+    id: "arduino-1-5-turn-read", kind: "turn",
+    title: "Double it",
+    html: "<p>When someone types a number, the board answers with the number times 2. Press <b>▶ Run</b> and type a number in the box under the Serial Monitor to try it.</p>",
+    example: "> 21\nDouble: 42\n> 7\nDouble: 14", exampleTitle: "When you type 21 and then 7, the Serial Monitor shows:", exampleNote: "The lines with &gt; are what you typed. The checker types 21 and then 7.",
+    input: true,
+    starter: "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    int n = Serial.parseInt();\n    // empty the waiting room, then print the answer\n\n  }\n}\n",
+    run: { loops: 6, inputs: ["21\n", "7\n"] },
+    hints: ["while (Serial.available() > 0) { Serial.read(); } removes the Enter key.", "Serial.print(\"Double: \"); Serial.println(n * 2);"],
+    checks: [
+      { label: "21 → <code>Double: 42</code>", test: h.has("Double: 42") },
+      { label: "7 → <code>Double: 14</code>", test: h.has("Double: 14") },
+      { label: "No extra <code>Double: 0</code> line (the Enter key is removed)", test: noZero }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-dice"), {
+    id: "arduino-1-5-turn-dice", kind: "turn",
+    title: "Coin flip",
+    html: "<p>Each time someone types anything, flip a coin: print <code>Heads</code> or <code>Tails</code> by chance. Use <code>random(0, 2)</code>: it gives 0 or 1.</p>",
+    example: "Heads\nTails\nTails\nHeads", exampleTitle: "Your output could look like this (it is random):", exampleNote: "The checker types 12 times and checks every answer.",
+    input: true,
+    starter: "void setup() {\n  Serial.begin(9600);\n  randomSeed(analogRead(A0));\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    while (Serial.available() > 0) {\n      Serial.read();\n    }\n    // flip the coin here\n\n  }\n}\n",
+    run: { loops: 14, inputs: ["x\n", "x\n", "x\n", "x\n", "x\n", "x\n", "x\n", "x\n", "x\n", "x\n", "x\n", "x\n"] },
+    hints: ["int coin = random(0, 2);", "if (coin == 0) { Serial.println(\"Heads\"); } else { Serial.println(\"Tails\"); }"],
+    checks: [
+      { label: "One answer for every time something is typed (12)", test: function (r) { return r.lines.length === 12 || "There are " + r.lines.length + " lines, not 12."; } },
+      { label: "Every answer is <code>Heads</code> or <code>Tails</code>", test: function (r) { return lines(r).every(function (l) { return l === "Heads" || l === "Tails"; }); } },
+      { label: "Both Heads and Tails appear (it is really random)", test: function (r) { var l = lines(r); return l.indexOf("Heads") >= 0 && l.indexOf("Tails") >= 0; } },
+      { label: "Uses <code>random</code>", test: h.uses("random") }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-game"), {
+    id: "arduino-1-5-turn-game", kind: "turn",
+    title: "Child, teen or adult",
+    html: "<p>Someone types an age. Answer <code>Child</code> for under 13, <code>Teen</code> for 13 to 19, and <code>Adult</code> for 20 or more.</p>",
+    example: "> 8\nChild\n> 15\nTeen\n> 30\nAdult", exampleTitle: "When you type 8, 15 and 30, the Serial Monitor shows:", exampleNote: "The checker also tries 12, 13, 19 and 20.",
+    input: true,
+    starter: "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    int age = Serial.parseInt();\n    while (Serial.available() > 0) {\n      Serial.read();\n    }\n    // if / else if / else here\n\n  }\n}\n",
+    run: { loops: 12, inputs: ["8\n", "15\n", "30\n", "12\n", "13\n", "19\n", "20\n"] },
+    hints: ["if (age < 13) { ... } else if (age < 20) { ... } else { ... }"],
+    checks: [
+      { label: "8 → Child, 15 → Teen, 30 → Adult", test: function (r) { return lines(r).slice(0, 3).join(",") === "Child,Teen,Adult" || "Your first answers: " + lines(r).slice(0, 3).join(", "); } },
+      { label: "12 → Child, 13 → Teen, 19 → Teen, 20 → Adult", test: function (r) { return lines(r).slice(3, 7).join(",") === "Child,Teen,Teen,Adult" || "Check the borders: < 13 and < 20. You answered: " + lines(r).slice(3, 7).join(", "); } },
+      { label: "Exactly one answer per age", test: function (r) { return r.lines.length === 7; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-1-5-test", kind: "project",
+    title: "Times table on request",
+    html: "<p>When someone types a number, the board prints the times table of that number, from 1 to 5. Then it waits for the next number. Use a loop for the table.</p>",
+    example: "Type a number.\n> 3\n3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n3 x 5 = 15\n> 7\n7 x 1 = 7\n...\n7 x 5 = 35",
+    exampleTitle: "Your output should look like this:", exampleNote: "Lines with &gt; are what you typed. Print <code>Type a number.</code> once at the start. The checker types 3 and then 7.",
+    input: true,
+    starter: "// Times table on request\nvoid setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n\n}\n",
+    run: { loops: 8, inputs: ["3\n", "7\n"] },
+    hints: ["In setup(): Serial.println(\"Type a number.\");", "In loop(): if (Serial.available() > 0) { int n = Serial.parseInt(); ... }", "Empty the waiting room after parseInt(), then: for (int i = 1; i <= 5; i++) { ... }"],
+    checks: [
+      { label: "Starts with <code>Type a number.</code> (once)", test: function (r) { return lines(r)[0] === "Type a number." && h.count("Type a number.")(r) === 1; } },
+      { label: "3 → the table of 3 (<code>3 x 1 = 3</code> … <code>3 x 5 = 15</code>)", test: function (r) { return ["3 x 1 = 3", "3 x 3 = 9", "3 x 5 = 15"].every(function (t) { return lines(r).indexOf(t) >= 0; }) || "Check the format: 3 x 1 = 3"; } },
+      { label: "7 → the table of 7 (<code>7 x 5 = 35</code>)", test: function (r) { return ["7 x 1 = 7", "7 x 5 = 35"].every(function (t) { return lines(r).indexOf(t) >= 0; }); } },
+      { label: "Exactly 11 lines (no table of 0)", test: function (r) { return r.lines.length === 11 || (h.has("0 x 1")(r) ? "There is a table of 0: remove the Enter key after parseInt()." : "There are " + r.lines.length + " lines, not 11."); } },
+      { label: "Uses <code>parseInt</code> and a loop", test: function (r) { return h.uses("Serial.parseInt")(r) && (/\bfor\s*\(/.test(r.nostr) || (r.nostr.match(/\bwhile\s*\(/g) || []).length >= 2); } }
+    ]
+  });
+})();
+</script>
 <script>
 (function () {
   "use strict";

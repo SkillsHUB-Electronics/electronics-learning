@@ -5,6 +5,9 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- Tasks for Lessons 1.2–1.6: a "Your turn" task at the end of every part (19 tasks) and a test project per lesson
+  (Pocket money calculator, Grade report, Star triangle, Times table on request, Morse: HI).
+- The checker can run the student's code again with other values (`h.setVar`, `h.caseOut`, `r.rerun`), so both sides of an if/else are tested.
 - **Code tasks with automatic checking.** `assets/arduino-sim.js` runs Arduino code in the browser (the part of the language the course teaches, with beginner error messages);
   `assets/tasks.js` adds task boxes with an editor, Run, Check (✓/✗ per requirement) and hints.
 - Lesson 1.1 (sample): a "Your turn" task at the end of every part and a Test project; passing it marks the lesson done (tick on the Arduino course page).
@@ -37,6 +40,7 @@ All notable changes to the Electronics Learning site. Newest first.
 - The Arduino download drawing now matches the live page (drop-down + DOWNLOAD button, macOS 12 or newer).
 
 ### Fixed
+- The "✓ Done" ticks on the Arduino course page did not show, because the page did not load `assets/common.js`.
 - Copy buttons no longer cover the first code line on phones.
 - Basic electronics lesson 1: no sideways scroll on phones (multimeter table), and the "n / nano" labels no longer touch.
 - "Show answer" buttons no longer overlap long practice questions (on phones they sit below the question).

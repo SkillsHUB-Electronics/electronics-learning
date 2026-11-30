@@ -67,6 +67,7 @@
       <li><a href="#jump">2. Jump in, jump back</a></li>
       <li><a href="#project">3. Project: SOS light</a></li>
       <li><a href="#return">4. Functions that answer</a></li>
+      <li><a href="#test">Test project</a></li>
       <li><a href="#help">If it does not work</a></li>
       <li><a href="#practice">Practice</a></li>
     </ul>
@@ -108,6 +109,7 @@
     </div>
     <p>To <b>call</b> it, write its name and the value: <code>printStars(5);</code> prints <code>*****</code>. <code>printStars(2);</code> prints <code>**</code>.</p>
     <div class="note"><strong>Why use functions?</strong>Shorter code, fewer mistakes, and easy changes: fix the function once and every call is fixed.</div>
+    <div id="turn-make"></div>
   </section>
 
   <section class="part" id="jump">
@@ -141,6 +143,7 @@
       }
       </script>
     </div>
+    <div id="turn-jump"></div>
   </section>
 
   <section class="part" id="project">
@@ -213,6 +216,7 @@ void letterO() {
       <li>Change only <code>unit</code> to 100. Why does everything get faster, even the gaps?</li>
       <li>Your initials in Morse: write <code>letterA()</code> (· —) or other letters you need, and call them in loop().</li>
     </ol>
+    <div id="turn-sos"></div>
   </section>
 
   <section class="part" id="return">
@@ -250,6 +254,14 @@ void loop() {
       }
       </script>
     </div>
+    <div id="turn-return"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: Morse: HI</h2>
+    <p class="lead">Show what you learned in this lesson. Build it in Tinkercad or on your board first, then put your code here and click <b>Check my code</b>. When every line has a ✓, the lesson is done.</p>
+    <div id="test-project"></div>
   </section>
 
   <section class="part" id="help">
@@ -297,6 +309,100 @@ void loop() {
   <footer>Arduino · Part 1 · Lesson 1.6</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  function lines(r) { return r.lines.map(function (l) { return l.trim(); }); }
+  function hasFn(name, params) {
+    return function (r) {
+      if (r.funcs.indexOf(name) < 0) return "Make a function called " + name + " (outside setup and loop).";
+      if (params !== undefined && !new RegExp("\\b" + name + "\\s*\\(\\s*" + (params ? "(int|long|float)\\s+\\w+" + (params > 1 ? "\\s*,\\s*(int|long|float)\\s+\\w+" : "") : "(void)?") + "\\s*\\)\\s*\\{").test(r.nostr)) return name + " needs " + (params || "no") + " value" + (params === 1 ? "" : "s") + " in its ( ).";
+      return true;
+    };
+  }
+
+  TaskKit.mount(document.getElementById("turn-make"), {
+    id: "arduino-1-6-turn-make", kind: "turn",
+    title: "A line of dashes",
+    html: "<p>Make a function <code>printLine(int n)</code> that prints <code>n</code> dashes (<code>-</code>) and then starts a new line. In setup(), call it two times: with 10 and with 4.</p>",
+    example: "----------\n----", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "void setup() {\n  Serial.begin(9600);\n  printLine(10);\n  printLine(4);\n}\n\nvoid loop() {\n}\n\n// make printLine here\n",
+    run: { loops: 2 },
+    hints: ["void printLine(int n) { ... }", "Inside: for (int i = 0; i < n; i++) { Serial.print(\"-\"); } then Serial.println();"],
+    checks: [
+      { label: "Prints 10 dashes, then 4 dashes", test: h.outIs("----------\n----") },
+      { label: "Has a function <code>printLine</code> with one value", test: hasFn("printLine", 1) },
+      { label: "Works for other numbers too: printLine(7)", test: function (r) { var rr = r.rerun(function (c) { return c.replace(/printLine\s*\(\s*4\s*\)\s*;/, "printLine(7);"); }); return rr.lines[1] === "-------" || "Use n in the loop, so the number of dashes can change."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-jump"), {
+    id: "arduino-1-6-turn-jump", kind: "turn",
+    title: "Say hello three times",
+    html: "<p>Make a function <code>greet()</code> that prints two lines: <code>Hello!</code> and <code>How are you?</code>. Call it <b>3 times</b> in setup().</p>",
+    example: "Hello!\nHow are you?\nHello!\nHow are you?\nHello!\nHow are you?", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "void setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["void greet() { Serial.println(\"Hello!\"); Serial.println(\"How are you?\"); }", "Call it with greet(); three times."],
+    checks: [
+      { label: "Prints the 6 lines exactly", test: h.outIs("Hello!\nHow are you?\nHello!\nHow are you?\nHello!\nHow are you?") },
+      { label: "Has a function <code>greet()</code>, called 3 times", test: function (r) { var f = hasFn("greet")(r); return f !== true ? f : (r.calls.greet || 0) >= 3 || "Call greet(); three times."; } },
+      { label: "Only 2 <code>println</code> lines in the code", test: function (r) { return (r.calls["Serial.println"] || 0) <= 2 || "Put the two println lines only inside greet()."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-sos"), {
+    id: "arduino-1-6-turn-sos", kind: "turn",
+    title: "Blink a number",
+    html: "<p>Make a function <code>blinkTimes(int n)</code> that blinks the L light <code>n</code> times (on 300 ms, off 300 ms) and prints a <code>*</code> for each blink. In setup(), call <code>blinkTimes(3);</code></p>",
+    example: "***", exampleTitle: "The Serial Monitor shows (and the L light blinks 3 times):",
+    starter: "void setup() {\n  Serial.begin(9600);\n  pinMode(LED_BUILTIN, OUTPUT);\n  blinkTimes(3);\n}\n\nvoid loop() {\n}\n\n// make blinkTimes here\n",
+    run: { loops: 2 },
+    hints: ["void blinkTimes(int n) { for (int i = 0; i < n; i++) { ... } }", "Inside the loop: HIGH, print \"*\", delay(300), LOW, delay(300)."],
+    checks: [
+      { label: "Prints <code>***</code>", test: h.outIs("***") },
+      { label: "The L light goes on 3 times", test: function (r) { return r.ledOn === 3 || "The light went on " + r.ledOn + " times."; } },
+      { label: "Has <code>blinkTimes</code> with one value", test: hasFn("blinkTimes", 1) },
+      { label: "blinkTimes(5) blinks 5 times", test: function (r) { var rr = r.rerun(function (c) { return c.replace(/blinkTimes\s*\(\s*3\s*\)\s*;/, "blinkTimes(5);"); }); return rr.ledOn === 5 || "Use n in the loop."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-return"), {
+    id: "arduino-1-6-turn-return", kind: "turn",
+    title: "Area of a rectangle",
+    html: "<p>Make a function <code>area(int w, int h)</code> that <b>gives back</b> w × h with <code>return</code>. Print <code>area(4, 5)</code> and <code>area(7, 3)</code>.</p>",
+    example: "20\n21", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "void setup() {\n  Serial.begin(9600);\n  Serial.println(area(4, 5));\n  Serial.println(area(7, 3));\n}\n\nvoid loop() {\n}\n\n// make area here\n",
+    run: { loops: 2 },
+    hints: ["int area(int w, int h) { ... }", "Inside: return w * h;"],
+    checks: [
+      { label: "Prints 20 and 21", test: h.outIs("20\n21") },
+      { label: "<code>area</code> has two values and uses <code>return</code>", test: function (r) { var f = hasFn("area", 2)(r); return f !== true ? f : /\breturn\b/.test(r.nostr) || "Use return to give the answer back."; } },
+      { label: "Does not print inside area()", test: function (r) { return (r.calls["Serial.println"] || 0) + (r.calls["Serial.print"] || 0) <= 2 || "area() should only give the answer back. setup() prints it."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-1-6-test", kind: "project",
+    title: "Morse: HI",
+    html: "<p>Send the word <b>HI</b> in Morse code with the L light. <b>H</b> is four short signals (<code>....</code>) and <b>I</b> is two short signals (<code>..</code>). Make the functions <code>dot()</code>, <code>letterH()</code> and <code>letterI()</code>. <code>letterH()</code> and <code>letterI()</code> must use <code>dot()</code>. Print a space between the letters.</p>",
+    example: ".... ..", exampleTitle: "The Serial Monitor must show exactly this (once):", exampleNote: "The L light blinks 6 times. Put the calls in setup(), so it runs once.",
+    starter: "// Morse: HI\nint unit = 200;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED_BUILTIN, OUTPUT);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Copy dot() from the SOS project.", "void letterH() { dot(); dot(); dot(); dot(); }", "In setup(): letterH(); Serial.print(\" \"); letterI(); Serial.println();"],
+    checks: [
+      { label: "Prints <code>.... ..</code>", test: h.outIs(".... ..") },
+      { label: "The L light blinks 6 times", test: function (r) { return r.ledOn === 6 || "The light went on " + r.ledOn + " times."; } },
+      { label: "Has the functions <code>dot</code>, <code>letterH</code> and <code>letterI</code>", test: function (r) { var miss = ["dot", "letterH", "letterI"].filter(function (n) { return r.funcs.indexOf(n) < 0; }); return !miss.length || "Missing: " + miss.join(", "); } },
+      { label: "letterH and letterI use <code>dot()</code>", test: function (r) { return (r.calls.dot || 0) >= 2 && !/letterH\s*\(\s*\)\s*\{[^}]*Serial\.print/.test(r.nostr) || "Call dot() inside letterH() and letterI()."; } },
+      { label: "Only <code>dot()</code> switches the light", test: function (r) { return (r.calls.digitalWrite || 0) <= 2 || "Write digitalWrite only inside dot()."; } }
+    ]
+  });
+})();
+</script>
 <script>
 (function () {
   "use strict";

@@ -43,7 +43,7 @@ Course plan for Arduino (approved by the user): Part 0 getting ready (done) · 1
 | `tools/overlap-scan.js` | run in the browser on the local site | Overlapping SVG labels, text spilling out of boxes, sideways scroll, "Show answer" covering text (900 px + 375 px). |
 | `templates/lesson-template.html` | copy into a course folder | Skeleton of a lesson with every required section. |
 | `assets/arduino-sim.js` | loaded by lessons with tasks | Arduino mini simulator (subset of the language taught; beginner error messages). Test with `node tools/sim-test.js`. |
-| `assets/tasks.js` | `TaskKit.mount(el, def)` | Code tasks: editor + Run (live) + Check (fast, virtual time) + ✓/✗ per requirement + hints. `kind: "project"` marks the lesson done (tick on the course page). See lesson 1.1 for examples. |
+| `assets/tasks.js` | `TaskKit.mount(el, def)` | Code tasks: editor + Run (live) + Check (fast, virtual time) + ✓/✗ per requirement + hints. `kind: "project"` marks the lesson done (tick on the course page). See lessons 1.1–1.6 for examples; `TaskKit.h.setVar(name, value)` + `r.rerun(change)` test other values. |
 
 ## Workflow
 1. Edit files here (this folder is the only copy that is published; `..\module\` and the HTML files in `..\` are older originals).

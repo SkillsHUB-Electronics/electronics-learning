@@ -65,6 +65,7 @@
       <li><a href="#compare">2. Comparing values</a></li>
       <li><a href="#project">3. Project: weather advice</a></li>
       <li><a href="#evenodd">4. Project: even or odd blinker</a></li>
+      <li><a href="#test">Test project</a></li>
       <li><a href="#help">If it does not work</a></li>
       <li><a href="#practice">Practice</a></li>
     </ul>
@@ -116,6 +117,7 @@ if (temperature > 25) {
         </div>
       </div>
     </div>
+    <div id="turn-if"></div>
   </section>
 
   <section class="part" id="compare">
@@ -142,6 +144,7 @@ if (temperature > 25) {
         </tbody>
       </table>
     </div>
+    <div id="turn-compare"></div>
   </section>
 
   <section class="part" id="project">
@@ -187,6 +190,7 @@ void loop() {
       <li>Change <code>temperature</code> to 10, 20 and 40. Upload each time. Does the advice match the slider lab?</li>
       <li>Add a new step: below 0 print <b>"Freezing! Stay warm."</b>. Where must the new <code>else if</code> go?</li>
     </ol>
+    <div id="turn-weather"></div>
   </section>
 
   <section class="part" id="evenodd">
@@ -241,6 +245,14 @@ void loop() {
       }
       </script>
     </div>
+    <div id="turn-evenodd"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: Grade report</h2>
+    <p class="lead">Show what you learned in this lesson. Build it in Tinkercad or on your board first, then put your code here and click <b>Check my code</b>. When every line has a ✓, the lesson is done.</p>
+    <div id="test-project"></div>
   </section>
 
   <section class="part" id="help">
@@ -288,6 +300,104 @@ void loop() {
   <footer>Arduino · Part 1 · Lesson 1.3</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  function lines(r) { return r.lines.map(function (l) { return l.trim(); }); }
+  function only(name, value, text, opts) {
+    return function (r) {
+      var rr = r.rerun(h.setVar(name, value), opts);
+      if (rr.missing) return "Keep the line int " + name + " = ...; so the checker can try other values.";
+      if (rr.error) return "With " + name + " = " + value + ": " + rr.error.msg;
+      return rr.lines.join("\n") === text || "With " + name + " = " + value + " it should print only \"" + text + "\", but it prints: " + (rr.lines.join(" / ") || "(nothing)");
+    };
+  }
+
+  TaskKit.mount(document.getElementById("turn-if"), {
+    id: "arduino-1-3-turn-if", kind: "turn",
+    title: "Pass or fail",
+    html: "<p>A test score is in the box <code>score</code>. Print <code>Pass</code> when the score is <b>50 or more</b>. Otherwise print <code>Fail</code>.</p>",
+    example: "Pass", exampleTitle: "With score = 72 the Serial Monitor shows:", exampleNote: "With score = 30 it shows <code>Fail</code>. The checker tries several scores.",
+    starter: "int score = 72;\n\nvoid setup() {\n  Serial.begin(9600);\n  // if ... else ...\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["\"50 or more\" is written >= 50.", "if (score >= 50) { ... } else { ... }"],
+    checks: [
+      { label: "score 72 → <code>Pass</code>", test: only("score", 72, "Pass") },
+      { label: "score 30 → <code>Fail</code>", test: only("score", 30, "Fail") },
+      { label: "score 50 → <code>Pass</code> (exactly 50 passes)", test: only("score", 50, "Pass") },
+      { label: "Uses <code>if</code> and <code>else</code>", test: h.codeHas(/\bif\s*\([\s\S]*\belse\b/) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-compare"), {
+    id: "arduino-1-3-turn-compare", kind: "turn",
+    title: "Same or different?",
+    html: "<p>Compare the boxes <code>a</code> and <code>b</code>. Print <code>Same</code> when they are equal, otherwise <code>Different</code>. Remember: equal is <code>==</code>.</p>",
+    example: "Same", exampleTitle: "With a = 7 and b = 7 the Serial Monitor shows:", exampleNote: "With b = 8 it shows <code>Different</code>.",
+    starter: "int a = 7;\nint b = 7;\n\nvoid setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["if (a == b) { ... } else { ... }", "One = puts a value in a box. Two == compare."],
+    checks: [
+      { label: "a 7, b 7 → <code>Same</code>", test: only("b", 7, "Same") },
+      { label: "a 7, b 8 → <code>Different</code>", test: only("b", 8, "Different") },
+      { label: "Uses <code>==</code> (or <code>!=</code>)", test: function (r) { return /==|!=/.test(r.nostr) || (/if\s*\(\s*\w+\s*=\s*\w+\s*\)/.test(r.nostr) ? "You wrote = instead of ==." : false); } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-weather"), {
+    id: "arduino-1-3-turn-weather", kind: "turn",
+    title: "Add a freezing warning",
+    html: "<p>Add a new step to the weather advice: when the temperature is <b>below 0</b>, print <code>Freezing! Stay warm.</code> instead of the cold advice.</p>",
+    example: "Freezing! Stay warm.", exampleTitle: "With temperature = -5 the Serial Monitor shows:",
+    starter: "int temperature = -5;\n\nvoid setup() {\n  Serial.begin(9600);\n  if (temperature > 25) {\n    Serial.println(\"Hot. Drink water.\");\n  } else if (temperature > 15) {\n    Serial.println(\"Nice weather.\");\n  } else {\n    Serial.println(\"Cold. Take a jacket.\");\n  }\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Add another else if before the last else.", "Below 0 is written temperature < 0."],
+    checks: [
+      { label: "-5 → <code>Freezing! Stay warm.</code>", test: only("temperature", -5, "Freezing! Stay warm.") },
+      { label: "5 → <code>Cold. Take a jacket.</code>", test: only("temperature", 5, "Cold. Take a jacket.") },
+      { label: "20 → <code>Nice weather.</code> and 30 → <code>Hot. Drink water.</code>", test: function (r) { var a = only("temperature", 20, "Nice weather.")(r), b = only("temperature", 30, "Hot. Drink water.")(r); return a === true ? b : a; } },
+      { label: "0 → <code>Cold. Take a jacket.</code> (0 is not below 0)", test: only("temperature", 0, "Cold. Take a jacket.") }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-evenodd"), {
+    id: "arduino-1-3-turn-evenodd", kind: "turn",
+    title: "Fizz",
+    html: "<p>The counter starts at 1 and goes up every second. Print the number, but when the number can be divided by 3 (remainder 0), print <code>Fizz</code> instead.</p>",
+    example: "1\n2\nFizz\n4\n5\nFizz\n7\n...", exampleTitle: "Your output should look like this:",
+    starter: "int count = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  // print count or Fizz\n\n  count = count + 1;\n  delay(1000);\n}\n",
+    run: { loops: 7 },
+    hints: ["count % 3 is the remainder after dividing by 3.", "if (count % 3 == 0) { Serial.println(\"Fizz\"); } else { Serial.println(count); }"],
+    checks: [
+      { label: "The first 7 lines are 1, 2, Fizz, 4, 5, Fizz, 7", test: function (r) { return lines(r).slice(0, 7).join(",") === "1,2,Fizz,4,5,Fizz,7" || "Your first lines: " + lines(r).slice(0, 7).join(", "); } },
+      { label: "Uses <code>%</code>", test: h.codeHas(/%\s*3/) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-1-3-test", kind: "project",
+    title: "Grade report",
+    html: "<p>The box <code>score</code> holds a test score from 0 to 100. Print the score, then the grade. Switch the <b>L light on</b> when the student passed (50 or more) and <b>off</b> when not.</p>" +
+      "<div class=\"scroll\"><table><thead><tr><th>Score</th><th>Grade line</th><th>L light</th></tr></thead><tbody>" +
+      "<tr><td>90 or more</td><td><code>Grade: A</code></td><td>on</td></tr><tr><td>75 to 89</td><td><code>Grade: B</code></td><td>on</td></tr>" +
+      "<tr><td>50 to 74</td><td><code>Grade: C</code></td><td>on</td></tr><tr><td>below 50</td><td><code>Not passed</code></td><td>off</td></tr></tbody></table></div>",
+    example: "Score: 85\nGrade: B", exampleTitle: "With score = 85 the Serial Monitor shows exactly this:", exampleNote: "The checker tries many scores, so test 95, 75, 50 and 30 yourself too.",
+    starter: "// Grade report\nint score = 85;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED_BUILTIN, OUTPUT);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["First print the score: Serial.print(\"Score: \"); Serial.println(score);", "Check the biggest grade first: if (score >= 90) ... else if (score >= 75) ...", "Light: digitalWrite(LED_BUILTIN, HIGH); in the A, B and C parts, LOW in the else part."],
+    checks: [
+      { label: "First line: <code>Score:</code> and the value", test: function (r) { var rr = r.rerun(h.setVar("score", 61)); return !rr.missing && rr.lines[0] === "Score: 61" || "The first line must be Score: and the value of the box."; } },
+      { label: "95 → A, 90 → A, 89 → B, 75 → B", test: function (r) { var t = [[95, "Grade: A"], [90, "Grade: A"], [89, "Grade: B"], [75, "Grade: B"]]; for (var i = 0; i < t.length; i++) { var v = h.caseOut("score", t[i][0], t[i][1])(r); if (v !== true) return v; } return true; } },
+      { label: "74 → C, 50 → C, 49 → <code>Not passed</code>, 0 → <code>Not passed</code>", test: function (r) { var t = [[74, "Grade: C"], [50, "Grade: C"], [49, "Not passed"], [0, "Not passed"]]; for (var i = 0; i < t.length; i++) { var v = h.caseOut("score", t[i][0], t[i][1])(r); if (v !== true) return v; } return true; } },
+      { label: "Only one grade line is printed", test: function (r) { var rr = r.rerun(h.setVar("score", 95)); return rr.lines.length === 2 || "With score 95 you print " + rr.lines.length + " lines. Use else if, so only one grade is printed."; } },
+      { label: "L light on when passed, off when not passed", test: function (r) { var a = r.rerun(h.setVar("score", 60)), b = r.rerun(h.setVar("score", 20)); return a.ledLast === 1 && b.ledLast === 0 || "Use digitalWrite(LED_BUILTIN, HIGH) for a pass and LOW for not passed (and pinMode in setup)."; } }
+    ]
+  });
+})();
+</script>
 <script>
 (function () {
   "use strict";

@@ -67,6 +67,7 @@
       <li><a href="#maths">2. Maths and a surprise</a></li>
       <li><a href="#project">3. Project: seconds counter</a></li>
       <li><a href="#days">4. Project: age in days</a></li>
+      <li><a href="#test">Test project</a></li>
       <li><a href="#help">If it does not work</a></li>
       <li><a href="#practice">Practice</a></li>
     </ul>
@@ -130,6 +131,7 @@ score = score + 3;  // take what is in the box, add 3, put it back
       <div><code>float</code><p>Numbers with a decimal point, like 3.5 or 21.7. Use it for measurements.</p></div>
     </div>
     <div class="note"><strong>Good names</strong>Use names that say what is inside: <code>score</code>, <code>seconds</code>, <code>temperature</code>. No spaces, and do not start with a number. Capital letters matter: <code>Score</code> and <code>score</code> are two different boxes.</div>
+    <div id="turn-boxes"></div>
   </section>
 
   <section class="part" id="maths">
@@ -165,6 +167,7 @@ score = score + 3;  // take what is in the box, add 3, put it back
       </table>
     </div>
     <div class="note warn"><strong>Want decimals?</strong>Use a <code>float</code> box and write at least one number with a decimal point: <code>float half = 7.0 / 2;</code> → 3.50. <code>Serial.println</code> shows 2 decimals for a float.</div>
+    <div id="turn-maths"></div>
   </section>
 
   <section class="part" id="project">
@@ -199,6 +202,7 @@ void loop() {
       <li>Show minutes too: <code>Serial.print(seconds / 60);</code> gives whole minutes, and <code>seconds % 60</code> gives the seconds left over. Print them as <b>1 min 5 s</b>.</li>
       <li>Count in twos: change <code>seconds + 1</code> to <code>seconds + 2</code> and <code>delay(1000)</code> to <code>delay(2000)</code>.</li>
     </ol>
+    <div id="turn-counter"></div>
   </section>
 
   <section class="part" id="days">
@@ -228,6 +232,14 @@ void loop() {
     <div class="note warn"><strong>Why long and 24L?</strong>An <code>int</code> box only goes up to <b>32767</b>. 113880 is too big. Try it: change <code>long hours = days * 24L;</code> to <code>int hours = days * 24;</code> and run again. You get a wrong, strange number. The <code>long</code> box and the <code>L</code> after 24 make room for big numbers.</div>
     <h3>Challenge</h3>
     <p>Add <b>minutes</b>: <code>long minutes = hours * 60;</code> and print it.</p>
+    <div id="turn-days"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: Pocket money calculator</h2>
+    <p class="lead">Show what you learned in this lesson. Build it in Tinkercad or on your board first, then put your code here and click <b>Check my code</b>. When every line has a ✓, the lesson is done.</p>
+    <div id="test-project"></div>
   </section>
 
   <section class="part" id="help">
@@ -278,6 +290,93 @@ void loop() {
   <footer>Arduino · Part 1 · Lesson 1.2</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  function lines(r) { return r.lines.map(function (l) { return l.trim(); }); }
+  function noLiteral(nums) { return function (r) { var bad = nums.filter(function (n) { return new RegExp("print(?:ln)?\\s*\\(\\s*" + n + "\\s*\\)").test(r.nostr); }); return !bad.length || "Do not type the answer " + bad[0] + " yourself. Let the board calculate it."; }; }
+
+  TaskKit.mount(document.getElementById("turn-boxes"), {
+    id: "arduino-1-2-turn-boxes", kind: "turn",
+    title: "The coin box",
+    html: "<p>Make a box <code>coins</code> that starts at <b>10</b>. Add 5 coins and print the box. Then make the coins 3 times more and print the box again.</p>",
+    example: "15\n45", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "int coins = 10;\n\nvoid setup() {\n  Serial.begin(9600);\n  // add 5, print, multiply by 3, print\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["coins = coins + 5; takes what is in the box, adds 5 and puts it back.", "Multiply with *: coins = coins * 3;", "Print the box with Serial.println(coins); (no quotes)."],
+    checks: [
+      { label: "Prints exactly <code>15</code> and then <code>45</code>", test: h.outIs("15\n45") },
+      { label: "Uses the box <code>coins</code> (does not type 15 or 45)", test: function (r) { return /coins\s*(\+=|=\s*coins\s*\+)/.test(r.nostr) && noLiteral([15, 45])(r) === true || "Change the box with coins = coins + 5; and print coins."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-maths"), {
+    id: "arduino-1-2-turn-maths", kind: "turn",
+    title: "Share the sweets",
+    html: "<p>17 sweets are shared by 5 kids. Use <code>/</code> to find how many sweets each kid gets, and <code>%</code> to find how many are left over.</p>",
+    example: "Each kid gets 3\nLeft over: 2", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "int sweets = 17;\nint kids = 5;\n\nvoid setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Serial.print(\"Each kid gets \"); then Serial.println(sweets / kids);", "The remainder: sweets % kids"],
+    checks: [
+      { label: "Prints the two lines exactly", test: h.outIs("Each kid gets 3\nLeft over: 2") },
+      { label: "Calculates with <code>sweets / kids</code> and <code>sweets % kids</code>", test: h.codeHas(/sweets\s*\/\s*kids[\s\S]*sweets\s*%\s*kids|sweets\s*%\s*kids[\s\S]*sweets\s*\/\s*kids/) },
+      { label: "Works for other numbers too (20 sweets → 4 each, 0 left)", test: function (r) { var rr = r.rerun(h.setVar("sweets", 20)); return !rr.missing && rr.out.indexOf("gets 4") >= 0 && rr.out.indexOf("over: 0") >= 0 || "Use the boxes in the maths, do not type the answers."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-counter"), {
+    id: "arduino-1-2-turn-counter", kind: "turn",
+    title: "Count in fives",
+    html: "<p>Change the seconds counter so it prints <b>0, 5, 10, 15 …</b>, one number every second.</p>",
+    example: "0\n5\n10\n15\n...", exampleTitle: "Your output should look like this:", exampleNote: "A new number every second, forever.",
+    starter: "int count = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  Serial.println(count);\n  count = count + 1;\n  delay(1000);\n}\n",
+    run: { loops: 4 },
+    hints: ["Only one number in the code needs to change."],
+    checks: [
+      { label: "The first four lines are 0, 5, 10, 15", test: function (r) { return lines(r).slice(0, 4).join(",") === "0,5,10,15" || "Your first lines: " + lines(r).slice(0, 4).join(", "); } },
+      { label: "Waits 1 second each time", test: h.codeHas(/delay\s*\(\s*1000\s*\)/) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-days"), {
+    id: "arduino-1-2-turn-days", kind: "turn",
+    title: "Seconds in a day",
+    html: "<p>Let the board calculate how many seconds are in one day: 24 hours × 60 minutes × 60 seconds. Careful: the answer is bigger than 32767!</p>",
+    example: "Seconds in a day: 86400", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "void setup() {\n  Serial.begin(9600);\n  int seconds = 24 * 60 * 60;\n  Serial.print(\"Seconds in a day: \");\n  Serial.println(seconds);\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Run it first: the answer is wrong, because an int box only goes up to 32767.", "Use a long box: long seconds = ...", "Also add L to one number, so the maths is done with long numbers: 24L * 60 * 60"],
+    checks: [
+      { label: "Prints <code>Seconds in a day: 86400</code>", test: function (r) { return h.outIs("Seconds in a day: 86400")(r) || (r.out.indexOf("20864") >= 0 ? "20864 is wrong: the number was too big for int. Use long and 24L." : false); } },
+      { label: "The board calculates it (does not type 86400)", test: noLiteral([86400]) },
+      { label: "Uses a <code>long</code> box", test: h.codeHas(/\blong\s+\w+/) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-1-2-test", kind: "project",
+    title: "Pocket money calculator",
+    html: "<p>You get <b>15</b> dirhams pocket money per week. There are <b>52</b> weeks in a year. You want to buy a game for <b>100</b> dirhams. Make three boxes for these numbers, and let the board calculate the rest.</p>",
+    example: "Pocket money per week: 15\nWeeks in a year: 52\nTotal per year: 780\nPer month (about): 65\nLeft after the game: 680",
+    exampleTitle: "The Serial Monitor must show exactly this:",
+    exampleNote: "Per month = total per year / 12. Left after the game = total per year − 100.",
+    starter: "// Pocket money calculator\nint perWeek = 15;\n\nvoid setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Make the boxes: int perWeek = 15; int weeks = 52; int game = 100;", "Make one more box for the total: int total = perWeek * weeks;", "Per month: total / 12. Left: total - game.", "Each line: Serial.print(\"text: \"); then Serial.println(value);"],
+    checks: [
+      { label: "The output is exactly the 5 lines above", test: function (r) { return h.outIs("Pocket money per week: 15\nWeeks in a year: 52\nTotal per year: 780\nPer month (about): 65\nLeft after the game: 680")(r) || "Compare each line with the example: words, colons and spaces."; } },
+      { label: "Uses boxes for 15, 52 and 100", test: function (r) { return ["15", "52", "100"].every(function (n) { return new RegExp("\\b(int|long)\\s+\\w+\\s*=\\s*" + n + "\\s*;").test(r.nostr); }) || "Make a box for each number, like int weeks = 52;"; } },
+      { label: "The board calculates 780, 65 and 680 (you do not type them)", test: noLiteral([780, 65, 680]) },
+      { label: "Uses <code>*</code>, <code>/</code> and <code>-</code>", test: function (r) { var c = r.nostr.replace(/\/\/.*$/gm, ""); return /\w\s*\*\s*\w/.test(c) && /\w\s*\/\s*12/.test(c) && /\w\s*-\s*\w/.test(c); } },
+      { label: "Still right with 20 per week (total 1040)", test: function (r) { var rr = r.rerun(h.setVar("perWeek", 20)); return !rr.missing && rr.out.indexOf("1040") >= 0 && rr.out.indexOf("940") >= 0 || "Keep the box int perWeek = 15; and use it in the maths."; } }
+    ]
+  });
+})();
+</script>
 <script>
 (function () {
   "use strict";

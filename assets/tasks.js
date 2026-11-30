@@ -31,7 +31,24 @@
     count: function (txt) { return function (r) { return r.out.split(txt).length - 1; }; },
     uses: function (name, min) { return function (r) { return (r.calls[name] || 0) >= (min || 1); }; },
     codeHas: function (re) { return function (r) { return re.test(r.nostr); }; },
-    comment: function () { return function (r) { return /\/\/|\/\*/.test(r.code.replace(/"(?:[^"\\\n]|\\.)*"/g, "")); }; }
+    comment: function () { return function (r) { return /\/\/|\/\*/.test(r.code.replace(/"(?:[^"\\\n]|\\.)*"/g, "")); }; },
+    /* change the starting value of a variable: setVar("score", 30) turns "int score = 72;" into "int score = 30;" */
+    setVar: function (name, value) {
+      var f = function (code) {
+        var re = new RegExp("(\\b(?:int|long|float|byte)\\s+" + name + "\\s*=\\s*)-?[0-9.]+");
+        return re.test(code) ? code.replace(re, "$1" + value) : null;
+      };
+      return f;
+    },
+    /* test that, with the variable set to value, the output contains text (and nothing else wrong) */
+    caseOut: function (name, value, text, opts) {
+      return function (r) {
+        var rr = r.rerun(h.setVar(name, value), opts);
+        if (rr.missing) return "Keep the line that makes " + name + " (for example: int " + name + " = ...;) so the checker can try other values.";
+        if (rr.error) return "With " + name + " = " + value + " there is an error: " + rr.error.msg;
+        return rr.out.indexOf(text) >= 0 || "With " + name + " = " + value + " the output should contain \"" + text + "\", but it is: " + (rr.lines.join(" / ") || "(nothing)");
+      };
+    }
   };
 
   function mount(el, def) {
@@ -165,6 +182,20 @@
         ledOn: res.ledEvents.filter(function (e) { return e.pin === 13 && e.v; }).length,
         warnings: res.warnings, loops: res.loops, stuck: res.stuck
       };
+      /* run the student's code again with a change (e.g. another value), to test other cases */
+      r.rerun = function (change, opts) {
+        var src = change(ta.value);
+        if (src === null || src === ta.value && change.mustChange) return { missing: true, out: "", lines: [], ledOn: 0, ledEvents: [] };
+        var c2 = S.compile(src);
+        if (!c2.ok) return { error: c2.error, out: "", lines: [], ledOn: 0, ledEvents: [] };
+        var o = opts || {};
+        var rr = S.runFast(c2.prog, { loops: o.loops || run.loops || 3, inputs: o.inputs || run.inputs, inputAtStart: run.inputAtStart, maxMs: run.maxMs });
+        rr.lines = rr.out ? norm(rr.out).split("\n").map(function (l) { return l.trim(); }) : [];
+        rr.ledOn = rr.ledEvents.filter(function (e) { return e.pin === 13 && e.v; }).length;
+        rr.ledLast = (rr.ledEvents.filter(function (e) { return e.pin === 13; }).pop() || { v: 0 }).v;
+        return rr;
+      };
+      r.ledLast = last ? last.v : 0;
       var results = def.checks.map(function (ch) {
         try { var v = ch.test(r); return v === true ? true : (typeof v === "string" ? v : false); } catch (e) { return false; }
       });

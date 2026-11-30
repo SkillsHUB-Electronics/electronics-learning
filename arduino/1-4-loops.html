@@ -62,6 +62,7 @@
       <li><a href="#builder">2. Build a loop</a></li>
       <li><a href="#table">3. Project: times table</a></li>
       <li><a href="#rocket">4. Project: rocket countdown</a></li>
+      <li><a href="#test">Test project</a></li>
       <li><a href="#help">If it does not work</a></li>
       <li><a href="#practice">Practice</a></li>
     </ul>
@@ -119,6 +120,7 @@
       }
       </script>
     </div>
+    <div id="turn-for"></div>
   </section>
 
   <section class="part" id="builder">
@@ -136,6 +138,7 @@
       <div class="b-out" id="bOut" aria-live="polite"></div>
     </div>
     <div class="note warn"><strong>Endless loops</strong>If the check never becomes false, the loop never ends. For example <code>for (int i = 1; i &gt; 0; i++)</code>. The board gets stuck and the rest of the code never runs.</div>
+    <div id="turn-builder"></div>
   </section>
 
   <section class="part" id="table">
@@ -173,6 +176,7 @@ void loop() {
       <li>Print the table up to 12 instead of 10.</li>
       <li>Put a second loop around it: <code>for (int number = 1; number &lt;= 5; number++)</code> to print the tables of 1 to 5. (Remove the line <code>int number = 7;</code> first.)</li>
     </ol>
+    <div id="turn-table"></div>
   </section>
 
   <section class="part" id="rocket">
@@ -206,6 +210,14 @@ void loop() {
     <div class="note"><strong>for or while?</strong>Use <code>for</code> when you know how many rounds. Use <code>while</code> when you repeat <b>until something happens</b>, for example until a button is pressed (Part 2 of the course).</div>
     <h3>Challenge</h3>
     <p>Make the last 3 seconds blink faster: inside the loop, use <code>if (count &lt;= 3)</code> to choose shorter delays (for example 100 on, 400 off, twice).</p>
+    <div id="turn-rocket"></div>
+  </section>
+
+  <section class="part" id="test">
+    <span class="part-num">Test project</span>
+    <h2>Test project: Star triangle</h2>
+    <p class="lead">Show what you learned in this lesson. Build it in Tinkercad or on your board first, then put your code here and click <b>Check my code</b>. When every line has a ✓, the lesson is done.</p>
+    <div id="test-project"></div>
   </section>
 
   <section class="part" id="help">
@@ -252,6 +264,94 @@ void loop() {
   <footer>Arduino · Part 1 · Lesson 1.4</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/arduino-sim.js"></script>
+<script src="../assets/tasks.js"></script>
+<script>
+(function () {
+  "use strict";
+  var h = TaskKit.h;
+  function lines(r) { return r.lines.map(function (l) { return l.trim(); }); }
+  function fewPrints(max) { return function (r) { var n = (r.calls["Serial.println"] || 0) + (r.calls["Serial.print"] || 0); return n <= max || "You use " + n + " print commands. Let a loop do the repeating."; }; }
+
+  TaskKit.mount(document.getElementById("turn-for"), {
+    id: "arduino-1-4-turn-for", kind: "turn",
+    title: "Count to 5",
+    html: "<p>Use a <code>for</code> loop to print the numbers 1 to 5, each on its own line. Use only <b>one</b> <code>Serial.println</code>.</p>",
+    example: "1\n2\n3\n4\n5", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "void setup() {\n  Serial.begin(9600);\n  // for loop here\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["for (int i = 1; i <= 5; i++) { ... }", "Inside the loop: Serial.println(i);"],
+    checks: [
+      { label: "Prints 1 to 5 exactly", test: h.outIs("1\n2\n3\n4\n5") },
+      { label: "Uses a <code>for</code> loop", test: h.codeHas(/\bfor\s*\(/) },
+      { label: "Only one print command", test: fewPrints(1) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-builder"), {
+    id: "arduino-1-4-turn-builder", kind: "turn",
+    title: "Even numbers on one line",
+    html: "<p>Print the even numbers from 2 to 20 on <b>one line</b>, with a space after each number. Change the step of the loop: do not use <code>if</code>.</p>",
+    example: "2 4 6 8 10 12 14 16 18 20", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "void setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Start at 2 and add 2 each round: i = i + 2 (or i += 2).", "Serial.print(i); then Serial.print(\" \"); keeps everything on one line."],
+    checks: [
+      { label: "Prints 2 to 20 on one line", test: h.outIs("2 4 6 8 10 12 14 16 18 20") },
+      { label: "The loop adds 2 each round", test: h.codeHas(/\+=\s*2|=\s*\w+\s*\+\s*2/) },
+      { label: "No <code>if</code> needed", test: function (r) { return !/\bif\s*\(/.test(r.nostr) || "Try without if: change the step instead."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-table"), {
+    id: "arduino-1-4-turn-table", kind: "turn",
+    title: "Square numbers",
+    html: "<p>Print the square numbers from 1 to 6. A square number is a number times itself.</p>",
+    example: "1 x 1 = 1\n2 x 2 = 4\n3 x 3 = 9\n4 x 4 = 16\n5 x 5 = 25\n6 x 6 = 36", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "void setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["One loop: for (int i = 1; i <= 6; i++)", "Inside: print i, \" x \", i, \" = \", then println(i * i)."],
+    checks: [
+      { label: "Prints the 6 lines exactly", test: h.outIs("1 x 1 = 1\n2 x 2 = 4\n3 x 3 = 9\n4 x 4 = 16\n5 x 5 = 25\n6 x 6 = 36") },
+      { label: "Uses a loop and calculates <code>i * i</code>", test: function (r) { return /\b(for|while)\s*\(/.test(r.nostr) && /(\w+)\s*\*\s*\1\b/.test(r.nostr); } },
+      { label: "Not more than 5 print commands", test: fewPrints(5) }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("turn-rocket"), {
+    id: "arduino-1-4-turn-rocket", kind: "turn",
+    title: "Countdown with while",
+    html: "<p>Use a <code>while</code> loop to count down from 5 to 1, one number per second. Then print <code>Go!</code>.</p>",
+    example: "5\n4\n3\n2\n1\nGo!", exampleTitle: "The Serial Monitor must show exactly this:",
+    starter: "int count = 5;\n\nvoid setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["while (count > 0) { ... }", "Inside: print count, wait 1 second, then count = count - 1;", "After the loop: Serial.println(\"Go!\");"],
+    checks: [
+      { label: "Prints 5, 4, 3, 2, 1, Go!", test: h.outIs("5\n4\n3\n2\n1\nGo!") },
+      { label: "Uses a <code>while</code> loop", test: h.codeHas(/\bwhile\s*\(/) },
+      { label: "Waits 1 second per number", test: h.codeHas(/delay\s*\(\s*1000\s*\)/) },
+      { label: "Works from 3 too (3, 2, 1, Go!)", test: function (r) { var rr = r.rerun(h.setVar("count", 3)); return !rr.missing && rr.lines.join(",") === "3,2,1,Go!" || "Use the box count in the loop."; } }
+    ]
+  });
+
+  TaskKit.mount(document.getElementById("test-project"), {
+    id: "arduino-1-4-test", kind: "project",
+    title: "Star triangle",
+    html: "<p>Print a triangle of stars. The box <code>rows</code> says how many rows. Row 1 has 1 star, row 2 has 2 stars, and so on. You need a loop <b>inside</b> another loop.</p>",
+    example: "*\n**\n***\n****\n*****", exampleTitle: "With rows = 5 the Serial Monitor shows exactly this:", exampleNote: "With rows = 3 there are only 3 rows. The checker tries other values.",
+    starter: "// Star triangle\nint rows = 5;\n\nvoid setup() {\n  Serial.begin(9600);\n\n}\n\nvoid loop() {\n}\n",
+    run: { loops: 2 },
+    hints: ["Outer loop for the rows: for (int r = 1; r <= rows; r++)", "Inner loop prints the stars of one row: for (int s = 1; s <= r; s++) { Serial.print(\"*\"); }", "After the inner loop: Serial.println(); to start a new row."],
+    checks: [
+      { label: "rows = 5 → the triangle above", test: h.outIs("*\n**\n***\n****\n*****") },
+      { label: "rows = 3 → 3 rows", test: function (r) { var rr = r.rerun(h.setVar("rows", 3)); return !rr.missing && rr.lines.join(",") === "*,**,***" || "Use the box rows in the outer loop."; } },
+      { label: "rows = 8 → 8 rows", test: function (r) { var rr = r.rerun(h.setVar("rows", 8)); return !rr.missing && rr.lines.length === 8 && rr.lines[7] === "********"; } },
+      { label: "Uses two loops", test: function (r) { return (r.nostr.match(/\b(for|while)\s*\(/g) || []).length >= 2; } },
+      { label: "Not more than 3 print commands", test: fewPrints(3) }
+    ]
+  });
+})();
+</script>
 <script>
 (function () {
   "use strict";
