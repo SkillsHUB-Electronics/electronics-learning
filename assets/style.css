@@ -320,3 +320,10 @@ body.paged .toc { margin-bottom: 14px; }
 .task-example { margin: 10px 0; }
 .task-example .want { margin-top: 6px; }
 .note-small { margin: 4px 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+/* coloured code in the task editor: a highlighted <pre> behind a transparent textarea */
+.editor .code-wrap { position: relative; flex: 1; min-width: 0; }
+.editor .hl, .editor textarea { font-family: Consolas, "Courier New", monospace; font-size: 0.95rem; line-height: 1.55; padding: 12px; tab-size: 2; white-space: pre; letter-spacing: 0; word-spacing: 0; }
+.editor .hl { position: absolute; inset: 0; margin: 0; overflow: hidden; pointer-events: none; color: #E6EDF3; }
+.editor .code-wrap textarea { position: relative; display: block; width: 100%; color: transparent; background: transparent; caret-color: var(--marker); -webkit-text-fill-color: transparent; }
+.editor .code-wrap textarea::selection { background: rgba(125, 207, 255, 0.35); -webkit-text-fill-color: transparent; }
+.editor .hl .k { color: #FF9E64; } .editor .hl .f { color: #7DCFFF; } .editor .hl .s { color: #9ECE6A; } .editor .hl .n { color: #E0AF68; } .editor .hl .c { color: #8B98A9; font-style: italic; }

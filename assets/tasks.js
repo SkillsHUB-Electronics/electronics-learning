@@ -62,7 +62,7 @@
       '<div class="task-text"></div>' +
       (def.example ? '<div class="task-example"><b>' + (def.exampleTitle || "Your output should look like this (example):") + '</b><pre class="want"></pre>' + (def.exampleNote ? '<p class="note-small"></p>' : "") + "</div>" : "") +
       '<div class="task-req"><b>Your code must:</b><ul></ul></div>' +
-      '<div class="editor"><pre class="gutter" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code"></textarea></div>' +
+      '<div class="editor"><pre class="gutter" aria-hidden="true"></pre><div class="code-wrap"><pre class="hl" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code"></textarea></div></div>' +
       '<div class="lab-row">' +
       '<button type="button" class="btn go t-run">▶ Run</button>' +
       '<button type="button" class="btn primary t-check">✓ Check my code</button>' +
@@ -88,13 +88,16 @@
     });
     var ta = el.querySelector("textarea"), gut = el.querySelector(".gutter"), out = el.querySelector(".t-out"),
         msg = el.querySelector(".task-msg"), led = el.querySelector(".player-led"), state = el.querySelector(".task-state"),
-        runBtn = el.querySelector(".t-run"), live = null, hintN = 0;
+        runBtn = el.querySelector(".t-run"), live = null, hintN = 0, hl = el.querySelector(".hl");
     ta.value = store(codeKey) || def.starter || "";
     function gutter(errLine) {
       var n = ta.value.split("\n").length, s = "";
       for (var i = 1; i <= n; i++) s += (i === errLine ? '<b class="err">' + i + "</b>" : i) + "\n";
       gut.innerHTML = s;
       gut.scrollTop = ta.scrollTop;
+      /* coloured copy of the code behind the (transparent) textarea */
+      hl.innerHTML = (window.highlightArduino ? window.highlightArduino(ta.value) : esc(ta.value)) + "\n ";
+      hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
     }
     function fit() { ta.rows = Math.min(Math.max(ta.value.split("\n").length + 1, 6), 28); }
     function showDone(done) {
@@ -104,7 +107,7 @@
     showDone(store(key) === "done");
     gutter(); fit();
     ta.addEventListener("input", function () { store(codeKey, ta.value); gutter(); fit(); });
-    ta.addEventListener("scroll", function () { gut.scrollTop = ta.scrollTop; });
+    ta.addEventListener("scroll", function () { gut.scrollTop = ta.scrollTop; hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; });
     ta.addEventListener("keydown", function (e) {
       if (e.key === "Tab" && !e.shiftKey) {
         e.preventDefault();

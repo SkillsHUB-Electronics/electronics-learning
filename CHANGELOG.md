@@ -5,6 +5,7 @@ All notable changes to the Electronics Learning site. Newest first.
 ## 2026-11-30
 
 ### Added
+- Code typed in the task editors is now coloured like the code examples (keywords, functions, text, numbers, comments).
 - Tasks for Lessons 1.2–1.6: a "Your turn" task at the end of every part (19 tasks) and a test project per lesson
   (Pocket money calculator, Grade report, Star triangle, Times table on request, Morse: HI).
 - The checker can run the student's code again with other values (`h.setVar`, `h.caseOut`, `r.rerun`), so both sides of an if/else are tested.
