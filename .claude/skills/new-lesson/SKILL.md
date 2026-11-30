@@ -15,13 +15,14 @@ Follow `CLAUDE.md` in the repo root. It has the full rules; this is the order of
 ## 2. Create the file
 - Copy `templates/lesson-template.html` into the course folder as `P-L-topic.html` (e.g. `arduino/1-2-variables.html`).
 - Replace every `TODO`. Search for "TODO" before you finish: none may remain.
+- No time/kit pills under the title.
 - Keep the section order: Start here (what you need + word bank) → numbered parts → If it does not work → Practice + cheat sheet.
 - One `<li>` in `nav .toc` per `section.part`, with matching `href="#id"`. `common.js` makes it one part per screen.
 - Unique `data-key` for the checklist (e.g. `arduino-1-2`).
 
 ## 3. Content rules (from the user)
 - Simple English for about Grade 7: short sentences, explain each new word once (word bank). Minimal theory, only what this project needs.
-- Every project lesson has: **schematic** + **wiring diagram** (inline SVG) + **Tinkercad steps** + code with `Serial` output + an interactive "Try it" lab (vanilla JS, respects `prefers-reduced-motion`) + "If it does not work" checklist + practice questions.
+- Every project lesson has: cover = **schematic**; build part = **1. Schematic**, **2. Wiring on the breadboard** and **3. Pin map** as separate figures (wiring and pin map with `assets/circuit.js`) + wire table + **Tinkercad steps** + code with `Serial` output + an interactive "Try it" lab (vanilla JS, respects `prefers-reduced-motion`) + "If it does not work" checklist + practice questions.
 - Arduino IDE **2** only. Students may only have Tinkercad.
 - Every web address is a link: `<a class="ext" href="…" target="_blank" rel="noopener">`. Big main action: `.bigbtn`.
 - Current arrows and moving dots follow conventional current (+ to −). Red wires for 5V, black for GND.

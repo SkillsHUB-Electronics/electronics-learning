@@ -30,18 +30,27 @@
       <span class="part-num">Lesson 2.2</span>
       <h1>Many LEDs: a traffic light</h1>
       <p>Three LEDs, three pins. You build a <mark>traffic light</mark> that changes from green to yellow to red, and a running light that uses a <mark>for loop</mark> to move along the LEDs.</p>
-      <ul class="meta"><li>About 45 minutes</li><li>Kit or Tinkercad</li><li>3 LEDs + 3 × 220 Ω</li></ul>
     </div>
     <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
-        <rect x="130" y="16" width="80" height="190" rx="14" fill="#1B2A41"/>
-        <circle cx="170" cy="56" r="24" fill="#5A2020"/>
-        <circle cx="170" cy="112" r="24" fill="#5A4A10"/>
-        <circle cx="170" cy="168" r="24" fill="#1E8C5A"/><circle cx="170" cy="168" r="34" fill="#1E8C5A" opacity="0.25"/>
-        <text x="60" y="60" font-size="14" font-weight="700" fill="#C62F2F" text-anchor="middle">pin 10</text>
-        <text x="60" y="116" font-size="14" font-weight="700" fill="#B8860B" text-anchor="middle">pin 9</text>
-        <text x="60" y="172" font-size="14" font-weight="700" fill="#1E8C5A" text-anchor="middle">pin 8</text>
-        <text x="275" y="116" font-size="14" font-weight="700" fill="#1B2A41" text-anchor="middle">GO!</text>
+      <svg viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg">
+        <rect width="460" height="260" fill="#fff"/>
+        <rect x="20" y="30" width="90" height="220" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="65" y="148" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="104" y="64">10</text><text x="104" y="124">9</text><text x="104" y="184">8</text><text x="104" y="239">GND</text></g>
+        <g stroke="#1B2A41" stroke-width="3" fill="none">
+          <path d="M110 60 H160 M210 60 H290 M314 60 H380"/>
+          <path d="M110 120 H160 M210 120 H290 M314 120 H380"/>
+          <path d="M110 180 H160 M210 180 H290 M314 180 H380"/>
+          <path d="M380 60 V235 H110"/>
+        </g>
+        <g fill="#fff" stroke="#1B2A41" stroke-width="3"><rect x="160" y="50" width="50" height="20"/><rect x="160" y="110" width="50" height="20"/><rect x="160" y="170" width="50" height="20"/></g>
+        <g font-size="11" fill="#4A5A72" text-anchor="middle"><text x="185" y="44">R1 220 Ω</text><text x="185" y="104">R2 220 Ω</text><text x="185" y="164">R3 220 Ω</text></g>
+        <g stroke="#1B2A41" stroke-width="3"><path d="M290 48 V72 L314 60 Z" fill="#FBE6E6"/><line x1="314" y1="46" x2="314" y2="74"/>
+          <path d="M290 108 V132 L314 120 Z" fill="#FFF4C2"/><line x1="314" y1="106" x2="314" y2="134"/>
+          <path d="M290 168 V192 L314 180 Z" fill="#E3F4EB"/><line x1="314" y1="166" x2="314" y2="194"/></g>
+        <g font-size="11" font-weight="700" text-anchor="middle"><text x="302" y="94" fill="#C62F2F">red</text><text x="302" y="154" fill="#B8860B">yellow</text><text x="302" y="214" fill="#1E8C5A">green</text></g>
+        <g fill="#1B2A41"><circle cx="380" cy="120" r="4"/><circle cx="380" cy="180" r="4"/></g>
+        <text x="420" y="150" font-size="11" fill="#4A5A72" text-anchor="middle">common</text><text x="420" y="164" font-size="11" fill="#4A5A72" text-anchor="middle">GND</text>
       </svg>
     </div>
   </header>
@@ -81,6 +90,7 @@
     <span class="part-num">Part 1</span>
     <h2>Build three LEDs</h2>
     <p class="lead">Each LED gets <mark>its own pin and its own resistor</mark>. All three share the GND rail.</p>
+    <h3>1. Schematic</h3>
     <figure style="max-width:600px">
       <svg viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic: pin 10 to a 220 ohm resistor and the red LED, pin 9 to a resistor and the yellow LED, pin 8 to a resistor and the green LED; all LEDs go to a common GND">
         <rect width="460" height="260" fill="#fff"/>
@@ -104,41 +114,20 @@
       </svg>
       <figcaption>Schematic: three branches, one for each LED.</figcaption>
     </figure>
-    <figure>
-      <svg viewBox="0 0 780 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring: pin 10 to column 2, pin 9 to column 9, pin 8 to column 16. Resistors from column 2 to 5, 9 to 12 and 16 to 19. LEDs: red long leg column 5, yellow long leg column 12, green long leg column 19. Short legs in columns 6, 13 and 20 are wired to the minus rail. Board GND to the minus rail.">
-        <rect width="780" height="320" fill="#fff"/>
-        <rect x="10" y="40" width="200" height="250" rx="10" fill="#00878F"/>
-        <rect x="44" y="40" width="148" height="16" fill="#1B2A41"/>
-        <g fill="#D9B54A"><rect x="52" y="44" width="8" height="8"/><rect x="72" y="44" width="8" height="8"/><rect x="92" y="44" width="8" height="8"/><rect x="112" y="44" width="8" height="8"/><rect x="132" y="44" width="8" height="8"/><rect x="152" y="44" width="8" height="8"/><rect x="172" y="44" width="8" height="8"/></g>
-        <g font-size="9" fill="#fff" text-anchor="middle" font-weight="700"><text x="56" y="70">GND</text><text x="76" y="70">13</text><text x="96" y="70">12</text><text x="116" y="70">~11</text><text x="136" y="70">~10</text><text x="156" y="70">~9</text><text x="176" y="70">8</text></g>
-        <text x="110" y="180" font-size="22" fill="#fff" text-anchor="middle" font-weight="800">UNO</text>
-        <rect x="250" y="40" width="520" height="250" rx="8" fill="#F4F1EA" stroke="#C9C2B3"/>
-        <line x1="262" y1="54" x2="758" y2="54" stroke="#2563C9" stroke-width="2"/>
-        <g fill="#3B4656" id="bbHoles"></g>
-        <g font-size="10" fill="#6B6455" text-anchor="middle"><text x="258" y="114">a</text><text x="258" y="154">c</text><text x="258" y="194">e</text></g>
-        <!-- resistors on row c -->
-        <g id="resistors"></g>
-        <!-- LEDs -->
-        <g id="leds"></g>
-        <!-- wires -->
-        <g fill="none" stroke-width="5" stroke-linejoin="round">
-          <path d="M136 44 V32 H290 V110" stroke="#C62F2F"/>
-          <path d="M156 44 V24 H430 V110" stroke="#D4A400"/>
-          <path d="M176 44 V16 H570 V110" stroke="#1E8C5A"/>
-          <path d="M370 110 V62 M510 110 V62 M650 110 V62" stroke="#1B2A41"/>
-          <path d="M56 44 V6 H740 V62" stroke="#1B2A41"/>
-        </g>
-        <g><circle cx="290" cy="110" r="5" fill="#C62F2F"/><circle cx="430" cy="110" r="5" fill="#D4A400"/><circle cx="570" cy="110" r="5" fill="#1E8C5A"/>
-          <g fill="#1B2A41"><circle cx="370" cy="110" r="5"/><circle cx="510" cy="110" r="5"/><circle cx="650" cy="110" r="5"/><circle cx="370" cy="62" r="5"/><circle cx="510" cy="62" r="5"/><circle cx="650" cy="62" r="5"/><circle cx="740" cy="62" r="5"/></g></g>
-        <g font-size="11" font-weight="700" fill="#6B6455" text-anchor="middle" paint-order="stroke" stroke="#F4F1EA" stroke-width="4">
-          <text x="290" y="96">2</text><text x="350" y="96">5</text><text x="384" y="84">6</text><text x="430" y="96">9</text><text x="490" y="96">12</text><text x="527" y="84">13</text><text x="570" y="96">16</text><text x="630" y="96">19</text><text x="667" y="84">20</text></g>
-      </svg>
-      <figcaption>Wiring diagram. Each group is the circuit from Lesson 2.1: wire → resistor → LED long leg; short leg → − rail.</figcaption>
+    <h3>2. Wiring on the breadboard</h3>
+    <figure class="wide">
+      <svg id="wiring22" viewBox="0 0 800 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring on the breadboard: pin 8 to 3a, resistor 3c to 6c, green LED long leg 6e, short leg 7e; pin 9 to 10a, resistor 10c to 13c, yellow LED 13e and 14e; pin 10 to 17a, resistor 17c to 20c, red LED 20e and 21e; short-leg columns 7, 14 and 21 wired to the minus rail; GND to the minus rail"></svg>
+      <figcaption>Wiring diagram, like in Tinkercad. On a phone, swipe sideways to see all of it. Each group is the circuit from Lesson 2.1: wire → resistor → LED long leg; short leg → − rail.</figcaption>
+    </figure>
+    <h3>3. Pin map</h3>
+    <figure class="wide">
+      <svg id="pins22" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pin map: pin 8 green LED, pin 9 yellow LED, pin 10 red LED, GND minus rail"></svg>
+      <figcaption>Pin map: which pin of the board is used, and what it connects to. On a phone, swipe sideways to see all of it.</figcaption>
     </figure>
     <div class="scroll"><table><thead><tr><th>LED</th><th>Pin wire to</th><th>Resistor</th><th>Long leg (+)</th><th>Short leg (−) wire to rail from</th></tr></thead><tbody>
-      <tr><td>red</td><td>pin 10 → 2a</td><td>2c – 5c</td><td>5e</td><td>6e … 6a → −</td></tr>
-      <tr><td>yellow</td><td>pin 9 → 9a</td><td>9c – 12c</td><td>12e</td><td>13e … 13a → −</td></tr>
-      <tr><td>green</td><td>pin 8 → 16a</td><td>16c – 19c</td><td>19e</td><td>20e … 20a → −</td></tr>
+      <tr><td>green</td><td>pin 8 → 3a</td><td>3c – 6c</td><td>6e</td><td>7e … 7a → −</td></tr>
+      <tr><td>yellow</td><td>pin 9 → 10a</td><td>10c – 13c</td><td>13e</td><td>14e … 14a → −</td></tr>
+      <tr><td>red</td><td>pin 10 → 17a</td><td>17c – 20c</td><td>20e</td><td>21e … 21a → −</td></tr>
       <tr><td colspan="5">And one black wire: board GND → − rail.</td></tr>
     </tbody></table></div>
     <div id="turn-build"></div>
@@ -279,26 +268,23 @@ void loop() {
   <footer>Arduino · Part 2 · Lesson 2.2</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/circuit.js"></script>
+<script>
+Circuit.wiring(document.getElementById("wiring22"), {
+  uno: { x: 20, y: 70 }, bb: { x: 330, y: 50 },
+  parts: [ { type: "res", from: "3c", to: "6c", ohm: 220, label: "R3" }, { type: "led", anode: "6e", cathode: "7e", color: "#2EB872", label: "green", up: false },
+           { type: "res", from: "10c", to: "13c", ohm: 220, label: "R2" }, { type: "led", anode: "13e", cathode: "14e", color: "#F2C230", label: "yellow", up: false },
+           { type: "res", from: "17c", to: "20c", ohm: 220, label: "R1" }, { type: "led", anode: "20e", cathode: "21e", color: "#E2412E", label: "red", up: false } ],
+  wires: [ { from: "D8", to: "3a", color: "#1E8C5A", lane: 0 }, { from: "D9", to: "10a", color: "#D4A400", lane: 1 }, { from: "D10", to: "17a", color: "#C62F2F", lane: 2 },
+           { from: "7a", to: "T-7", color: "#1B2A41" }, { from: "14a", to: "T-14", color: "#1B2A41" }, { from: "21a", to: "T-21", color: "#1B2A41" },
+           { from: "GND", to: "T-28", color: "#1B2A41", lane: 3 } ]
+});
+Circuit.pinmap(document.getElementById("pins22"), { y: 96, pins: [ { pin: "GND", text: "− rail (all short legs)", color: "#1B2A41" }, { pin: "D10", text: "red LED (R1)", color: "#C62F2F" }, { pin: "D9", text: "yellow LED (R2)", color: "#B8860B" }, { pin: "D8", text: "green LED (R3)", color: "#1E8C5A" } ] });
+</script>
 <script>
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  function x(c) { return 270 + (c - 1) * 20; }
-  function el(tag, a, parent) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; }
-  var g = document.getElementById("bbHoles");
-  for (var c = 1; c <= 25; c++) { for (var r = 0; r < 5; r++) el("rect", { x: x(c) - 3, y: 107 + r * 20, width: 6, height: 6 }, g); if (c % 6 !== 0) el("rect", { x: x(c) - 3, y: 59, width: 6, height: 6 }, g); }
-  var rg = document.getElementById("resistors"), lg = document.getElementById("leds");
-  [[2, 5, "#E2412E"], [9, 12, "#F2C230"], [16, 19, "#2EB872"]].forEach(function (grp) {
-    var a = x(grp[0]), b = x(grp[1]);
-    el("line", { x1: a, y1: 150, x2: b, y2: 150, stroke: "#8C99AB", "stroke-width": 3 }, rg);
-    el("rect", { x: a + 14, y: 143, width: b - a - 28, height: 14, rx: 6, fill: "#E8D3A8", stroke: "#8C6D3A" }, rg);
-    el("circle", { cx: a, cy: 150, r: 4, fill: "#8C99AB" }, rg); el("circle", { cx: b, cy: 150, r: 4, fill: "#8C99AB" }, rg);
-    el("line", { x1: b, y1: 190, x2: b + 4, y2: 232, stroke: "#8C99AB", "stroke-width": 3 }, lg);
-    el("line", { x1: b + 20, y1: 190, x2: b + 16, y2: 226, stroke: "#8C99AB", "stroke-width": 3 }, lg);
-    el("path", { d: "M" + (b - 2) + " 236 a12 12 0 0 1 24 0 V258 H" + (b - 2) + " Z", fill: grp[2], stroke: "#1B2A41", "stroke-width": 1.5 }, lg);
-    el("circle", { cx: b, cy: 190, r: 4, fill: "#8C99AB" }, lg); el("circle", { cx: b + 20, cy: 190, r: 4, fill: "#8C99AB" }, lg);
-  });
-
   /* traffic light demo */
   var lamps = { R: ["tlR", "#E2412E", "#5A2020"], Y: ["tlY", "#F2C230", "#5A4A10"], G: ["tlG", "#2EB872", "#16402A"] };
   function set(k, on) { document.getElementById(lamps[k][0]).setAttribute("fill", on ? lamps[k][1] : lamps[k][2]); }

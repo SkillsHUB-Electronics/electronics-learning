@@ -25,7 +25,6 @@
       <span class="part-num">Lesson N.N</span>
       <h1>TODO Lesson title</h1>
       <p>TODO One or two short sentences: what students build and why. <mark>The one thing to remember.</mark></p>
-      <ul class="meta"><li>About 30 minutes</li><li>Real kit or Tinkercad</li></ul>
     </div>
     <div class="hero-art" aria-hidden="true">
       <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
@@ -64,16 +63,21 @@
     <span class="part-num">Part 1</span>
     <h2>Build the circuit</h2>
     <p class="lead">TODO one sentence.</p>
-    <div class="pair">
-      <figure>
-        <svg viewBox="0 0 320 220" role="img" aria-label="TODO schematic"><text x="160" y="110" text-anchor="middle" font-size="14">TODO schematic</text></svg>
-        <figcaption>Schematic</figcaption>
-      </figure>
-      <figure>
-        <svg viewBox="0 0 320 220" role="img" aria-label="TODO wiring diagram"><text x="160" y="110" text-anchor="middle" font-size="14">TODO wiring diagram</text></svg>
-        <figcaption>Wiring diagram</figcaption>
-      </figure>
-    </div>
+    <h3>1. Schematic</h3>
+    <figure style="max-width:560px">
+      <svg viewBox="0 0 420 230" role="img" aria-label="TODO schematic"><text x="210" y="115" text-anchor="middle" font-size="14">TODO schematic</text></svg>
+      <figcaption>Schematic.</figcaption>
+    </figure>
+    <h3>2. Wiring on the breadboard</h3>
+    <figure class="wide">
+      <svg id="wiring" viewBox="0 0 800 330" role="img" aria-label="TODO describe every wire"></svg>
+      <figcaption>Wiring diagram, like in Tinkercad. On a phone, swipe sideways to see all of it.</figcaption>
+    </figure>
+    <h3>3. Pin map</h3>
+    <figure class="wide">
+      <svg id="pins" viewBox="0 0 800 520" role="img" aria-label="TODO pin map"></svg>
+      <figcaption>Pin map: which pin of the board is used, and what it connects to.</figcaption>
+    </figure>
     <ol class="steps">
       <li><mark>Unplug the USB cable</mark> before you change wires.</li>
       <li>TODO step</li>
@@ -134,5 +138,11 @@ void loop() {
   <footer>TODO Course · Lesson N.N</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/circuit.js"></script>
+<script>
+/* TODO: describe the circuit (see lesson 2.1) */
+Circuit.wiring(document.getElementById("wiring"), { uno: { x: 20, y: 70 }, bb: { x: 330, y: 50 }, parts: [], wires: [] });
+Circuit.pinmap(document.getElementById("pins"), { y: 96, pins: [ { pin: "GND", text: "TODO", color: "#1B2A41" } ] });
+</script>
 </body>
 </html>

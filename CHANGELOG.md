@@ -41,6 +41,8 @@ All notable changes to the Electronics Learning site. Newest first.
 - Shared `assets/style.css` and `assets/common.js`.
 
 ### Changed
+- Lesson pages: the title goes across the full width and the cover picture is big below it; the time/kit pills under the title are removed (the "What you need" cards already say this).
+- Part 2 lessons: the cover is the schematic, and every circuit has three separate drawings: schematic, wiring on the breadboard (realistic Arduino Uno + breadboard, like Tinkercad) and a pin map. New `assets/circuit.js` draws them; lessons 2.3 and 2.5 now have their own circuit drawings. On phones these drawings scroll sideways.
 - Simulator: a button input without INPUT_PULLUP floats (random) when not pressed, like a real button wired to GND.
 - Lessons show one part per screen with Back/Next, a progress bar and "Show all parts".
 - Lesson 0.1 asks Windows or Mac first and hides the other system's steps.

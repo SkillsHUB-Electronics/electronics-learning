@@ -340,3 +340,13 @@ body.paged .toc { margin-bottom: 14px; }
 .vbtn i::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: #1B2A41; box-shadow: 0 3px 0 #000; }
 .vbtn.down i::after { transform: translateY(2px); box-shadow: none; background: var(--amp); }
 @media (prefers-reduced-motion: reduce) { .vled i { transition: none; } }
+
+/* hero: title across the full width, the picture big below it (user, 2026-11-30) */
+.hero { grid-template-columns: 1fr; gap: 18px; }
+.hero p { max-width: 70ch; }
+.hero-art { width: 100%; max-width: 760px; justify-self: center; }
+
+/* big circuit drawings stay readable on phones: swipe sideways instead of shrinking */
+figure.wide { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+figure.wide svg { min-width: 680px; }
+figure.wide figcaption { position: sticky; left: 0; }

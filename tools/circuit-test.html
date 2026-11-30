@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>circuit test</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:Lexend,sans-serif;margin:10px;background:#eee} svg{display:block;width:100%;max-width:980px;background:#fff;margin-bottom:10px}</style></head>
+<body>
+<svg id="w" viewBox="0 0 800 330"></svg>
+<svg id="p" viewBox="0 0 800 470"></svg>
+<script src="../assets/circuit.js"></script>
+<script>
+Circuit.wiring(document.getElementById("w"), {
+  uno: { x: 20, y: 70 }, bb: { x: 330, y: 50, cols: 30 },
+  parts: [ { type: "res", from: "3c", to: "7c", ohm: 220, label: "R1" }, { type: "led", anode: "7e", cathode: "8e", color: "#E2412E", label: "LED1", up: false } ],
+  wires: [ { from: "D9", to: "3a", color: "#D9621E", lane: 1, n: 1 }, { from: "8a", to: "T-8", color: "#1B2A41", n: 2 }, { from: "GND", to: "T-28", color: "#1B2A41", lane: 0, n: 3 } ]
+});
+Circuit.pinmap(document.getElementById("p"), { y: 80, pins: [ { pin: "GND", text: "− rail (LED short leg)", color: "#1B2A41" }, { pin: "D9", text: "R1 220 Ω → LED long leg", color: "#D9621E" } ] });
+</script>
+</body></html>

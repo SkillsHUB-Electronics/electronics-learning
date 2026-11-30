@@ -30,16 +30,25 @@
       <span class="part-num">Lesson 2.3</span>
       <h1>Dimming with PWM</h1>
       <p>So far an LED was only on or off. Now you make it <mark>half bright, a little bright, or fade slowly</mark>, like a breathing light. The trick is called PWM.</p>
-      <ul class="meta"><li>About 40 minutes</li><li>Kit or Tinkercad</li><li>Same circuit as Lesson 2.1</li></ul>
     </div>
     <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
-        <g><circle cx="60" cy="80" r="26" fill="#E2412E" opacity="0.15"/><path d="M46 80 a14 14 0 0 1 28 0 V100 H46 Z" fill="#7A2A20"/></g>
-        <g><circle cx="170" cy="80" r="30" fill="#E2412E" opacity="0.3"/><path d="M156 80 a14 14 0 0 1 28 0 V100 H156 Z" fill="#B8382A"/></g>
-        <g><circle cx="280" cy="80" r="38" fill="#E2412E" opacity="0.5"/><path d="M266 80 a14 14 0 0 1 28 0 V100 H266 Z" fill="#E2412E"/></g>
-        <g font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#1B2A41" text-anchor="middle"><text x="60" y="130">25</text><text x="170" y="130">128</text><text x="280" y="130">255</text></g>
-        <path d="M20 190 h20 v-30 h10 v30 h40 v-30 h10 v30 h40 v-30 h10 v30" stroke="#D9621E" stroke-width="3" fill="none"/>
-        <path d="M190 190 h10 v-30 h40 v30 h10 v-30 h40 v30 h10" stroke="#D9621E" stroke-width="3" fill="none"/>
+      <svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="460" height="220" fill="#fff"/>
+        <rect x="20" y="30" width="90" height="170" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="65" y="100" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="104" y="64">~9</text><text x="104" y="134">~10</text><text x="104" y="189">GND</text></g>
+        <g stroke="#1B2A41" stroke-width="3" fill="none">
+          <path d="M110 60 H160 M210 60 H290 M314 60 H380"/>
+          <path d="M110 130 H160 M210 130 H290 M314 130 H380" stroke-dasharray="8 5"/>
+          <path d="M380 60 V185 H110"/>
+        </g>
+        <g fill="#fff" stroke="#1B2A41" stroke-width="3"><rect x="160" y="50" width="50" height="20"/><rect x="160" y="120" width="50" height="20"/></g>
+        <g font-size="11" fill="#4A5A72" text-anchor="middle"><text x="185" y="44">R1 220 Ω</text><text x="185" y="114">R2 220 Ω</text></g>
+        <g stroke="#1B2A41" stroke-width="3"><path d="M290 48 V72 L314 60 Z" fill="#FBE6E6"/><line x1="314" y1="46" x2="314" y2="74"/>
+          <path d="M290 118 V142 L314 130 Z" fill="#E6EFFC"/><line x1="314" y1="116" x2="314" y2="144"/></g>
+        <g font-size="11" font-weight="700" text-anchor="middle"><text x="302" y="94" fill="#C62F2F">red LED</text><text x="302" y="164" fill="#2563C9">blue LED (Part 4)</text></g>
+        <circle cx="380" cy="130" r="4" fill="#1B2A41"/>
+        <text x="420" y="210" font-size="11" fill="#4A5A72" text-anchor="middle">PWM pins: ~</text>
       </svg>
     </div>
   </header>
@@ -61,9 +70,48 @@
     <span class="part-num">Start here</span>
     <h2>What you need</h2>
     <div class="need">
-      <div><b>The circuit from Lesson 2.1</b><span>LED + 220 Ω on <b>pin 9</b>. See <a href="2-1-first-led-circuit.html#build">the wiring</a>.</span></div>
+      <div><b>The circuit from Lesson 2.1</b><span>LED + 220 Ω on <b>pin 9</b>. The drawings are below.</span></div>
       <div><b>Optional: a second LED</b><span>On pin 10, for Part 4.</span></div>
     </div>
+    <h3>The circuit: 1. Schematic</h3>
+    <figure style="max-width:560px">
+      <svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic: pin 9 through a 220 ohm resistor to the red LED; pin 10 through a 220 ohm resistor to the blue LED (optional, for Part 4); both LEDs to GND">
+        <rect width="460" height="220" fill="#fff"/>
+        <rect x="20" y="30" width="90" height="170" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="65" y="100" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="104" y="64">~9</text><text x="104" y="134">~10</text><text x="104" y="189">GND</text></g>
+        <g stroke="#1B2A41" stroke-width="3" fill="none">
+          <path d="M110 60 H160 M210 60 H290 M314 60 H380"/>
+          <path d="M110 130 H160 M210 130 H290 M314 130 H380" stroke-dasharray="8 5"/>
+          <path d="M380 60 V185 H110"/>
+        </g>
+        <g fill="#fff" stroke="#1B2A41" stroke-width="3"><rect x="160" y="50" width="50" height="20"/><rect x="160" y="120" width="50" height="20"/></g>
+        <g font-size="11" fill="#4A5A72" text-anchor="middle"><text x="185" y="44">R1 220 Ω</text><text x="185" y="114">R2 220 Ω</text></g>
+        <g stroke="#1B2A41" stroke-width="3"><path d="M290 48 V72 L314 60 Z" fill="#FBE6E6"/><line x1="314" y1="46" x2="314" y2="74"/>
+          <path d="M290 118 V142 L314 130 Z" fill="#E6EFFC"/><line x1="314" y1="116" x2="314" y2="144"/></g>
+        <g font-size="11" font-weight="700" text-anchor="middle"><text x="302" y="94" fill="#C62F2F">red LED</text><text x="302" y="164" fill="#2563C9">blue LED (Part 4)</text></g>
+        <circle cx="380" cy="130" r="4" fill="#1B2A41"/>
+        <text x="420" y="210" font-size="11" fill="#4A5A72" text-anchor="middle">PWM pins: ~</text>
+      </svg>
+      <figcaption>Schematic.</figcaption>
+    </figure>
+    <h3>2. Wiring on the breadboard</h3>
+    <figure class="wide">
+      <svg id="wiring23" viewBox="0 0 800 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring on the breadboard: pin 9 to 3a, resistor 3c to 7c, red LED long leg 7e, short leg 8e, black wire 8a to the minus rail; pin 10 to 11a, resistor 11c to 15c, blue LED 15e and 16e, black wire 16a to the minus rail; GND to the minus rail"></svg>
+      <figcaption>Wiring diagram, like in Tinkercad. On a phone, swipe sideways to see all of it. The red LED is the circuit from Lesson 2.1. The blue LED on pin 10 is only needed in Part 4.</figcaption>
+    </figure>
+    <h3>3. Pin map</h3>
+    <figure class="wide">
+      <svg id="pins23" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pin map: pin 9 red LED, pin 10 blue LED, GND minus rail"></svg>
+      <figcaption>Pin map: which pin of the board is used, and what it connects to. On a phone, swipe sideways to see all of it.</figcaption>
+    </figure>
+    <div class="scroll"><table><thead><tr><th>Wire</th><th>Colour</th><th>From</th><th>To</th></tr></thead><tbody>
+      <tr><td>1</td><td>orange</td><td>board pin 9</td><td>column 3, row a (R1 3c – 7c, red LED long leg 7e)</td></tr>
+      <tr><td>2</td><td>black</td><td>column 8, row a (red LED short leg 8e)</td><td>− rail</td></tr>
+      <tr><td>3</td><td>blue</td><td>board pin 10 (Part 4)</td><td>column 11, row a (R2 11c – 15c, blue LED long leg 15e)</td></tr>
+      <tr><td>4</td><td>black</td><td>column 16, row a (blue LED short leg 16e)</td><td>− rail</td></tr>
+      <tr><td>5</td><td>black</td><td>board GND</td><td>− rail</td></tr>
+    </tbody></table></div>
     <h3>Word bank</h3>
     <ul class="words">
       <li><strong>PWM</strong> – Pulse Width Modulation: switching on and off very fast to make "in-between" power</li>
@@ -212,6 +260,18 @@ void loop() {
   <footer>Arduino · Part 2 · Lesson 2.3</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/circuit.js"></script>
+<script>
+Circuit.wiring(document.getElementById("wiring23"), {
+  uno: { x: 20, y: 70 }, bb: { x: 330, y: 50 },
+  parts: [ { type: "res", from: "3c", to: "7c", ohm: 220, label: "R1" }, { type: "led", anode: "7e", cathode: "8e", color: "#E2412E", label: "red", up: false },
+           { type: "res", from: "11c", to: "15c", ohm: 220, label: "R2" }, { type: "led", anode: "15e", cathode: "16e", color: "#2563C9", label: "blue", up: false } ],
+  wires: [ { from: "D9", to: "3a", color: "#D9621E", lane: 0, n: 1 }, { from: "8a", to: "T-8", color: "#1B2A41", n: 2 },
+           { from: "D10", to: "11a", color: "#2563C9", lane: 1, n: 3 }, { from: "16a", to: "T-16", color: "#1B2A41", n: 4 },
+           { from: "GND", to: "T-28", color: "#1B2A41", lane: 2, n: 5 } ]
+});
+Circuit.pinmap(document.getElementById("pins23"), { y: 96, pins: [ { pin: "GND", text: "− rail (both LEDs)", color: "#1B2A41" }, { pin: "D10", text: "R2 → blue LED (Part 4)", color: "#2563C9" }, { pin: "D9", text: "R1 → red LED", color: "#D9621E" } ] });
+</script>
 <script>
 (function () {
   "use strict";

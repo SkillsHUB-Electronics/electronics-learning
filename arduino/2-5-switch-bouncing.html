@@ -35,15 +35,26 @@
       <span class="part-num">Lesson 2.5</span>
       <h1>Switch bouncing</h1>
       <p>You press a button once, but the board counts 3 presses. Why? The metal contacts inside <mark>bounce</mark>, like a ball. In this lesson you see the bounce and learn two ways to fix it, called <mark>debouncing</mark>.</p>
-      <ul class="meta"><li>About 45 minutes</li><li>Real board shows it best</li><li>Circuit from Lesson 2.4</li></ul>
     </div>
     <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
-        <rect x="10" y="20" width="320" height="180" rx="12" fill="#10261A"/>
-        <g stroke="#1F4A31" stroke-width="1"><path d="M10 60 H330 M10 110 H330 M10 160 H330 M90 20 V200 M170 20 V200 M250 20 V200"/></g>
-        <path d="M20 60 H110 V160 H118 V60 H124 V160 H132 V70 H136 V160 H320" stroke="#5BE37D" stroke-width="3" fill="none"/>
-        <text x="122" y="44" font-size="13" font-weight="700" fill="#FFE45C" text-anchor="middle">bounce!</text>
-        <text x="40" y="52" font-size="11" fill="#9ECE6A">HIGH</text><text x="270" y="152" font-size="11" fill="#9ECE6A">LOW</text>
+      <svg viewBox="0 0 440 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="440" height="240" fill="#fff"/>
+        <rect x="20" y="30" width="100" height="190" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="70" y="130" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="114" y="64">2</text><text x="114" y="154">9</text><text x="114" y="209">GND</text></g>
+        <text x="70" y="78" font-size="10" fill="#4A5A72" text-anchor="middle">(INPUT_PULLUP)</text>
+        <g stroke="#1B2A41" stroke-width="3" fill="none">
+          <path d="M120 60 H200"/><path d="M256 60 H380 V205 H120"/>
+          <path d="M120 150 H170"/><path d="M220 150 H290"/><path d="M314 150 H380"/>
+        </g>
+        <circle cx="200" cy="60" r="4" fill="#1B2A41"/><circle cx="256" cy="60" r="4" fill="#1B2A41"/>
+        <line x1="196" y1="44" x2="260" y2="44" stroke="#1B2A41" stroke-width="3"/><line x1="228" y1="44" x2="228" y2="32" stroke="#1B2A41" stroke-width="3"/>
+        <text x="228" y="80" font-size="12" font-weight="700" fill="#1B2A41" text-anchor="middle">S1 button</text>
+        <rect x="170" y="140" width="50" height="20" fill="#fff" stroke="#1B2A41" stroke-width="3"/>
+        <text x="195" y="132" font-size="11" fill="#4A5A72" text-anchor="middle">R1 220 Ω</text>
+        <path d="M290 138 V162 L314 150 Z" fill="#FBE6E6" stroke="#1B2A41" stroke-width="3"/><line x1="314" y1="136" x2="314" y2="164" stroke="#1B2A41" stroke-width="3"/>
+        <text x="302" y="182" font-size="11" font-weight="700" fill="#C62F2F" text-anchor="middle">LED</text>
+        <circle cx="380" cy="150" r="4" fill="#1B2A41"/>
       </svg>
     </div>
   </header>
@@ -65,9 +76,49 @@
     <span class="part-num">Start here</span>
     <h2>What you need</h2>
     <div class="need">
-      <div><b>The circuit from Lesson 2.4</b><span>Button on pin 2 (to GND), LED + 220 Ω on pin 9. See <a href="2-4-push-button.html#build">the wiring</a>.</span></div>
+      <div><b>The circuit from Lesson 2.4</b><span>Button on pin 2 (to GND), LED + 220 Ω on pin 9. The drawings are below.</span></div>
       <div><b>A real board is best</b><span>Tinkercad buttons are perfect and never bounce (Part 4).</span></div>
     </div>
+    <h3>The circuit: 1. Schematic</h3>
+    <figure style="max-width:560px">
+      <svg viewBox="0 0 440 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="440" height="240" fill="#fff"/>
+        <rect x="20" y="30" width="100" height="190" rx="8" fill="#E0F3F4" stroke="#00878F" stroke-width="2"/>
+        <text x="70" y="130" font-size="14" font-weight="700" fill="#00878F" text-anchor="middle">Arduino</text>
+        <g font-size="12" font-weight="700" fill="#1B2A41" text-anchor="end"><text x="114" y="64">2</text><text x="114" y="154">9</text><text x="114" y="209">GND</text></g>
+        <text x="70" y="78" font-size="10" fill="#4A5A72" text-anchor="middle">(INPUT_PULLUP)</text>
+        <g stroke="#1B2A41" stroke-width="3" fill="none">
+          <path d="M120 60 H200"/><path d="M256 60 H380 V205 H120"/>
+          <path d="M120 150 H170"/><path d="M220 150 H290"/><path d="M314 150 H380"/>
+        </g>
+        <circle cx="200" cy="60" r="4" fill="#1B2A41"/><circle cx="256" cy="60" r="4" fill="#1B2A41"/>
+        <line x1="196" y1="44" x2="260" y2="44" stroke="#1B2A41" stroke-width="3"/><line x1="228" y1="44" x2="228" y2="32" stroke="#1B2A41" stroke-width="3"/>
+        <text x="228" y="80" font-size="12" font-weight="700" fill="#1B2A41" text-anchor="middle">S1 button</text>
+        <rect x="170" y="140" width="50" height="20" fill="#fff" stroke="#1B2A41" stroke-width="3"/>
+        <text x="195" y="132" font-size="11" fill="#4A5A72" text-anchor="middle">R1 220 Ω</text>
+        <path d="M290 138 V162 L314 150 Z" fill="#FBE6E6" stroke="#1B2A41" stroke-width="3"/><line x1="314" y1="136" x2="314" y2="164" stroke="#1B2A41" stroke-width="3"/>
+        <text x="302" y="182" font-size="11" font-weight="700" fill="#C62F2F" text-anchor="middle">LED</text>
+        <circle cx="380" cy="150" r="4" fill="#1B2A41"/>
+      </svg>
+      <figcaption>Schematic.</figcaption>
+    </figure>
+    <h3>2. Wiring on the breadboard</h3>
+    <figure class="wide">
+      <svg id="wiring25" viewBox="0 0 800 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wiring on the breadboard: button across the middle gap with legs in columns 3 and 5; pin 2 to 3a; black wire 5a to the minus rail; pin 9 to 12a, resistor 12c to 16c, LED long leg 16e, short leg 17e; black wire 17a to the minus rail; GND to the minus rail"></svg>
+      <figcaption>Wiring diagram, like in Tinkercad. On a phone, swipe sideways to see all of it. The same circuit as Lesson 2.4.</figcaption>
+    </figure>
+    <h3>3. Pin map</h3>
+    <figure class="wide">
+      <svg id="pins25" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pin map: pin 2 button, pin 9 LED circuit, GND minus rail"></svg>
+      <figcaption>Pin map: which pin of the board is used, and what it connects to. On a phone, swipe sideways to see all of it.</figcaption>
+    </figure>
+    <div class="scroll"><table><thead><tr><th>Wire</th><th>Colour</th><th>From</th><th>To</th></tr></thead><tbody>
+      <tr><td>1</td><td>blue</td><td>board pin 2</td><td>column 3, row a (button, left side)</td></tr>
+      <tr><td>2</td><td>black</td><td>column 5, row a (button, right side)</td><td>− rail</td></tr>
+      <tr><td>3</td><td>orange</td><td>board pin 9</td><td>column 12, row a (resistor 12c – 16c, LED long leg 16e)</td></tr>
+      <tr><td>4</td><td>black</td><td>column 17, row a (LED short leg 17e)</td><td>− rail</td></tr>
+      <tr><td>5</td><td>black</td><td>board GND</td><td>− rail</td></tr>
+    </tbody></table></div>
     <h3>Word bank</h3>
     <ul class="words">
       <li><strong>Bounce</strong> – the contacts touch and jump apart a few times in the first milliseconds</li>
@@ -237,6 +288,18 @@ void loop() {
   <footer>Arduino · Part 2 · Lesson 2.5</footer>
 </div>
 <script src="../assets/common.js"></script>
+<script src="../assets/circuit.js"></script>
+<script>
+Circuit.wiring(document.getElementById("wiring25"), {
+  uno: { x: 20, y: 70 }, bb: { x: 330, y: 50 },
+  parts: [ { type: "button", a: "3e", b: "5e", label: "S1" },
+           { type: "res", from: "12c", to: "16c", ohm: 220, label: "R1" }, { type: "led", anode: "16e", cathode: "17e", color: "#E2412E", label: "LED1", up: false } ],
+  wires: [ { from: "D2", to: "3a", color: "#2563C9", lane: 0, n: 1 }, { from: "5a", to: "T-5", color: "#1B2A41", n: 2 },
+           { from: "D9", to: "12a", color: "#D9621E", lane: 1, n: 3 }, { from: "17a", to: "T-17", color: "#1B2A41", n: 4 },
+           { from: "GND", to: "T-28", color: "#1B2A41", lane: 2, n: 5 } ]
+});
+Circuit.pinmap(document.getElementById("pins25"), { y: 96, pins: [ { pin: "GND", text: "− rail (button + LED)", color: "#1B2A41" }, { pin: "D9", text: "R1 220 Ω → LED", color: "#D9621E" }, { pin: "D2", text: "button S1 (INPUT_PULLUP)", color: "#2563C9" } ] });
+</script>
 <script>
 (function () {
   "use strict";
